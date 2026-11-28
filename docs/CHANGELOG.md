@@ -70,17 +70,6 @@ Les descriptions proviennent en priorité des messages de mise à jour de `messa
 - Ajustements visuels de l'historique et actualisation des icônes.
 - Source : [PR #19](https://github.com/No-w-ay/PacingCount/pull/19).
 
-### 0.9.25-beta.26 — 29 juin 2026
-
-- Configuration du service worker pour éviter que le cache du navigateur retarde la détection de ses mises à jour (`updateViaCache: 'none'`).
-- Source : [PR #17](https://github.com/No-w-ay/PacingCount/pull/17).
-
-### 0.9.25-beta.25 — 29 juin 2026
-
-- Ajout de la navigation temporelle dans l'historique et améliorations de son ergonomie.
-- Ajout d'un test de saturation du stockage de l'application.
-- Source : [PR #16](https://github.com/No-w-ay/PacingCount/pull/16).
-
 ## 0.9.24
 
 ### 0.9.24-beta.22 — 23 juin 2026
@@ -104,32 +93,35 @@ Les descriptions proviennent en priorité des messages de mise à jour de `messa
 - Corrections de bogues et améliorations mineures; le message JSON ne précise pas davantage les changements.
 - Source : [PR #12](https://github.com/No-w-ay/PacingCount/pull/12).
 
-### 0.9.23-beta.17 — 20 mai 2026
-
-- Modifications du service worker liées aux notifications.
-- Source : [PR #11](https://github.com/No-w-ay/PacingCount/pull/11).
-
-### 0.9.23-beta.16 — 20 mai 2026
-
-- Corrections de bogues et améliorations mineures; le message JSON ne précise pas davantage les changements.
-- Source : [PR #10](https://github.com/No-w-ay/PacingCount/pull/10).
-
 ### 0.9.23-beta.14 — 18 mai 2026
 
 - Corrections de bogues et améliorations mineures.
 - Ajout d'un message d'information sur la fin prochaine de la prise en charge des anciennes versions.
 - Source : [PR #9](https://github.com/No-w-ay/PacingCount/pull/9).
 
-### 0.9.23-beta.11 — 18 mai 2026
-
-- Corrections de bogues et améliorations mineures.
-- Ajout d'un avertissement de mise à jour pour les anciennes versions.
-- Source : [PR #8](https://github.com/No-w-ay/PacingCount/pull/8).
-
 ## 0.9.22
 
-### 0.9.22 — 9 mai 2026
+### 0.9.22-beta.40 — 9 mai 2026
 
-- Finalisation de la version 0.9.22 et préparation du passage à 0.9.23.
-- Aucun descriptif fonctionnel plus détaillé n'est présent dans le message de mise à jour de cette version.
+- L’historique arrondit les durées à la minute la plus proche.
+- Ajout de consignes et d’une confirmation autour des alertes de périodes, encore signalées comme en développement.
+- Outils de diagnostic réservés au mode développeur.
 - Source : [PR #7](https://github.com/No-w-ay/PacingCount/pull/7).
+
+## 0.9.21
+
+### 0.9.21-beta.33 — 24 avril 2026
+
+- Refonte de la vérification et de l’application des mises à jour : affichage de la version et possibilité d’exporter les données CSV avant la mise à jour.
+- Améliorations de l’import et de l’export CSV, notamment pour l’ouverture dans les tableurs.
+- Ajout d’un message de confirmation après mise à jour et de traductions pour les alertes.
+- Source : [commit de la version](https://github.com/No-w-ay/PacingCount/commit/758db68).
+
+## 0.9.20
+
+### 0.920 Beta e3 — 15 avril 2026
+
+- Migration des anciennes données locales vers la structure `types` / `typeId`.
+- Travail sur les alertes de périodes : réglages du seuil, de l’intervalle et du nombre de notifications, avec gestion du mode pseudo-veille.
+- Les alertes sont encore présentées dans l’application comme une fonctionnalité en développement.
+- Source : [commit de la version](https://github.com/No-w-ay/PacingCount/commit/0dc9839).
