@@ -554,42 +554,113 @@ function alertModeUnavailableKey() {
     return null;
 }
 
-// Met à jour la zone « Mode des alertes » des réglages (textes, choix, état, mention de confidentialité).
-// Appelée au changement de langue et à chaque changement de mode ou d'état de synchronisation.
+// ---------- Icônes (SVG : pas de dépendance à la police ni à un jeu d'emoji récent) ----------
+// Elles prennent la couleur du texte (currentColor), la couleur de l'état est donnée par la classe CSS.
+const ALERT_ICON_SVG = {
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    // Ondes de connexion sans fil (le point et trois arcs) ; le « ? » est ajouté à côté par alertIconHtml()
+    wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3.87 9.87A11.5 11.5 0 0 1 20.13 9.87"/><path d="M6.34 12.34A8 8 0 0 1 17.66 12.34"/><path d="M8.82 14.82A4.5 4.5 0 0 1 15.18 14.82"/><circle cx="12" cy="18.2" r="1.7" fill="currentColor" stroke="none"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r="1.1" fill="currentColor" stroke="none"/></svg>'
+};
+
+// Icône d'un niveau : 'ok' (✔), 'wait' (ondes + « ? » : serveur pas joint pour l'instant), 'error' (✖).
+// Tout autre niveau (ex. 'none') : pas d'icône. Avec un libellé, l'icône est annoncée par les lecteurs d'écran.
+function alertIconHtml(level, label) {
+    if (!ALERT_ICON_SVG[level] || level === 'info') return '';
+    const q = level === 'wait' ? '<span class="alert-icon-q" aria-hidden="true">?</span>' : '';
+    const a = label ? ` role="img" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"` : ' aria-hidden="true"';
+    return `<span class="alert-icon ${level}"${a}>${ALERT_ICON_SVG[level]}${q}</span>`;
+}
+
+// Conditions du mode choisi, avec leur état du moment : [{ level: 'ok' | 'wait' | 'error' | 'none', text }].
+// - Notifications : lues en direct (Notification.permission). Jamais demandées : sans icône en mode hors ligne
+//   (elles le seront à la création de la première alerte), croix en mode serveur / mixte (autorisation perdue).
+// - Serveur (modes serveur et mixte seulement) : d'après pushSyncStatus ; absent si les notifications bloquent
+//   déjà (même cause, pas de seconde croix) ou si l'état est encore inconnu.
+// Le « support du push » n'est pas une ligne : sans lui, le mode est grisé avec sa raison (alertModeUnavailableKey).
+function getAlertModeConditions(mode) {
+    const rows = [];
+    const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+    if (perm === 'granted') rows.push({ level: 'ok', text: t('alertCondNotifOk') });
+    else if (perm === 'denied') rows.push({ level: 'error', text: t('pushStatusDenied') });
+    else if (perm === 'unsupported') rows.push({ level: 'error', text: t('alertCondNotifUnsupported') });
+    else if (mode === 'local') rows.push({ level: 'none', text: t('alertCondNotifDefault') });
+    else rows.push({ level: 'error', text: t('alertCondNotifReset') });
+
+    if (mode !== 'local' && rows[0].level === 'ok') {
+        if (!pushIsSupported()) rows.push({ level: 'error', text: t('pushStatusUnsupported') });
+        else if (pushSyncStatus === 'ok') rows.push({ level: 'ok', text: t('alertModeSyncOk') });
+        else if (pushSyncStatus === 'pending') {
+            rows.push({ level: 'wait', text: t(mode === 'server' ? 'alertModeSyncPendingServer' : 'alertModeSyncPendingMixed') });
+        } else if (pushSyncStatus === 'unavailable') {
+            rows.push({ level: 'error', text: t('pushStatusError', { detail: 'unavailable' }) });
+        }
+    }
+    return rows;
+}
+
+// Panneau d'informations du cadre : ouvert / refermé par le ⓘ ; refermé à chaque ouverture des réglages (showPage).
+let alertModeInfoOpen = false;
+
+function toggleAlertModeInfo() {
+    alertModeInfoOpen = !alertModeInfoOpen;
+    renderAlertModeUI();
+}
+
+function closeAlertModeInfo() {
+    alertModeInfoOpen = false;
+    renderAlertModeUI();
+}
+
+// Met à jour la zone « Mode des alertes » des réglages. Compact : titre, ⓘ, les trois noms, et à droite du mode
+// choisi une icône par condition. Déplié : descriptions et conditions des trois modes, et sous le mode choisi
+// chaque icône avec sa description. Une ligne de texte reste visible, même compact, quand une croix demande
+// une action de l'utilisateur (ou quand un mode est grisé).
+// Appelée au changement de langue, à l'ouverture des réglages et à chaque changement de mode ou d'état.
 function renderAlertModeUI() {
     const box = document.getElementById('alert-mode-box');
     if (!box) return;
     const mode = getAlertMode();
+    const open = alertModeInfoOpen;
     const unavailableKey = alertModeUnavailableKey();
+    const conditions = getAlertModeConditions(mode);
+
+    box.classList.toggle('expanded', open);
     document.getElementById('alert-mode-title').textContent = t('alertModeTitle');
+    const infoBtn = document.getElementById('alert-mode-info-btn');
+    infoBtn.innerHTML = ALERT_ICON_SVG.info;
+    infoBtn.setAttribute('aria-expanded', String(open));
+    infoBtn.setAttribute('aria-label', t('alertModeInfoLabel'));
+    infoBtn.title = t('alertModeInfoLabel');
+
     [['local', 'Local'], ['server', 'Server'], ['mixed', 'Mixed']].forEach(([value, key]) => {
         document.getElementById('alert-mode-name-' + value).textContent = t('alertModeName' + key);
         document.getElementById('alert-mode-desc-' + value).textContent = t('alertModeDesc' + key);
-        document.getElementById('alert-mode-cond-' + value).textContent = t('alertModeCond' + key); // condition en gras
+        document.getElementById('alert-mode-cond-' + value).textContent = t('alertModeCond' + key); // condition en blanc
         const option = document.getElementById('alert-mode-opt-' + value);
         const radio = option.querySelector('input');
         radio.checked = value === mode;
         radio.disabled = value !== 'local' && unavailableKey !== null;
         option.classList.toggle('disabled', radio.disabled);
+
+        // Icônes et lignes d'explication : seulement pour le mode choisi
+        const chosen = value === mode;
+        document.getElementById('alert-mode-icons-' + value).innerHTML =
+            chosen ? conditions.map(c => alertIconHtml(c.level, c.text)).join('') : '';
+        // Une ligne sans icône (ex. autorisation pas encore demandée) n'a pas d'emplacement d'icône vide
+        document.getElementById('alert-mode-rows-' + value).innerHTML = !chosen ? '' : conditions.map(c => {
+            const icon = alertIconHtml(c.level);
+            return `<span class="alert-mode-row">${icon ? `<span class="alert-icon-slot">${icon}</span>` : ''}<span>${escapeHtml(c.text)}</span></span>`;
+        }).join('');
     });
 
-    // Icône d'état de la synchronisation, à côté du mode serveur ou mixte choisi (texte dans l'info-bulle et
-    // pour les lecteurs d'écran) : ✔ serveur à jour, 📶? connexion à vérifier (nouvel essai automatique),
-    // ✖ indisponible (action de l'utilisateur nécessaire : voir la raison ci-dessous).
-    const icon = { ok: ['✔', 'ok'], pending: ['📶?', 'pending'], unavailable: ['✖', 'unavailable'] }[pushSyncStatus];
-    const reason = unavailableKey ? t(unavailableKey) : (pushSyncStatus === 'unavailable' ? t('pushStatusError', { detail: 'unavailable' }) : '');
-    ['server', 'mixed'].forEach(value => {
-        const el = document.getElementById('alert-mode-icon-' + value);
-        const show = value === mode && icon !== undefined;
-        el.textContent = show ? icon[0] : '';
-        el.className = 'alert-mode-icon' + (show ? ' ' + icon[1] : '');
-        const label = !show ? '' : pushSyncStatus === 'ok' ? t('alertModeSyncOk')
-            : pushSyncStatus === 'pending' ? t(mode === 'server' ? 'alertModeSyncPendingServer' : 'alertModeSyncPendingMixed') : reason;
-        el.title = label;
-        el.setAttribute('aria-label', label);
-    });
-    // Ligne sous les choix : raison d'indisponibilité (pourquoi « Réveil via serveur » et « Mixte » sont grisés)
-    document.getElementById('alert-mode-status').textContent = reason;
+    // Ligne sous les choix : la première croix (rouge), sinon la raison d'un mode grisé. Déplié, la croix est déjà
+    // expliquée dans les lignes du mode choisi : pas de doublon.
+    const firstError = conditions.find(c => c.level === 'error');
+    const status = document.getElementById('alert-mode-status');
+    status.textContent = firstError ? (open ? '' : firstError.text) : (unavailableKey ? t(unavailableKey) : '');
+    status.classList.toggle('error', !!firstError);
 }
 
 // Clic sur un mode. Choisir « serveur » ou « mixte » demande d'abord l'autorisation de notification et

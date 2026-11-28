@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.12"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.13"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -182,28 +182,32 @@
         <div class="settings-group">
             <label id="label-alerts" style="display:block; margin-bottom:10px; font-weight:bold;">Alertes de
                 périodes</label>
-            <!-- Mode des alertes : textes et état remplis par renderAlertModeUI() (js/alerts.js) -->
-            <div id="alert-mode-box" class="alert-mode-box">
-                <div id="alert-mode-title" class="alert-mode-title"></div>
-                <label class="alert-mode-option" id="alert-mode-opt-local">
-                    <input type="radio" name="alert-mode" value="local" onchange="onAlertModeChange('local')">
-                    <span><b id="alert-mode-name-local"></b><small><span id="alert-mode-desc-local"></span> <b id="alert-mode-cond-local"></b></small></span>
-                </label>
-                <label class="alert-mode-option" id="alert-mode-opt-server">
-                    <input type="radio" name="alert-mode" value="server" onchange="onAlertModeChange('server')">
-                    <span><b id="alert-mode-name-server"></b> <span id="alert-mode-icon-server" class="alert-mode-icon" role="img"></span><small><span id="alert-mode-desc-server"></span> <b id="alert-mode-cond-server"></b></small></span>
-                </label>
-                <label class="alert-mode-option" id="alert-mode-opt-mixed">
-                    <input type="radio" name="alert-mode" value="mixed" onchange="onAlertModeChange('mixed')">
-                    <span><b id="alert-mode-name-mixed"></b> <span id="alert-mode-icon-mixed" class="alert-mode-icon" role="img"></span><small><span id="alert-mode-desc-mixed"></span> <b id="alert-mode-cond-mixed"></b></small></span>
-                </label>
-                <div id="alert-mode-status" class="alert-mode-status" aria-live="polite"></div>
-            </div>
             <div id="alerts-list"></div>
             <button id="btn-add-alert" onclick="openAlertModal(-1)" style="width:100%; padding:10px; margin-top:8px; background:var(--green); color:white;
                    border:none; border-radius:6px; font-weight:bold; font-size:0.95rem; cursor:pointer;">
                 + Ajouter une alerte
             </button>
+            <!-- Mode des alertes : compact par défaut, détails au clic sur ⓘ. Textes, icônes et état remplis par
+                 renderAlertModeUI() (js/alerts.js) -->
+            <div id="alert-mode-box" class="alert-mode-box">
+                <div class="alert-mode-header">
+                    <span id="alert-mode-title" class="alert-mode-title"></span>
+                    <button type="button" id="alert-mode-info-btn" class="alert-mode-info-btn" onclick="toggleAlertModeInfo()" aria-expanded="false" aria-controls="alert-mode-box"></button>
+                </div>
+                <label class="alert-mode-option" id="alert-mode-opt-local">
+                    <input type="radio" name="alert-mode" value="local" onchange="onAlertModeChange('local')">
+                    <span><span class="alert-mode-head"><b id="alert-mode-name-local"></b><span id="alert-mode-icons-local" class="alert-mode-icons"></span></span><span class="alert-mode-details"><span id="alert-mode-desc-local" class="alert-mode-desc"></span> <b id="alert-mode-cond-local" class="alert-mode-cond"></b><span id="alert-mode-rows-local"></span></span></span>
+                </label>
+                <label class="alert-mode-option" id="alert-mode-opt-server">
+                    <input type="radio" name="alert-mode" value="server" onchange="onAlertModeChange('server')">
+                    <span><span class="alert-mode-head"><b id="alert-mode-name-server"></b><span id="alert-mode-icons-server" class="alert-mode-icons"></span></span><span class="alert-mode-details"><span id="alert-mode-desc-server" class="alert-mode-desc"></span> <b id="alert-mode-cond-server" class="alert-mode-cond"></b><span id="alert-mode-rows-server"></span></span></span>
+                </label>
+                <label class="alert-mode-option" id="alert-mode-opt-mixed">
+                    <input type="radio" name="alert-mode" value="mixed" onchange="onAlertModeChange('mixed')">
+                    <span><span class="alert-mode-head"><b id="alert-mode-name-mixed"></b><span id="alert-mode-icons-mixed" class="alert-mode-icons"></span></span><span class="alert-mode-details"><span id="alert-mode-desc-mixed" class="alert-mode-desc"></span> <b id="alert-mode-cond-mixed" class="alert-mode-cond"></b><span id="alert-mode-rows-mixed"></span></span></span>
+                </label>
+                <div id="alert-mode-status" class="alert-mode-status" aria-live="polite"></div>
+            </div>
         </div>
 
         <!-- Export CSV partiel — export/import CSV conservés pour ceux qui tiennent à
@@ -4022,6 +4026,9 @@
             // Idem pour le footer Résultats
             const resultsFooter = document.getElementById('results-footer');
             if (resultsFooter) resultsFooter.style.display = (p === 'results') ? 'block' : 'none';
+
+            // Réglages : cadre du mode des alertes refermé (compact) et état des notifications relu
+            if (p === 'settings') closeAlertModeInfo();
 
             if (p === 'timeline') {
                 populateHistoryDropdowns();
