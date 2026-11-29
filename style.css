@@ -1790,41 +1790,15 @@
      /* (Ancien cadre beige par ligne .de-row-editing retiré en beta.25, remplacé par
            #daily-events-frame : dernière version avec = commit d305079.) */
 
-     /* ===== Mode des alertes (réglages) : compact par défaut, détails au clic sur ⓘ ===== */
+     /* ===== Mode des alertes (réglages) : seul le mode choisi montre son texte et l'état de ses conditions ===== */
      .alert-mode-box {
          margin-top: 14px;
          padding: 10px;
          border: 1px solid var(--border-color, rgba(128,128,128,0.35));
          border-radius: 8px;
      }
-     .alert-mode-header {
-         display: flex;
-         align-items: center;
-         justify-content: space-between;
-         min-height: 28px;
-         margin-bottom: 6px;
-     }
-     .alert-mode-title {
-         font-weight: bold;
-     }
-     /* Bouton ⓘ : zone tactile de 44 px, sans agrandir l'en-tête (marges négatives) */
-     .alert-mode-info-btn {
-         flex: 0 0 auto;
-         display: flex;
-         align-items: center;
-         justify-content: center;
-         width: 44px;
-         height: 44px;
-         margin: -8px -10px -8px 0;
-         padding: 0;
-         background: none;
-         border: none;
-         color: var(--text-color);
-         opacity: 0.65;
-         cursor: pointer;
-     }
-     .alert-mode-info-btn[aria-expanded="true"] { opacity: 1; }
-     .alert-mode-info-btn svg { width: 22px; height: 22px; display: block; }
+     .alert-mode-header { margin-bottom: 6px; }
+     .alert-mode-title { font-weight: bold; }
      .alert-mode-option {
          display: flex;
          align-items: flex-start;
@@ -1846,32 +1820,21 @@
          flex: 1;
          min-width: 0;
      }
-     .alert-mode-option.disabled {
-         opacity: 0.55;
-         cursor: default;
-     }
-     /* Nom du mode + icônes des conditions (mode choisi seulement) */
-     .alert-mode-head {
-         display: flex;
-         align-items: center;
-         flex-wrap: wrap;
-         gap: 4px 10px;
+     .alert-mode-name {
+         display: block;
          min-height: 26px;
+         line-height: 26px;
      }
-     .alert-mode-icons {
-         display: inline-flex;
-         align-items: center;
-         gap: 8px;
-     }
-     /* Détails : cachés tant que le cadre n'est pas déplié */
+     /* Texte et état des conditions : seulement pour le mode choisi */
      .alert-mode-details {
          display: none;
          margin-top: 2px;
          font-size: 0.82rem;
      }
-     .alert-mode-box.expanded .alert-mode-details { display: block; }
+     .alert-mode-option.chosen .alert-mode-details { display: block; }
      .alert-mode-desc { opacity: 0.8; }
      .alert-mode-cond { color: #fff; }
+     .alert-mode-rows { display: block; }
      .alert-mode-row {
          display: flex;
          align-items: flex-start;
@@ -1892,10 +1855,3 @@
      .alert-icon.ok { color: #4caf50; }
      .alert-icon.error { color: #f44336; }
      .alert-icon.wait { color: #fff; }
-     .alert-mode-status {
-         font-size: 0.82rem;
-         margin-top: 6px;
-         opacity: 0.85;
-     }
-     .alert-mode-status:empty { display: none; }
-     .alert-mode-status.error { color: #f44336; opacity: 1; }

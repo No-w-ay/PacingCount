@@ -67,14 +67,6 @@ async function pushEnsureSubscription() {
     return sub;
 }
 
-// Texte d'erreur (traduit) pour l'utilisateur.
-function pushErrorText(e) {
-    if (e instanceof PushError && e.code === 'unsupported') return t('pushStatusUnsupported');
-    if (e instanceof PushError && e.code === 'denied') return t('pushStatusDenied');
-    const detail = e instanceof PushError ? (e.detail ? `${e.code} ${e.detail}` : e.code) : (e && e.name) || 'error';
-    return t('pushStatusError', { detail });
-}
-
 // ---------- Synchronisation des horaires avec le serveur ----------
 
 // État de la synchronisation : 'unknown' (pas encore tentée) | 'ok' (serveur à jour) | 'pending' (à refaire :
