@@ -3,7 +3,7 @@
   "messages": [
     {
       "type": "update",
-      "id": "update-0.9.29-beta.42",
+      "id": "update-0.9.30-beta.12",
       "_comment": "Kill switch — à activer si version critique à bloquer. blockAfter dans le passé = bloquant immédiatement. Correction de bugs et petites améliorations\n\n",
       "maxVersion": "",
       "validFrom": "2026-05-13",
@@ -20,7 +20,7 @@
         "nl": "NIEUWE FUNCTIES:\n\n0.9.29-beta.42\n- Dagelijkse notities en gebeurtenissen (PEM), toegankelijk via het 📝-icoon in het tabblad Meting\n- Nieuw bestandsformaat (.json) voor het exporteren en importeren van gegevens\n\n0.9.28-beta.48\nEvolutiegrafiek op lange termijn, toegankelijk via het 📈-icoon in het tabblad Resultaten\n\nBugfixes en kleine verbeteringen"
       }
     },
-        {
+    {
       "type": "info",
       "id": "info-update-nudge-1",
       "_comment": "Étape 1/3 pour les anciennes versions (<= beta.41) : Réglages > Vérifier mise à jour. Étape 2 : fermer l'app. Étape 3 : redémarrer le téléphone. Ne jamais réutiliser cet id.",
@@ -36,6 +36,29 @@
         "fr": "Vous utilisez une version un peu ancienne de PacingCount.\n\nUne version plus récente est disponible, avec des correctifs et des fonctionnalités plus complètes. Pour l’obtenir :\n\n- Ouvrez l’onglet Réglages\n- Dans la section « À propos », appuyez sur « Vérifier mise à jour »\n\nL’application continue de fonctionner normalement, mais nous vous conseillons d’effectuer cette mise à jour maintenant.\n\nBelle journée !",
         "en": "You are using a slightly older version of PacingCount.\n\nA newer version is available, with fixes and more complete features. To get it:\n\n- Open the Settings tab\n- In the “About” section, tap “Check for updates”\n\nThe app keeps working normally, but we recommend updating now.\n\nHave a lovely day!",
         "nl": "Je gebruikt een wat oudere versie van PacingCount.\n\nEr is een nieuwere versie beschikbaar, met bugfixes en uitgebreidere functies. Om die te krijgen:\n\n- Open het tabblad Instellingen\n- Tik in de sectie “Over” op “Controleren op updates”\n\nDe app blijft gewoon werken, maar we raden je aan om nu te updaten.\n\nFijne dag nog!"
+      },
+      "button": {
+        "fr": "J’ai compris",
+        "en": "Got it",
+        "nl": "Begrepen"
+      }
+    },
+    {
+      "type": "info",
+      "id": "info-update-nudge-2",
+      "_comment": "Étape 1/3 pour les anciennes versions (<= beta.41) : Réglages > Vérifier mise à jour. Étape 2 : fermer l'app. Étape 3 : redémarrer le téléphone. Ne jamais réutiliser cet id.",
+      "maxVersion": "0.9.29-beta.41",
+      "validFrom": "2026-11-19",
+      "validUntil": "2026-12-31",
+      "title": {
+        "fr": "Mise à jour conseillée 🔄",
+        "en": "Update recommended 🔄",
+        "nl": "Update aanbevolen 🔄"
+      },
+      "body": {
+        "fr": "SI LA PROCÉDURE DE MISE À JOUR EST BLOQUÉE, IL PEUT ÊTRE UTILE DE REDÉMARRER L’APPAREIL APRÈS S’ÊTRE ASSURÉ QU’IL A ACCÈS À INTERNET\n\nVous utilisez une version un peu ancienne de PacingCount.\n\nUne version plus récente est disponible, avec des correctifs et des fonctionnalités plus complètes. Pour l’obtenir :\n\n- Ouvrez l’onglet Réglages\n- Dans la section « À propos », appuyez sur « Vérifier mise à jour »\n\nL’application continue de fonctionner normalement, mais nous vous conseillons d’effectuer cette mise à jour maintenant.\n\nBelle journée !",
+        "en": "IF THE UPDATE PROCESS IS STUCK, IT MAY HELP TO RESTART YOUR DEVICE AFTER MAKING SURE IT HAS INTERNET ACCESS\n\nYou are using a slightly older version of PacingCount.\n\nA newer version is available, with fixes and more complete features. To get it:\n\n- Open the Settings tab\n- In the “About” section, tap “Check for updates”\n\nThe app keeps working normally, but we recommend updating now.\n\nHave a lovely day!",
+        "nl": "ALS DE UPDATE VASTLOOPT, KAN HET HELPEN OM JE TOESTEL OPNIEUW OP TE STARTEN, NADAT JE HEBT GECONTROLEERD DAT HET TOEGANG TOT INTERNET HEEFT\n\nJe gebruikt een wat oudere versie van PacingCount.\n\nEr is een nieuwere versie beschikbaar, met bugfixes en uitgebreidere functies. Om die te krijgen:\n\n- Open het tabblad Instellingen\n- Tik in de sectie “Over” op “Controleren op updates”\n\nDe app blijft gewoon werken, maar we raden je aan om nu te updaten.\n\nFijne dag nog!"
       },
       "button": {
         "fr": "J’ai compris",
@@ -67,19 +90,19 @@
     },
     {
       "type": "info",
-      "id": "info-export-tip-v2",
+      "id": "info-export-tip-v1",
       "_comment": "Astuce export — affiché une seule fois, pendant la période de validité.",
       "validFrom": "2026-05-01",
-      "validUntil": "",
+      "validUntil": "2026-05-01",
       "title": {
-        "fr": "💡 Astuce : sauvez vos données de temps en temps",
-        "en": "💡 Tip: save your data from time to time",
-        "nl": "💡 Tip: sla uw gegevens van tijd tot tijd op"
+        "fr": "💡 Le saviez-vous ?",
+        "en": "💡 Did you know?",
+        "nl": "💡 Wist u dat?"
       },
       "body": {
-        "fr": "Vous pouvez exporter vos données en format .csv (compatible tableur) depuis l'onglet Historique. Ceci crée un fichier de sauvegarde, qui peut être rechargé ultérieurement dans l'app (via le bouton Importer).\n\nIl est conseillé de sauvegarder ainsi ses données à intervalle régulier.",
-        "en": "You can export your data in .csv format (spreadsheet-compatible) from the History tab. This creates a backup file, which can be reloaded into the app later (via the Import button).\n\nIt is recommended to back up your data regularly in this way.",
-        "nl": "U kunt uw gegevens exporteren in .csv-formaat (compatibel met spreadsheets) via het tabblad Historiek. Dit maakt een reservekopie aan, die later opnieuw in de app geladen kan worden (via de knop Importeren).\n\nHet is raadzaam om uw gegevens op deze manier regelmatig op te slaan."
+        "fr": "Vous pouvez exporter vos données en format .csv (compatible tableur) depuis l'onglet Historique, pour les sauvegarder, les importer ultérieurement dans l'app, ou les partager avec des tiers.",
+        "en": "You can export your data in .csv format (spreadsheet-compatible) from the History tab, to save it, re-import it into the app later, or share it with others.",
+        "nl": "U kunt uw gegevens exporteren in .csv-formaat (compatibel met spreadsheets) via het tabblad Historiek, om ze op te slaan, later opnieuw in de app te importeren, of te delen met anderen."
       },
       "button": {
         "fr": "J'ai compris",
