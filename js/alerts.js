@@ -571,10 +571,12 @@ function alertIconHtml(level) {
 // Conditions du mode choisi, avec leur état du moment : [{ level: 'ok' | 'wait' | 'error' | 'none', text }].
 // - iPhone / iPad : sans l'app installée sur l'écran d'accueil (ou avant iOS 16.4), l'objet Notification n'existe
 //   pas : une seule ligne, les autres seraient la même cause.
-// - Notifications : lues en direct (Notification.permission). « Pas encore demandée » : neutre tant qu'aucune alerte
-//   n'est activée (la demande est faite à l'enregistrement d'une alerte, quel que soit le mode), croix sinon.
+// - Notifications : lues en direct (Notification.permission), dans tous les modes. « Pas encore demandée » : croix et
+//   bouton « Autoriser » (la demande doit venir d'un geste de l'utilisateur ; elle est aussi faite à l'enregistrement
+//   d'une alerte).
 // - Serveur (modes serveur et mixte, notifications autorisées) : une seule ligne à trois états d'après
-//   pushSyncStatus. En mixte, une croix ajoute que l'application doit rester au premier plan (repli en local).
+//   pushSyncStatus. Une croix ou l'attente ajoutent la conséquence : en mixte l'application doit rester au premier
+//   plan (repli en local), en serveur les alertes ne fonctionneront pas.
 // Hors ligne : « l'application doit rester au premier plan » est une règle d'usage, non vérifiable : elle reste
 // dans le texte du mode, sans ligne d'état.
 function getAlertModeConditions(mode) {
@@ -587,16 +589,16 @@ function getAlertModeConditions(mode) {
     const perm = Notification.permission;
     if (perm === 'granted') rows.push({ level: 'ok', text: t('alertCondNotifOk') });
     else if (perm === 'denied') rows.push({ level: 'error', text: t('pushStatusDenied') });
-    else if (settings.alerts.some(a => a.enabled)) rows.push({ level: 'error', text: t('alertCondNotifTodo') });
-    else rows.push({ level: 'none', text: t('alertCondNotifDefault') });
+    else rows.push({ level: 'error', text: t('alertCondNotifTodo'), allowButton: true }); // jamais demandée : bouton « Autoriser »
     if (mode === 'local' || perm !== 'granted') return rows;
 
-    const fallback = mode === 'mixed' ? ' ' + t('alertCondMixedFallback') : '';
-    if (!pushIsSupported()) rows.push({ level: 'error', text: t('alertCondServerNoPush') + fallback });
+    // Suite d'une croix côté serveur : en mixte le repli sur le mode hors ligne, en serveur l'absence de fonctionnement
+    const tail = ' ' + t(mode === 'mixed' ? 'alertCondMixedFallback' : 'alertCondServerNoMode');
+    if (!pushIsSupported()) rows.push({ level: 'error', text: t('alertCondServerNoPush') + '.' + tail });
     else if (pushSyncStatus === 'ok') rows.push({ level: 'ok', text: t('alertModeSyncOk') });
     else if (pushSyncStatus === 'pending') {
-        rows.push({ level: 'wait', text: t(mode === 'server' ? 'alertModeSyncPendingServer' : 'alertModeSyncPendingMixed') });
-    } else if (pushSyncStatus === 'unavailable') rows.push({ level: 'error', text: t('alertCondServerUnavailable') + fallback });
+        rows.push({ level: 'wait', text: mode === 'server' ? t('alertModeSyncPendingServer') : t('alertModeSyncPendingMixed') + tail });
+    } else if (pushSyncStatus === 'unavailable') rows.push({ level: 'error', text: t('alertCondServerUnavailable') + '.' + tail });
     else rows.push({ level: 'none', text: t('alertCondServerChecking') }); // état encore inconnu (juste après le choix du mode)
     return rows;
 }
@@ -606,7 +608,8 @@ function alertConditionsHtml(conditions) {
     if (conditions.every(c => c.level === 'ok')) conditions = [{ level: 'ok', text: t('alertModeWorking') }];
     return conditions.map(c => {
         const icon = alertIconHtml(c.level);
-        return `<span class="alert-mode-row">${icon ? `<span class="alert-icon-slot">${icon}</span>` : ''}<span>${escapeHtml(c.text)}</span></span>`;
+        const btn = c.allowButton ? `<button type="button" class="alert-mode-btn" onclick="requestNotificationPermission()">${escapeHtml(t('alertCondNotifAllow'))}</button>` : '';
+        return `<span class="alert-mode-row">${icon ? `<span class="alert-icon-slot">${icon}</span>` : ''}<span>${escapeHtml(c.text)}${btn}</span></span>`;
     }).join('');
 }
 

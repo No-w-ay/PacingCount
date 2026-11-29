@@ -11,6 +11,7 @@
 // Clé locale séparée : jamais incluse dans l'export des données (l'identifiant sert d'accès côté serveur).
 const PUSH_DEVICE_ID_KEY = 'pushDeviceId';
 const PUSH_RETRY_MS = 2 * 60 * 1000; // nouvel essai automatique tant que la synchronisation est en attente
+const PUSH_SETTINGS_CHECK_MS = 30 * 1000; // ouverture des réglages : pas de nouvelle vérification avant ce délai
 const PUSH_SW_TIMEOUT_MS = 8 * 1000;
 
 let pushBusy = false; // évite les doubles clics pendant la demande d'autorisation / d'abonnement
@@ -76,6 +77,7 @@ let pushSyncStatus = 'unknown';
 let pushSyncRunning = false;
 let pushSyncAgain = false;
 let pushRetryTimer = null;
+let pushLastPassAt = 0; // début de la dernière passe (limite les vérifications à l'ouverture des réglages)
 
 // Horaires à confirmer au serveur : vagues futures pas encore jouées de la période en cours (voir
 // alertsPushDesiredTimes). Liste vide en mode hors ligne ou sans période active.
@@ -107,9 +109,12 @@ function pushSetSyncStatus(status) {
 async function pushSyncOnce() {
     const mode = getAlertMode();
     const settled = mode === 'local' ? 'idle' : 'ok';
-    if (mode !== 'local' && (!pushIsSupported() || Notification.permission !== 'granted')) {
-        pushSetSyncStatus('unavailable');
-        return;
+    pushLastPassAt = Date.now();
+    if (mode !== 'local') {
+        if (!pushIsSupported() || Notification.permission !== 'granted') { pushSetSyncStatus('unavailable'); return; }
+        // Sans réseau : « en attente », même quand il n'y a rien à envoyer (l'état affiché doit rester vrai).
+        // Un réseau présent n'est pas garanti pour autant (wifi sans internet) : seul un envoi le confirme.
+        if (navigator.onLine === false) { pushSetSyncStatus('pending'); return; }
     }
     try {
         const desired = pushGetDesiredTimes();
@@ -126,12 +131,13 @@ async function pushSyncOnce() {
         const deviceId = pushGetDeviceId();
         if (saved.deviceId !== deviceId) await alertsPushStateUpdate(() => ({ deviceId }));
         try { localStorage.removeItem('pushSyncedTimes'); } catch (e) { /* ancienne clé des beta.10-11, remplacée par l'état IndexedDB */ }
+        // Mode serveur / mixte : l'abonnement est établi (ou relu, sans réseau s'il existe) même sans horaire à envoyer
+        const sub = mode === 'local' ? null : await pushEnsureSubscription();
         if (saved.times === null && desired.length === 0) { // jamais synchronisé et rien à envoyer : rien à annuler non plus
             await alertsPushStateUpdate(() => ({ times: [] }));
             pushSetSyncStatus(settled);
             return;
         }
-        const sub = mode === 'local' ? null : await pushEnsureSubscription();
         // Horaires déjà passés : joués par le serveur, on ne les compare pas. Adresse renouvelée par le
         // navigateur : le serveur garde l'ancienne, il faut la lui renvoyer même si les horaires n'ont pas changé.
         const syncedFuture = saved.times === null ? null : saved.times.filter(x => x > Date.now() + 1000);
@@ -140,7 +146,7 @@ async function pushSyncOnce() {
             pushSetSyncStatus(settled);
             return;
         }
-        if (navigator.onLine === false) { pushSetSyncStatus('pending'); return; }
+        if (navigator.onLine === false) { pushSetSyncStatus('pending'); return; } // (annulation du mode hors ligne, ou réseau perdu entre-temps)
         await alertsPushSync(sub, desired);
         pushSetSyncStatus(settled);
     } catch (e) {
@@ -168,4 +174,12 @@ async function syncServerPlan() {
     }
 }
 
+// Ouverture des réglages : relecture de l'état (autorisation, réseau, abonnement) sans contact avec le serveur,
+// sauf s'il y a une différence d'horaires à lui envoyer ; au plus une vérification toutes les 30 s.
+function pushCheckOnSettingsOpen() {
+    if (getAlertMode() === 'local' || Date.now() - pushLastPassAt < PUSH_SETTINGS_CHECK_MS) return;
+    syncServerPlan();
+}
+
 window.addEventListener('online', syncServerPlan);
+window.addEventListener('offline', syncServerPlan); // l'état passe tout de suite à « en attente »

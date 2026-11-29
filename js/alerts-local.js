@@ -233,6 +233,7 @@ function stopInactivityDetection() {
 // canal (serveur) ne les rejoue pas.
 async function catchUpAlertsOnVisible() {
     syncServerPlan(); // horaires du serveur remis à jour au retour (sans effet en mode hors ligne)
+    renderAlertModeUI(); // autorisation de notifications relue (retirée ou accordée dans les réglages du système)
 
     // Pas de réacquisition du Wake Lock ici, volontairement : se fier à l'état de la
     // variable wakeLock à ce stade était fragile (un vrai relâchement système, normal

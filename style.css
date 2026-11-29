@@ -1833,7 +1833,20 @@
      }
      .alert-mode-option.chosen .alert-mode-details { display: block; }
      .alert-mode-desc { opacity: 0.8; }
-     .alert-mode-cond { color: #fff; }
+     .alert-mode-cond { color: rgba(255, 255, 255, 0.85); }
+     .alert-mode-btn {
+         display: block;
+         margin-top: 8px;
+         min-height: 44px;
+         padding: 0 20px;
+         background: var(--green);
+         color: white;
+         border: none;
+         border-radius: 6px;
+         font-weight: bold;
+         font-size: 0.95rem;
+         cursor: pointer;
+     }
      .alert-mode-rows { display: block; }
      .alert-mode-row {
          display: flex;
