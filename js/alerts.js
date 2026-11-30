@@ -64,8 +64,12 @@ function isTypeActiveId(id) {
 // Affichage d'un ensemble de types (liste des alertes et récapitulatif du modal) :
 // un seul type = une ligne « ● Libellé » ; plusieurs = ligne 1 les ronds reliés par « + »,
 // ligne 2 les libellés reliés par « + » (retour à la ligne si trop long, sans troncature).
+function alertDotHtml(id) {
+    return `<span style="color: ${getColorForId(id)};">●</span>`;
+}
+
 function renderAlertSetHtml(typeIds) {
-    const dot = id => `<span style="color: ${getColorForId(id)};">●</span>`;
+    const dot = alertDotHtml;
     if (typeIds.length === 1) {
         return `<div class="alert-set"><span class="alert-set-dots">${dot(typeIds[0])}</span>
                 <span style="font-weight:bold; margin-left:4px;">${escapeHtml(getLabelForId(typeIds[0]))}</span></div>`;
@@ -135,9 +139,21 @@ function renderAlertModalTypes() {
                     <span class="alert-chip-check">✓</span><span style="color: ${getColorForId(tp.id)};">●</span>
                     ${escapeHtml(tp.label)}${tag}</button>`;
     }).join('');
-    // Récapitulatif en direct, dans l'ordre des pastilles
-    document.getElementById('alert-types-recap').innerHTML =
-        renderAlertSetHtml(alertModalTypes.filter(tp => alertModalSelected.has(tp.id)).map(tp => tp.id));
+    renderAlertSummary();
+}
+
+// Résumé en bas du modal : met à jour en direct d'après les types cochés (dans l'ordre des pastilles) et le seuil saisi.
+// Un seul type : « en période ● Libellé » ; plusieurs : « dans tout cumul de périodes ● + ● ».
+function renderAlertSummary() {
+    const ids = alertModalTypes.filter(tp => alertModalSelected.has(tp.id)).map(tp => tp.id);
+    document.getElementById('alert-summary').style.display = ids.length ? '' : 'none';
+    if (ids.length === 0) return;
+    const min = parseInt(document.getElementById('alert-threshold').value);
+    const periods = ids.length === 1
+        ? `${alertDotHtml(ids[0])} ${escapeHtml(getLabelForId(ids[0]))}`
+        : ids.map(alertDotHtml).join(' + ');
+    document.getElementById('alert-summary-text').innerHTML =
+        t(ids.length === 1 ? 'alertSummarySingle' : 'alertSummaryMulti', { min: Number.isNaN(min) ? '?' : min, periods });
 }
 
 function toggleAlertModalType(id) {
@@ -536,7 +552,7 @@ function buildReminderText(config, wave) {
 }
 
 // ============================================================
-// MODE DES ALERTES : 'local' (hors ligne, défaut) | 'server' (réveil via serveur) | 'mixed' (les deux)
+// MODE DES ALERTES : 'local' (hors ligne) | 'server' (réveil via serveur) | 'mixed' (les deux)
 // Réglage settings.alertMode. Comportement de la page selon le mode :
 // - local : minuteries + Wake Lock + rattrapage, aucun contact avec le serveur.
 // - mixed : comme local, plus synchronisation des horaires avec le serveur ; le Wake Lock n'est tenu que
@@ -643,22 +659,14 @@ function renderAlertModeUI() {
 }
 
 // Clic sur un mode. Un mode peut toujours être choisi, même si ses conditions ne sont pas remplies : le cadre
-// « Mode des alertes » dit ce qui manque. Choisir « serveur » ou « mixte » demande d'abord l'autorisation de
-// notification et l'abonnement push, appelé tel quel dans le geste de l'utilisateur (sur iOS, pas d'await avant) ;
-// un échec n'empêche pas le choix : la synchronisation réessaie (retour au premier plan, retour du réseau, plan modifié).
-async function onAlertModeChange(newMode) {
+// « Mode des alertes » dit ce qui manque. Il est enregistré tout de suite. Choisir « serveur » ou « mixte » lance
+// aussi l'autorisation de notification et l'abonnement push, appelés tel quels dans le geste de l'utilisateur (sur iOS,
+// pas d'await avant) mais sans les attendre : une attente sans fin ne bloque jamais un autre choix. Un échec n'empêche
+// pas le choix : la synchronisation réessaie (retour au premier plan, retour du réseau, plan modifié).
+function onAlertModeChange(newMode) {
     if (!ALERT_MODES.includes(newMode) || newMode === getAlertMode()) { renderAlertModeUI(); return; }
-    if (pushBusy) { renderAlertModeUI(); return; }
-    if (newMode !== 'local') {
-        pushBusy = true;
-        try {
-            await pushEnsureSubscription();
-        } catch (e) {
-            console.warn('[alertMode] Abonnement impossible pour le moment :', e);
-        } finally {
-            pushBusy = false;
-        }
-    }
+    const subscribing = newMode !== 'local' ? pushEnsureSubscription() : null;
+
     settings.alertMode = newMode;
     localStorage.setItem('pacingSettings', JSON.stringify(settings));
     console.log(`[alertMode] Mode des alertes : ${newMode}`);
@@ -668,6 +676,12 @@ async function onAlertModeChange(newMode) {
     if (state.activeType !== null && state.startTime !== null) scheduleAlerts(state.activeType, state.startTime);
     else refreshAlertPlanStore(null, null);
     syncServerPlan();
+
+    if (subscribing) {
+        subscribing
+            .catch(e => console.warn('[alertMode] Abonnement impossible pour le moment :', e))
+            .finally(() => { renderAlertModeUI(); syncServerPlan(); }); // autorisation accordée ou refusée : cadre et synchronisation à jour
+    }
 }
 
 // ============================================================

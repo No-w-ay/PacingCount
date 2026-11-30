@@ -17,13 +17,13 @@ const PUSH_RETRY_STEPS_MS = [2 * 60 * 1000, 10 * 60 * 1000, 30 * 60 * 1000];
 const PUSH_HEALTH_TIMEOUT_MS = 5 * 1000; // délai du test de joignabilité
 const PUSH_SETTINGS_CHECK_MS = 30 * 1000; // ouverture des réglages : pas de nouvelle vérification avant ce délai
 const PUSH_SW_TIMEOUT_MS = 8 * 1000;
+const PUSH_SUBSCRIBE_TIMEOUT_MS = 20 * 1000; // lecture / création de l'abonnement : sans réponse, la passe ne reste pas suspendue
 
-let pushBusy = false; // évite les doubles clics pendant la demande d'autorisation / d'abonnement
 
 class PushError extends Error {
     constructor(code, detail) {
         super(code);
-        this.code = code;     // 'unsupported' | 'denied' | 'sw' | 'http' | 'network'
+        this.code = code;     // 'unsupported' | 'denied' | 'sw' | 'subscribe' | 'http' | 'network'
         this.detail = detail;
     }
 }
@@ -51,24 +51,29 @@ function pushSameKey(existing, wanted) {
 
 // Doit être appelée directement depuis un geste de l'utilisateur (clic) : sur iOS, la demande
 // d'autorisation est refusée silencieusement autrement. Aucun « await » avant requestPermission.
+// Attend une promesse au plus `ms` : sinon PushError(code). Évite qu'une attente sans fin (réseau absent, autorisation
+// modifiée pendant une demande) ne bloque une passe de synchronisation.
+function pushWithTimeout(promise, ms, code) {
+    let timer;
+    const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new PushError(code)), ms); });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 async function pushEnsureSubscription() {
     if (!pushIsSupported()) throw new PushError('unsupported');
     let permission = Notification.permission;
     if (permission === 'default') permission = await Notification.requestPermission();
     if (permission !== 'granted') throw new PushError('denied');
 
-    const reg = await Promise.race([
-        navigator.serviceWorker.ready,
-        new Promise((_, reject) => setTimeout(() => reject(new PushError('sw')), PUSH_SW_TIMEOUT_MS))
-    ]);
+    const reg = await pushWithTimeout(navigator.serviceWorker.ready, PUSH_SW_TIMEOUT_MS, 'sw');
     const wanted = pushUrlBase64ToBytes(PUSH_VAPID_PUBLIC_KEY);
-    let sub = await reg.pushManager.getSubscription();
+    let sub = await pushWithTimeout(reg.pushManager.getSubscription(), PUSH_SUBSCRIBE_TIMEOUT_MS, 'subscribe');
     // Abonnement créé avec une autre clé VAPID : il serait refusé par le serveur, on le refait.
     if (sub && !pushSameKey(sub.options.applicationServerKey, wanted)) {
-        await sub.unsubscribe();
+        await pushWithTimeout(sub.unsubscribe(), PUSH_SUBSCRIBE_TIMEOUT_MS, 'subscribe');
         sub = null;
     }
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: wanted });
+    if (!sub) sub = await pushWithTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: wanted }), PUSH_SUBSCRIBE_TIMEOUT_MS, 'subscribe');
     return sub;
 }
 
@@ -215,6 +220,18 @@ function pushCheckOnSettingsOpen() {
 
 window.addEventListener('online', syncServerPlan);
 window.addEventListener('offline', syncServerPlan); // l'état passe tout de suite à « en attente »
+// Autorisation de notifications changée dans les réglages du navigateur pendant que l'app est ouverte : le cadre, les
+// minuteries (retirées ou reprogrammées selon l'autorisation) et la synchronisation suivent tout de suite. Si l'API
+// n'existe pas (ex. Safari), l'état est relu aux autres déclencheurs (retour au premier plan, ouverture des réglages).
+if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'notifications' }).then(status => {
+        status.addEventListener('change', () => {
+            renderAlertModeUI();
+            rescheduleAlertsForActivePeriod();
+            syncServerPlan();
+        });
+    }).catch(() => { /* non pris en charge */ });
+}
 // Android Chrome : changement de réseau signalé même quand « offline » n'arrive pas (wifi coupé, wifi sans internet).
 // Regroupé sur 2 s car l'événement peut se répéter ; sans effet en mode hors ligne.
 if (navigator.connection && navigator.connection.addEventListener) {

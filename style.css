@@ -502,14 +502,9 @@
          opacity: 0.85;
      }
 
-     .alert-set-recap {
-         margin-top: 10px;
-         min-height: 2.6em;
-     }
-
-     .alert-hint {
-         font-size: 0.8rem;
-         opacity: 0.6;
+     .alert-summary-text {
+         font-size: 0.9rem;
+         opacity: 0.85;
          margin: 4px 0 0 0;
      }
 
@@ -1868,3 +1863,5 @@
      .alert-icon.ok { color: #4caf50; }
      .alert-icon.error { color: #f44336; }
      .alert-icon.wait { color: #fff; }
+     .alert-icon.wait svg { opacity: 0.7; } /* ondes : blanc à 70 % */
+     .alert-icon.wait .alert-icon-q { color: #f44336; } /* « ? » : rouge, comme la croix */
