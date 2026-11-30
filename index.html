@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.15"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.16"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -1241,6 +1241,8 @@
         if (!settings.alerts) settings.alerts = [];
         // Format courant des alertes (typeIds + id, sans l'ancien champ wave) — voir js/alerts.js
         if (normalizeAlerts()) localStorage.setItem('pacingSettings', JSON.stringify(settings));
+        // Mode des alertes par défaut si aucun n'est enregistré (voir js/alerts.js)
+        if (applyDefaultAlertMode()) localStorage.setItem('pacingSettings', JSON.stringify(settings));
 
         // Garantit que settings.resultsExpandedTypes existe — état persisté des types "dépliés"
         // dans les détails chiffrés (Résultats, Chantier 1B). Défaut : type 4 (actif) seul,

@@ -10,7 +10,11 @@
 
 // Clé locale séparée : jamais incluse dans l'export des données (l'identifiant sert d'accès côté serveur).
 const PUSH_DEVICE_ID_KEY = 'pushDeviceId';
-const PUSH_RETRY_MS = 2 * 60 * 1000; // nouvel essai automatique tant que la synchronisation est en attente
+// Nouvel essai automatique tant que la synchronisation est en attente : 2 min ; après des erreurs répondues par le Worker
+// lui-même (5xx, 429…), espacement 2 min, 10 min puis 30 min, pour ne pas aggraver une panne. Retour à 2 min dès que
+// l'état redevient « ok ». Une panne de réseau côté téléphone ne ralentit rien (aucune requête n'atteint Cloudflare).
+const PUSH_RETRY_STEPS_MS = [2 * 60 * 1000, 10 * 60 * 1000, 30 * 60 * 1000];
+const PUSH_HEALTH_TIMEOUT_MS = 5 * 1000; // délai du test de joignabilité
 const PUSH_SETTINGS_CHECK_MS = 30 * 1000; // ouverture des réglages : pas de nouvelle vérification avant ce délai
 const PUSH_SW_TIMEOUT_MS = 8 * 1000;
 
@@ -77,6 +81,7 @@ let pushSyncStatus = 'unknown';
 let pushSyncRunning = false;
 let pushSyncAgain = false;
 let pushRetryTimer = null;
+let pushWorkerErrors = 0; // erreurs de suite répondues par le Worker (espacement des nouveaux essais)
 let pushLastPassAt = 0; // début de la dernière passe (limite les vérifications à l'ouverture des réglages)
 
 // Horaires à confirmer au serveur : vagues futures pas encore jouées de la période en cours (voir
@@ -94,13 +99,39 @@ function pushSetSyncStatus(status) {
     pushSyncStatus = status;
     clearTimeout(pushRetryTimer);
     pushRetryTimer = null;
-    if (status === 'pending') pushRetryTimer = setTimeout(syncServerPlan, PUSH_RETRY_MS);
+    if (status === 'ok' || status === 'idle') pushWorkerErrors = 0;
+    if (status === 'pending') {
+        const step = Math.min(Math.max(pushWorkerErrors, 1), PUSH_RETRY_STEPS_MS.length) - 1;
+        pushRetryTimer = setTimeout(syncServerPlan, PUSH_RETRY_STEPS_MS[step]);
+    }
     if (!changed) return;
     console.log(`[push] Synchronisation serveur : ${status}`);
     renderAlertModeUI();
     if (getAlertMode() === 'mixed' && state.activeType !== null && state.startTime !== null) {
         scheduleAlerts(state.activeType, state.startTime);
     }
+}
+
+// Test de joignabilité : GET /health du Worker (route publique, hors limite des 30 appels/h par appareil). En mode
+// no-cors la réponse est opaque (statut illisible) : seul un échec réseau ou un dépassement du délai compte comme
+// « injoignable » ; un Worker qui répond en erreur n'est vu que lors d'un vrai envoi (/schedule, /cancel).
+async function pushServerReachable() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), PUSH_HEALTH_TIMEOUT_MS);
+    try {
+        await fetch(PUSH_WORKER_URL + '/health', { method: 'GET', mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: controller.signal });
+        return true;
+    } catch (e) {
+        return false;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// Rien à envoyer : en mode serveur / mixte, « ok » exige un serveur joignable, avec ou sans alerte programmée
+// (l'état décrit le mode, pas l'alerte). Un envoi réussi prouve déjà la joignabilité : le test n'est fait qu'ici.
+async function pushSettleWithoutSend(mode, settled) {
+    pushSetSyncStatus(mode === 'local' || await pushServerReachable() ? settled : 'pending');
 }
 
 // Une passe : compare les horaires voulus à ceux déjà confirmés (et l'adresse d'abonnement à celle connue du
@@ -135,7 +166,7 @@ async function pushSyncOnce() {
         const sub = mode === 'local' ? null : await pushEnsureSubscription();
         if (saved.times === null && desired.length === 0) { // jamais synchronisé et rien à envoyer : rien à annuler non plus
             await alertsPushStateUpdate(() => ({ times: [] }));
-            pushSetSyncStatus(settled);
+            await pushSettleWithoutSend(mode, settled);
             return;
         }
         // Horaires déjà passés : joués par le serveur, on ne les compare pas. Adresse renouvelée par le
@@ -143,7 +174,7 @@ async function pushSyncOnce() {
         const syncedFuture = saved.times === null ? null : saved.times.filter(x => x > Date.now() + 1000);
         const endpointChanged = sub !== null && saved.endpoint !== null && saved.endpoint !== sub.endpoint;
         if (syncedFuture !== null && alertsPushSameTimes(syncedFuture, desired) && !endpointChanged) {
-            pushSetSyncStatus(settled);
+            await pushSettleWithoutSend(mode, settled);
             return;
         }
         if (navigator.onLine === false) { pushSetSyncStatus('pending'); return; } // (annulation du mode hors ligne, ou réseau perdu entre-temps)
@@ -152,6 +183,7 @@ async function pushSyncOnce() {
     } catch (e) {
         console.warn('[push] Synchronisation impossible :', e);
         const blocked = e instanceof PushError && (e.code === 'unsupported' || e.code === 'denied');
+        if (e && e.code === 'http') pushWorkerErrors++; // le Worker a répondu par une erreur : nouveaux essais espacés
         pushSetSyncStatus(blocked ? 'unavailable' : 'pending');
     }
 }
@@ -183,3 +215,13 @@ function pushCheckOnSettingsOpen() {
 
 window.addEventListener('online', syncServerPlan);
 window.addEventListener('offline', syncServerPlan); // l'état passe tout de suite à « en attente »
+// Android Chrome : changement de réseau signalé même quand « offline » n'arrive pas (wifi coupé, wifi sans internet).
+// Regroupé sur 2 s car l'événement peut se répéter ; sans effet en mode hors ligne.
+if (navigator.connection && navigator.connection.addEventListener) {
+    let pushConnTimer = null;
+    navigator.connection.addEventListener('change', () => {
+        if (getAlertMode() === 'local') return;
+        clearTimeout(pushConnTimer);
+        pushConnTimer = setTimeout(syncServerPlan, 2000);
+    });
+}

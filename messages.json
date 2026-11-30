@@ -3,7 +3,7 @@
   "messages": [
     {
       "type": "update",
-      "id": "update-0.9.30-beta.12",
+      "id": "update-0.9.30-beta.16",
       "_comment": "Kill switch — à activer si version critique à bloquer. blockAfter dans le passé = bloquant immédiatement. Correction de bugs et petites améliorations\n\n",
       "maxVersion": "",
       "validFrom": "2026-05-13",
@@ -43,7 +43,7 @@
         "nl": "Begrepen"
       }
     },
-        {
+    {
       "type": "info",
       "id": "info-update-nudge-2",
       "_comment": "Étape 1/3 pour les anciennes versions (<= beta.41) : Réglages > Vérifier mise à jour. Étape 2 : fermer l'app. Étape 3 : redémarrer le téléphone. Ne jamais réutiliser cet id.",

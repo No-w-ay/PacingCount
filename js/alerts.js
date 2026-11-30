@@ -551,6 +551,16 @@ function getAlertMode() {
     return settings && ALERT_MODES.includes(settings.alertMode) ? settings.alertMode : 'local';
 }
 
+// Mode par défaut (beta.16), appliqué une seule fois quand aucun mode n'est enregistré (nouvelle installation, ou mise à
+// jour depuis une version sans ce réglage) : Hors ligne si une alerte est déjà activée (on garde le comportement
+// qu'elle avait), Mixte sinon. Le mode est alors écrit dans les réglages : un choix, même automatique, n'est pas refait.
+// Retourne true si le réglage a changé (à enregistrer).
+function applyDefaultAlertMode() {
+    if (ALERT_MODES.includes(settings.alertMode)) return false;
+    settings.alertMode = settings.alerts.some(a => a.enabled) ? 'local' : 'mixed';
+    return true;
+}
+
 // ---------- Icônes (SVG : pas de dépendance à la police ni à un jeu d'emoji récent) ----------
 // Elles prennent la couleur du texte (currentColor), la couleur de l'état est donnée par la classe CSS.
 const ALERT_ICON_SVG = {
