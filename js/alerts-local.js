@@ -149,10 +149,16 @@ async function scheduleAlerts(typeId, startTime) {
 // ============================================================
 
 let wakeLock = null;
+let wakeLockGen = 0;        // augmentée à chaque libération : une demande en cours qui aboutit ensuite est périmée
+let wakeLockPending = null; // demande en cours (une seule à la fois)
 let inactivityTimer = null;
 const INACTIVITY_DELAY = 20000; // 20000 = 20 secondes
 
 // 1. Fonction pour demander le Wake Lock
+// La demande au navigateur est asynchrone : pendant l'attente, wakeLock vaut encore null. Sans précaution, deux demandes
+// rapprochées obtenaient deux verrous (le second écrasait la référence du premier, qui restait tenu sans que personne
+// puisse le libérer), et une libération pendant l'attente était sans effet (le verrou arrivait ensuite sur un type sans
+// alerte). D'où : une seule demande à la fois, et une génération qui périme toute demande antérieure à une libération.
 async function requestWakeLock() {
     // CORRECTION : On cherche correctement dans settings.alerts
     const hasActiveAlarms = settings.alerts.some(a => a.enabled && a.typeIds.includes(state.activeType));
@@ -164,36 +170,62 @@ async function requestWakeLock() {
     }
 
     // Anti-doublon : un verrou est déjà actif, pas besoin d'en redemander un second —
-    // scheduleAlerts() appelle désormais requestWakeLock() à chaque reprogrammation,
-    // pas seulement au tout premier démarrage de période.
+    // scheduleAlerts() appelle requestWakeLock() à chaque reprogrammation.
     if (wakeLock !== null) return;
+    if (!('wakeLock' in navigator)) return;
 
-    try {
-        if ('wakeLock' in navigator) {
-            wakeLock = await navigator.wakeLock.request('screen');
+    // Une demande est déjà en cours : on attend son issue, puis on réévalue (elle peut avoir été périmée par une libération),
+    // sauf si une libération a eu lieu depuis cet appel (le verrou n'est alors plus voulu).
+    if (wakeLockPending) {
+        const wanted = wakeLockGen;
+        await wakeLockPending;
+        if (wanted === wakeLockGen) await requestWakeLock();
+        return;
+    }
+
+    const gen = wakeLockGen;
+    wakeLockPending = (async () => {
+        try {
+            const lock = await navigator.wakeLock.request('screen');
+            if (gen !== wakeLockGen) { // libération demandée pendant l'attente : ce verrou n'est plus voulu
+                lock.release().catch(() => {});
+                console.log("[WakeLock] Demande périmée, verrou relâché aussitôt.");
+                return;
+            }
+            wakeLock = lock;
             console.log("[WakeLock] Activé : l'écran restera allumé.");
+
+            // Si le système coupe le Wake Lock (batterie faible, etc.)
+            lock.addEventListener('release', () => {
+                console.log("[WakeLock] Relâché par le système.");
+                if (wakeLock === lock) { // un verrou plus récent ne doit pas être effacé par l'ancien
+                    wakeLock = null; // Sans ça, un retour de veille pouvait réacquérir un verrou fantôme sur l'ancien type actif
+                    stopInactivityDetection();
+                }
+            });
 
             // Une fois le Wake Lock acquis, on lance la surveillance de l'inactivité
             startInactivityDetection();
-
-            // Si le système coupe le Wake Lock (batterie faible, etc.)
-            wakeLock.addEventListener('release', () => {
-                console.log("[WakeLock] Relâché par le système.");
-                wakeLock = null; // Sans ça, un retour de veille pouvait réacquérir un verrou fantôme sur l'ancien type actif
-                stopInactivityDetection();
-            });
+        } catch (err) {
+            console.error(`[WakeLock] Erreur : ${err.name}, ${err.message}`);
+        } finally {
+            wakeLockPending = null;
         }
-    } catch (err) {
-        console.error(`[WakeLock] Erreur : ${err.name}, ${err.message}`);
-    }
+    })();
+    await wakeLockPending;
 }
+
 // 2. Fonction pour relâcher le Wake Lock
+// Immédiat : la référence est effacée tout de suite (une demande faite juste après n'est pas ignorée) et la génération
+// périme toute demande encore en attente.
 function releaseWakeLock() {
-    if (wakeLock !== null) {
-        wakeLock.release().then(() => {
-            wakeLock = null;
-            console.log("[WakeLock] Désactivé manuellement.");
-        });
+    wakeLockGen++;
+    const lock = wakeLock;
+    wakeLock = null;
+    if (lock) {
+        lock.release()
+            .then(() => console.log("[WakeLock] Désactivé manuellement."))
+            .catch(() => {}); // déjà relâché par le système
     }
     stopInactivityDetection();
 }

@@ -12,12 +12,15 @@
 // 7. GESTION DES ALERTES DE PÉRIODES (réglages)
 // Lecture/écriture dans settings.alerts[].
 // Structure d'une alerte :
-//   { id, typeIds, enabled, threshold, interval, maxCount }
+//   { id, typeIds, enabled, threshold, interval, maxCount, armedAt }
 //   id        : identifiant stable (clé du registre « déjà jouée », balise des notifications)
 //   typeIds   : ensemble de types ; le seuil se compte sur le temps CONTINU passé dans cet
 //               ensemble (voir getRunStart). Un seul type = comportement historique.
 //   threshold : minutes avant la 1re notification ; interval : minutes entre rappels ;
 //   maxCount  : nombre total de notifications (1 à 5).
+//   armedAt   : moment (ms) où l'alerte a été créée, modifiée ou réactivée par l'utilisateur ; les vagues dont l'heure
+//               est antérieure ou égale ne sont jamais programmées ni jouées (voir computeAlertPlan). Absent
+//               (alertes d'avant la beta.18) : aucune vague écartée.
 // Le nom d'une alerte n'est jamais stocké : il est calculé (getAlertName) et suit donc
 // les renommages de types.
 // ============================================================
@@ -252,7 +255,7 @@ function saveAlert() {
     }
 
     const prev = idx !== -1 ? settings.alerts[idx] : null;
-    const newAlert = { id: prev ? prev.id : newAlertId(), typeIds, enabled: true, threshold, interval, maxCount };
+    const newAlert = { id: prev ? prev.id : newAlertId(), typeIds, enabled: true, threshold, interval, maxCount, armedAt: Date.now() };
 
     if (idx === -1) {
         if (dup !== -1) {
@@ -344,6 +347,7 @@ function toggleAlert(idx) {
         return;
     }
     a.enabled = !a.enabled;
+    if (a.enabled) a.armedAt = Date.now(); // réactivée : seules les vagues à venir comptent
     localStorage.setItem('pacingSettings', JSON.stringify(settings));
     renderAlertsList();
     console.log(`[toggleAlert] Alerte ${a.id} : enabled=${a.enabled}`);
@@ -434,14 +438,15 @@ function getRunStart(config, activeType, startTime) {
 // Liste des vagues d'une alerte : { index, fireAt (ms), mins (minutes depuis le début) }.
 // Fonction pure : ne lit ni l'état, ni l'heure, ni le DOM. Les vagues déjà passées sont incluses,
 // c'est à l'appelant de les écarter (programmation) ou de les rattraper (retour au premier plan).
+// Vagues antérieures ou égales à config.armedAt : écartées pour toujours (créer une alerte sur une séquence déjà longue
+// ne déclenche pas un rattrapage de milliers de minutes). Les index restent ceux de la série complète (« 3/5 »).
 function computeAlertPlan(config, runStart) {
+    const armedAt = Number.isFinite(config.armedAt) ? config.armedAt : 0;
     const plan = [];
     for (let i = 0; i < config.maxCount; i++) {
-        plan.push({
-            index: i,
-            fireAt: runStart + config.threshold * 60000 + i * config.interval * 60000,
-            mins: config.threshold + i * config.interval
-        });
+        const fireAt = runStart + config.threshold * 60000 + i * config.interval * 60000;
+        if (fireAt <= armedAt) continue;
+        plan.push({ index: i, fireAt, mins: config.threshold + i * config.interval });
     }
     return plan;
 }
