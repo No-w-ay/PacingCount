@@ -180,8 +180,8 @@ function alertsBuildCatchup(catchups, texts, now) {
     })).sort((a, b) => b.mins - a.mins);
     if (items.length === 1) {
         return {
-            title: alertsFillTemplate(texts.catchupTitle1, { name: items[0].name }),
-            body: alertsFillTemplate(texts.notifBody, items[0])
+            title: alertsFillTemplate(texts.notifBody, items[0]),
+            body: alertsFillTemplate(texts.catchupTitle1, { name: items[0].name })
         };
     }
     return {

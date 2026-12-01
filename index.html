@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.18"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.19"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -2741,12 +2741,14 @@
             document.getElementById('btn-manual-export-close').innerText = t('btnClose');
 
             // Modal alertes de période
-            document.getElementById('label-alert-type').innerText = t('alertType');
-            document.getElementById('alert-summary-title').innerText = t('alertSummaryTitle');
+            // Titres intermédiaires suivis de « : » (FR : espace insécable avant, EN/NL : collé)
+            const colon = settings.lang === 'fr' ? '\u00A0:' : ':';
+            document.getElementById('label-alert-type').innerText = t('alertType') + colon;
+            document.getElementById('alert-summary-title').innerText = t('alertSummaryTitle') + colon;
             renderAlertSummary();
-            document.getElementById('label-alert-threshold').innerText = t('alertThresholdModalLabel');
-            document.getElementById('label-alert-interval').innerText = t('alertInterval');
-            document.getElementById('label-alert-maxcount').innerText = t('alertMaxCount');
+            document.getElementById('label-alert-threshold').innerText = t('alertThresholdModalLabel') + colon;
+            document.getElementById('label-alert-interval').innerText = t('alertInterval') + colon;
+            document.getElementById('label-alert-maxcount').innerText = t('alertMaxCount') + colon;
             document.getElementById('btn-alert-cancel').innerText = t('btnCancel');
             document.getElementById('btn-alert-save').innerText = t('btnSave');
 
