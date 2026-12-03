@@ -1,6 +1,6 @@
 # TODO — PacingCount
 
-> Liste unique et à jour. Mise à jour : 2026-12-03 (0.9.30-beta.21). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
+> Liste unique et à jour. Mise à jour : 2026-12-03 (0.9.30-beta.22). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
 > Le dépôt est public : n'y écrire rien de personnel.
 
 ## En investigation
@@ -127,7 +127,7 @@ Voir `docs/optimisation-stockage-performance.md`.
 
 ## Fait récemment (mémoire courte)
 
-Beta.20 à 21 (2026-12) : **conditions d'utilisation et politique de confidentialité** : `legal.txt` (FR/EN/NL), overlay `#legal-overlay`, deux liens à la fin de « À propos », `welcome-v2` préparé (inactif), README ; détails dans `docs/legal.md`.
+Beta.20 à 22 (2026-12) : **conditions d'utilisation et politique de confidentialité** : `legal.txt` (FR/EN/NL), overlay `#legal-overlay`, deux liens à la fin de « À propos », `welcome-v2` préparé (inactif), README ; détails dans `docs/legal.md`.
 
 Beta.32 à 37 (2026-10) : **import JSON refondu** en deux écrans (« forces en présence » puis vérification), règles simples pour *Remplacer* (l'app devient le fichier) et *Fusionner* (le fichier gagne sur les désaccords ; polarité opposée gérée ; types et profil de l'app jamais modifiés ; tableau de correspondance des types partagé avec le CSV ; périodes futures ignorées), avertissements chiffrés, bouton d'export de secours dans le modal. 70 scénarios joués au harnais. Détails : `docs/notes-events.md` § 4.2 et `docs/tests-import-export.md`.
 
