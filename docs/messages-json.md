@@ -47,3 +47,9 @@ Une **couche de cache non identifiée, hors du code de l'app**, a gardé une cop
 - Retirer la trace `messagesFetchDiag` et l'alerte après quelques semaines sans anomalie (ne pas garder indéfiniment du code inutile).
 - Afficher le texte du JSON dans le mode manuel.
 - Extraire `js/messages.js` (voir TODO, « Architecture du code »).
+
+## 5. `welcome-v2` : bienvenue + acceptation des conditions (beta.21, **inactif**)
+- Entrée présente dans `messages.json`, juste après `welcome-v1`, avec `validUntil` dans le passé (donc jamais éligible). Elle présente les fonctionnalités essentielles, renvoie vers Réglages > À propos (`legal.txt`) et se termine par « En continuant, vous acceptez les conditions d'utilisation » (bouton « J'ai compris et j'accepte »). Voir `docs/legal.md`.
+- **Activation** (seulement **après** la publication de la version de l'app qui contient les liens dans « À propos », et de `legal.txt`) : vider `validUntil` de `welcome-v2` **et** mettre en même temps `validUntil` de `welcome-v1` dans le passé (sinon un nouvel utilisateur verrait les deux messages, un par lancement).
+- Un `welcome` est affiché une seule fois à **tous** (anciens utilisateurs compris, puisque l'id est nouveau). Ne jamais réutiliser l'id.
+- Le texte est long : la fenêtre défile (`.modal-content` : `max-height: 90vh`).

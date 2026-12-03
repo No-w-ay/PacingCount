@@ -5,6 +5,8 @@
     alertes, messages/mises à jour, moteur des périodes, rendu, historique,
     timeline, navigation, init, swipe)
   - `style.css` ; `sw.js`, `manifest.json`, `messages.json`, `chart.js`, `inapp-spy.js`
+  - `legal.txt` : conditions d'utilisation et politique de confidentialité (FR/EN/NL), lu par l'overlay
+    `#legal-overlay` ; **hors `ASSETS_TO_CACHE`** (voir `docs/legal.md`)
   - `js/` : `translations.js`, `install.js`, `evolution.js`, `import-export.js`,
     `daily-data.js`, `results.js`, et les quatre fichiers des alertes :
     `alerts-shared-sw.js` (**code partagé entre la page et le service worker** : stockage IndexedDB, registre
@@ -265,6 +267,10 @@
         Kill switch : renseigner maxVersion + blockAfter pour forcer une mise à jour
 
         Détails (structure de l'interface auto/manuel, règle des 7 jours, incident des anciennes copies du fichier et diagnostic) : docs/messages-json.md
+
+        Conditions d'utilisation : lien à la fin du texte « À propos » → overlay #legal-overlay qui affiche legal.txt
+        (fetch no-store, 3 blocs FR/EN/NL, textContent). Voir docs/legal.md. Le message welcome-v2 (inactif)
+        porte l'acceptation : docs/messages-json.md §5.
 
 
         7. Liste finale complète des events GoatCounter liés à l'installation/navigateur
