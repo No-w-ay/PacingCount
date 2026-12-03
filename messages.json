@@ -3,7 +3,7 @@
   "messages": [
     {
       "type": "update",
-      "id": "update-0.9.30-beta.19",
+      "id": "update-0.9.30-beta.20",
       "_comment": "Kill switch — à activer si version critique à bloquer. blockAfter dans le passé = bloquant immédiatement. Correction de bugs et petites améliorations\n\n",
       "maxVersion": "",
       "validFrom": "2026-05-13",
@@ -86,6 +86,28 @@
         "fr": "C'est parti !",
         "en": "Let's go!",
         "nl": "Aan de slag!"
+      }
+    },
+    {
+      "type": "welcome",
+      "id": "welcome-v2",
+      "_comment": "Bienvenue + acceptation des conditions d'utilisation (legal.txt). INACTIF : validUntil est dans le passé. Pour l'ACTIVER : vider validUntil (\"\") ET mettre validUntil de welcome-v1 à une date passée (sinon les nouveaux utilisateurs verraient les deux messages, un par lancement). À publier seulement après la version de l'app qui contient le lien dans À propos. Affiché une seule fois à tous (anciens et nouveaux). Ne jamais réutiliser cet id.",
+      "validFrom": "2026-12-02",
+      "validUntil": "2026-12-01",
+      "title": {
+        "fr": "Bienvenue dans PacingCount 👋",
+        "en": "Welcome to PacingCount 👋",
+        "nl": "Welkom bij PacingCount 👋"
+      },
+      "body": {
+        "fr": "PacingCount vous aide à suivre vos périodes d'activité et de repos.\n\nÀ chaque changement d'activité, appuyez sur le bouton correspondant. Le reste se fait tout seul !\n\nConditions d'utilisation et politique de confidentialité : voir Réglages > À propos. En bref : vos données saisies restent sur votre appareil ; seules des informations techniques (statistiques anonymes, et alertes avec serveur si vous les choisissez) sont échangées.\n\nEn continuant, vous acceptez ces conditions.",
+        "en": "PacingCount helps you track your activity and rest periods.\n\nEvery time you switch activity, press the corresponding button. The rest happens automatically!\n\nTerms of use and privacy policy: see Settings > About. In short: the data you enter stays on your device; only technical information (anonymous statistics, and server alerts if you choose them) is exchanged.\n\nBy continuing, you accept these terms.",
+        "nl": "PacingCount helpt je om je activiteits- en rustperiodes bij te houden.\n\nDruk bij elke verandering van activiteit op de bijbehorende knop. De rest gaat vanzelf!\n\nGebruiksvoorwaarden en privacybeleid: zie Instellingen > Over. Kort gezegd: de gegevens die je invoert blijven op je toestel; alleen technische informatie (anonieme statistieken, en serveralerts als je die kiest) wordt uitgewisseld.\n\nDoor verder te gaan, ga je akkoord met deze voorwaarden."
+      },
+      "button": {
+        "fr": "J'ai compris et j'accepte",
+        "en": "I understand and accept",
+        "nl": "Ik begrijp het en ga akkoord"
       }
     },
     {

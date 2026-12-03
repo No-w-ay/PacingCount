@@ -1865,3 +1865,100 @@
      .alert-icon.wait { color: #fff; }
      .alert-icon.wait svg { opacity: 0.7; } /* ondes : blanc à 70 % */
      .alert-icon.wait .alert-icon-q { color: #f44336; } /* « ? » : rouge, comme la croix */
+
+     /* ============================================================
+        OVERLAY CONDITIONS D'UTILISATION ET CONFIDENTIALITÉ (js : openLegalOverlay, index.html)
+        Même gabarit que l'overlay des événements journaliers (en-tête + bouton ✕ rond en haut à droite).
+        z-index 490 : au-dessus du tableau journalier (480), sous splash (500) / toasts (550).
+        ============================================================ */
+     #legal-overlay {
+         position: fixed;
+         inset: 0;
+         background: var(--bg-color);
+         z-index: 490;
+         display: none;
+         flex-direction: column;
+     }
+
+     #legal-header {
+         flex-shrink: 0;
+         position: relative;
+         padding: 14px 14px 10px 14px;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+     }
+
+     #legal-close-btn {
+         position: absolute;
+         top: 11px;
+         right: 14px;
+         background: rgba(255, 255, 255, 0.1);
+         border: none;
+         color: var(--text-color);
+         width: 34px;
+         height: 34px;
+         border-radius: 50%;
+         font-size: 1rem;
+         line-height: 1;
+         cursor: pointer;
+     }
+
+     #legal-title {
+         font-weight: bold;
+         font-size: 1.1rem;
+         padding: 0 44px; /* ne passe pas sous le bouton ✕ */
+         text-align: center;
+     }
+
+     #legal-langbar {
+         flex-shrink: 0;
+         display: none;
+         justify-content: center;
+         gap: 10px;
+         padding: 0 14px 10px 14px;
+     }
+
+     #legal-langbar button {
+         background: transparent;
+         color: var(--blue);
+         border: 1px solid var(--blue);
+         border-radius: 6px;
+         padding: 5px 14px;
+         font-size: 0.85rem;
+         cursor: pointer;
+     }
+
+     #legal-scroll {
+         position: relative; /* offsetTop des blocs = position dans la zone défilante */
+         flex-grow: 1;
+         overflow-y: auto;
+         -webkit-overflow-scrolling: touch;
+         padding: 0 16px 24px 16px;
+         font-size: 0.93rem;
+         line-height: 1.6;
+     }
+
+     #legal-status {
+         padding: 24px 0;
+         text-align: center;
+         opacity: 0.8;
+     }
+
+     .legal-block {
+         white-space: pre-wrap;
+         overflow-wrap: anywhere;
+         padding: 12px 0 28px 0;
+         max-width: 720px;
+         margin: 0 auto;
+     }
+
+     .legal-block + .legal-block {
+         border-top: 1px solid var(--border);
+     }
+
+     .legal-link {
+         color: var(--blue);
+         text-decoration: underline;
+         cursor: pointer;
+     }

@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.19"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.20"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -685,6 +685,27 @@
         </div>
     </div>
     <!-- FIN OVERLAY TABLEAU ÉVÉNEMENTS JOURNALIERS -->
+
+    <!-- ============================================================ -->
+    <!-- OVERLAY CONDITIONS D'UTILISATION ET CONFIDENTIALITÉ — texte lu dans legal.txt (3 langues, repères ==== FR/EN/NL ====) -->
+    <!-- Voir le script « CONDITIONS D'UTILISATION » (openLegalOverlay). z-index 490 : au-dessus du tableau journalier (480). -->
+    <!-- ============================================================ -->
+    <div id="legal-overlay">
+        <div id="legal-header">
+            <button id="legal-close-btn" onclick="closeLegalOverlay()">✕</button>
+            <div id="legal-title"></div>
+        </div>
+        <div id="legal-langbar">
+            <button onclick="scrollLegalTo('FR')">FR</button>
+            <button onclick="scrollLegalTo('EN')">EN</button>
+            <button onclick="scrollLegalTo('NL')">NL</button>
+        </div>
+        <div id="legal-scroll">
+            <div id="legal-status"></div>
+            <div id="legal-content"></div>
+        </div>
+    </div>
+    <!-- FIN OVERLAY CONDITIONS D'UTILISATION -->
 
     <nav>
         <button onclick="showPage('timeline')" id="nav-timeline">Historique</button>
@@ -2115,6 +2136,84 @@
         // ALERTES LOCALES (cancelAlerts, scheduleAlerts, playDueWaves) → voir js/alerts-local.js
 
         // ============================================================
+        // CONDITIONS D'UTILISATION ET CONFIDENTIALITÉ (overlay)
+        // Texte dans legal.txt (racine du site), volontairement ABSENT de ASSETS_TO_CACHE : lu en
+        // ligne à chaque ouverture (cache: no-store + ?t=), donc modifiable sans nouvelle version de
+        // l'app (même principe que messages.json). Hors ligne : message d'erreur seul.
+        // 3 blocs repérés par une ligne « ==== FR ==== » / « ==== EN ==== » / « ==== NL ==== ».
+        // Affichage par textContent (jamais innerHTML). Liens : <a class="legal-link"> dans « À propos ».
+        // ============================================================
+        let legalLoadSeq = 0; // invalide une lecture en cours si l'overlay est fermé / rouvert
+
+        async function openLegalOverlay() {
+            const overlay = document.getElementById('legal-overlay');
+            if (!overlay) return;
+            const scroller = document.getElementById('legal-scroll');
+            const status = document.getElementById('legal-status');
+            const content = document.getElementById('legal-content');
+            const bar = document.getElementById('legal-langbar');
+            document.getElementById('legal-title').textContent = t('legalTitle');
+            content.textContent = '';
+            bar.style.display = 'none';
+            status.textContent = t('legalLoading');
+            status.style.display = 'block';
+            scroller.scrollTop = 0;
+            overlay.style.display = 'flex';
+            const seq = ++legalLoadSeq;
+            let text;
+            try {
+                const res = await fetch('legal.txt?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                text = await res.text();
+            } catch (e) {
+                console.warn('[legal] lecture impossible :', e);
+                if (seq === legalLoadSeq) status.textContent = t('legalError');
+                return;
+            }
+            if (seq !== legalLoadSeq) return;
+            // split avec groupe capturant : [avant, 'FR', texteFR, 'EN', texteEN, 'NL', texteNL]
+            const parts = text.split(/^==== (FR|EN|NL) ====[ \t]*\r?$/m);
+            if (parts.length < 3) {
+                // repères absents : on affiche tout le fichier, depuis le haut
+                const block = document.createElement('div');
+                block.className = 'legal-block';
+                block.textContent = text.trim();
+                content.appendChild(block);
+            } else {
+                for (let i = 1; i + 1 < parts.length; i += 2) {
+                    const block = document.createElement('div');
+                    block.className = 'legal-block';
+                    block.dataset.lang = parts[i];
+                    block.textContent = parts[i + 1].trim();
+                    content.appendChild(block);
+                }
+                bar.style.display = 'flex';
+            }
+            status.style.display = 'none';
+            scrollLegalTo(settings.lang.toUpperCase());
+        }
+
+        // Saute au bloc de la langue demandée ; sans bloc correspondant, reste en haut.
+        function scrollLegalTo(lang) {
+            const scroller = document.getElementById('legal-scroll');
+            const block = document.querySelector('#legal-content [data-lang="' + lang + '"]');
+            scroller.scrollTop = block ? block.offsetTop : 0;
+        }
+
+        function closeLegalOverlay() {
+            legalLoadSeq++;
+            const overlay = document.getElementById('legal-overlay');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        // Liens « conditions d'utilisation » / « politique de confidentialité » (le texte est recréé par innerHTML à chaque changement de langue : délégation).
+        document.getElementById('about-disclaimer').addEventListener('click', ev => {
+            if (!ev.target.closest('.legal-link')) return;
+            ev.preventDefault();
+            openLegalOverlay();
+        });
+
+        // ============================================================
         // 8. LOGIQUE MÉTIER : démarrage, arrêt, coupure des périodes
         // ============================================================
 
@@ -2713,6 +2812,8 @@
             if (aboutInvEl) aboutInvEl.innerHTML = t('aboutInvitation');
             const aboutDisclEl = document.getElementById('about-disclaimer');
             if (aboutDisclEl) aboutDisclEl.innerHTML = t('aboutDisclaimer');
+            const legalTitleEl = document.getElementById('legal-title');
+            if (legalTitleEl) legalTitleEl.textContent = t('legalTitle');
 
             // Mode développeur (dev-only — élément absent si mode inactif)
             const devLabelEl = document.getElementById('label-dev-mode');
