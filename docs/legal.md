@@ -5,18 +5,19 @@
 ## 1. Décisions
 - **Un seul document** « Conditions d'utilisation et politique de confidentialité », dans `legal.txt` (racine). Trois blocs FR / EN / NL repérés par les lignes `==== FR ====`, `==== EN ====`, `==== NL ====`. Le **français fait foi** ; EN et NL sont des traductions automatiques informatives. Dix points numérotés, identiques dans les trois langues.
 - **Affichage** : overlay plein écran dans l'app (bouton ✕ en haut à droite, barre FR | EN | NL, ouverture sur la langue de l'app). Le texte est lu avec `fetch('legal.txt?t=…', { cache: 'no-store' })` et affiché en `textContent` (jamais `innerHTML`). **Hors ligne : message d'erreur seul** (`legalError`).
+- **`LICENSE` s'ouvre dans le même overlay** : un lien « licence » (`data-doc="license"`) à la fin d'« À propos » appelle `openLegalOverlay('license')` (titre `legalLicenseTitle`). La barre FR | EN | NL **masque les langues absentes** du fichier.
 - **`legal.txt` n'est pas dans `ASSETS_TO_CACHE`** : il se met à jour sans nouvelle version de l'app (même principe que `messages.json`). Écarter une page séparée : recharger l'app ferait perdre le contexte (alertes locales).
 - **Liens** : deux `<a class="legal-link">` à la fin du texte « À propos » (`aboutDisclaimer`, 3 langues). Un seul écouteur de clic délégué sur `#about-disclaimer`, car son `innerHTML` est recréé à chaque changement de langue.
 - **Acceptation** : « L'utilisation de cette application implique l'acceptation du texte de la section « À propos » et des conditions d'utilisation. La politique de confidentialité vous informe sur le traitement des données de l'application, y compris ses limites. » La politique de confidentialité **informe** (art. 13 RGPD) : on ne la fait pas « accepter » (bases légales : exécution du service demandé, intérêt légitime ; aucun consentement n'est invoqué). Pas d'écran bloquant : l'acceptation passe par le message `welcome-v2` (bouton « J'ai compris ») (voir `docs/messages-json.md`, §5).
 - Droit belge, réclamation auprès de l'APD (ou de l'autorité du pays de l'utilisateur). Ni e-mail ni pseudo dans le document (ils sont dans les Réglages). Pas de réglage d'opt-out GoatCounter.
 
 ## 2. Licence (fichier `LICENSE`, beta.23)
-- Même structure que `legal.txt` : blocs `==== FR ====` / `==== EN ====`, le **français fait foi**, l'anglais est une traduction automatique informative.
+- Même structure que `legal.txt` : blocs `==== FR ====` / `==== EN ====`, le **français fait foi**, l'anglais est une traduction automatique informative. **`LICENSE` ne contient que FR + EN**, alors que **`legal.txt` contient toutes les langues de l'app** (FR fait foi, les autres traduites automatiquement à titre informatif). Nouvelle langue dans l'app : ajouter son bloc dans `legal.txt` ; `LICENSE` n'a pas besoin de la suivre.
 - Propriétaire « tous droits réservés » aujourd'hui, **GPL-3.0-or-later** après la date de transition (2 ans après le dernier commit ou tag sur `main` ou `dev`). Chaque publication repousse la date.
 - **Usage autorisé** (point 4) : les utilisateurs peuvent utiliser l'application gratuitement, à titre personnel, via les sites officiels indiqués dans le dépôt (sinon le « toute utilisation interdite » du point 2 contredirait `legal.txt`). L'auteur ne revendique aucun droit sur les données saisies ni sur les exports.
 - Composants tiers (Chart.js, inapp-spy : MIT) hors licence ; nom et icônes non concédés ; contributions utilisables par l'auteur.
 - Droit belge, comme `legal.txt`. Une clause de droit applicable ne protège pas d'une copie à l'étranger : le levier concret est la demande de retrait (DMCA ou équivalent) auprès de l'hébergeur.
-- Pièges : ne plus mettre de numéro de version ni de date dans `LICENSE` ; l'en-tête d'`index.html` doit rester cohérent avec lui.
+- Pièges : ne plus mettre de numéro de version ni de date dans `LICENSE` ; `LICENSE` (sans extension) est lu par `fetch` comme `legal.txt` : à contrôler sur le site déployé ; l'en-tête d'`index.html` doit rester cohérent avec lui.
 
 ## 3. Pistes écartées
 - Version longue de type TONND (6 sections) : trop lourde pour une petite application amateur.
