@@ -25,7 +25,7 @@ Exception : l'utilisateur peut autoriser le partage de ses données saisies avec
 
 8. Responsable et réclamation. Le responsable du traitement est l'auteur. Pour les données personnelles qu'il traite, vous disposez des droits prévus par le RGPD (accès, rectification, effacement, limitation, opposition, portabilité), exerçables auprès de l'auteur à l'adresse électronique indiquée dans les Réglages de l'application. Vous pouvez introduire une réclamation auprès de l'Autorité de protection des données (Belgique) ou de l'autorité de votre pays.
 
-9. Code et licence. Le code est public sur GitHub (No-w-ay/PacingCount) ; voir le fichier LICENSE.
+9. Code et licence. Le code est consultable publiquement sur GitHub (No-w-ay/PacingCount) ; ses conditions de réutilisation sont dans le fichier LICENSE.
 
 10. Modifications, acceptation, droit applicable. Ce texte peut changer ; la date de cette version fait foi. L'utilisation de l'application vaut acceptation des présentes conditions et du texte de la section « À propos », dans les limites légales. Les informations relatives aux traitements de données (principalement dans les points 3, 4, 7 et 8) sont fournies pour vous informer. Droit belge applicable. En cas de litige, les tribunaux belges sont compétents, sous réserve des règles impératives de compétence et de protection des consommateurs éventuellement applicables.
 
@@ -56,7 +56,7 @@ Exception: the user may authorize the sharing of their entered data with third p
 
 8. Controller and complaints. The data controller is the author. For the personal data the author processes, you have the rights provided by the GDPR (access, rectification, erasure, restriction, objection, portability), which you can exercise with the author at the email address given in the application's Settings. You may lodge a complaint with the Data Protection Authority (Belgium) or with the authority of your country.
 
-9. Code and licence. The code is public on GitHub (No-w-ay/PacingCount); see the LICENSE file.
+9. Code and licence. The code can be viewed publicly on GitHub (No-w-ay/PacingCount); the conditions for reusing it are in the LICENSE file.
 
 10. Changes, acceptance, applicable law. This text may change; the date of this version prevails. Using the application constitutes acceptance of these terms and of the text of the "About" section, within legal limits. The information on data processing (mainly in points 3, 4, 7 and 8) is provided to inform you. Belgian law applies. In the event of a dispute, the Belgian courts have jurisdiction, subject to the mandatory rules on jurisdiction and consumer protection that may apply.
 
@@ -87,6 +87,6 @@ Uitzondering: de gebruiker kan het delen van zijn ingevoerde gegevens met derden
 
 8. Verwerkingsverantwoordelijke en klachten. De verwerkingsverantwoordelijke is de auteur. Voor de persoonsgegevens die de auteur verwerkt, hebt u de rechten waarin de AVG voorziet (inzage, rectificatie, wissing, beperking, bezwaar, overdraagbaarheid), die u kunt uitoefenen bij de auteur via het e-mailadres dat in de Instellingen van de app staat. U kunt een klacht indienen bij de Gegevensbeschermingsautoriteit (België) of bij de autoriteit van uw land.
 
-9. Code en licentie. De code is openbaar op GitHub (No-w-ay/PacingCount); zie het bestand LICENSE.
+9. Code en licentie. De code kan openbaar worden ingezien op GitHub (No-w-ay/PacingCount); de voorwaarden voor hergebruik staan in het bestand LICENSE.
 
 10. Wijzigingen, aanvaarding, toepasselijk recht. Deze tekst kan worden gewijzigd; de datum van deze versie is bepalend. Het gebruik van de app geldt als aanvaarding van deze voorwaarden en van de tekst van de rubriek "Over", binnen de wettelijke grenzen. De informatie over de verwerking van gegevens (voornamelijk in punten 3, 4, 7 en 8) wordt verstrekt om u te informeren. Het Belgische recht is van toepassing. In geval van geschil zijn de Belgische rechtbanken bevoegd, onder voorbehoud van de dwingende regels inzake bevoegdheid en consumentenbescherming die van toepassing kunnen zijn.

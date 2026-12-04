@@ -1,6 +1,6 @@
 # TODO — PacingCount
 
-> Liste unique et à jour. Mise à jour : 2026-12-03 (0.9.30-beta.22). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
+> Liste unique et à jour. Mise à jour : 2026-12-04 (0.9.30-beta.23). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
 > Le dépôt est public : n'y écrire rien de personnel.
 
 ## En investigation
@@ -13,6 +13,8 @@
 
 ## Court terme
 
+- **Légal : points à examiner (idées, pas décidées)** : identité du responsable du traitement (pseudonyme + e-mail suffisent-ils, art. 13 RGPD ?) ; **héberger la police Lora soi-même** (Google Fonts transmet l'IP à Google ; aide aussi l'offline-first ; licence OFL) ; **registre des traitements** (art. 30 RGPD, document interne hors dépôt) ; stockage sur l'appareil (ePrivacy) ; statut si dons ou publicité un jour ; accord de recherche si partage de données. Voir aussi `docs/legal.md`.
+- **Landing page (branche `home`)** : harmoniser avec `legal.txt` (phrase de pied de page, « recommandé par », « données saisies », mention GoatCounter) ; liens bruts vers `legal.txt` et `LICENSE` sur `main`, à publier après la beta.23.
 - **Conditions d'utilisation et confidentialité (beta.21, voir `docs/legal.md`)** : tester sur appareil (liens de « À propos », barre FR | EN | NL, ✕, hors ligne = message d'erreur seul) ; vérifier l'encodage de `legal.txt` (accents) sur Cloudflare et GitHub Pages, et le lien « brut » du README une fois `legal.txt` sur `main` ; **relecture juridique** (compétence des tribunaux, « le français fait foi » pour les néerlandophones) ; relecture du NL par un néerlandophone ; puis **activer `welcome-v2`** (procédure : `docs/messages-json.md` §5), seulement après publication de l'app et de `legal.txt`.
 - **Publier (beta.42 prête)** : parcours court S1 à S7 de `docs/tests-import-export.md` **passé sur appareil** (Windows, Android) en beta.41, sans anomalie ; corrections beta.42 faites. Reste : **tester beta.42** (3 textes) ; **relecture EN/NL** des textes du modal et des nouveaux messages (traduits par Claude) ; vérifier dans GoatCounter que les 4 événements `import-*` arrivent ; **refaire le texte de `messages.json`** pour la version finale et vérifier que l'`id` vaut `update-<APP_VERSION>` (montré aux utilisateurs de `main`) ; PR `dev` → `main`. iOS : vérification ponctuelle si possible.
 - **Événements GoatCounter de la première publication** : ne pas multiplier les types ; « Malade » est inactif par défaut (donc aucun `Daily-event-2` tant qu'un utilisateur ne l'active pas — pas d'interface pour l'instant).
@@ -127,7 +129,7 @@ Voir `docs/optimisation-stockage-performance.md`.
 
 ## Fait récemment (mémoire courte)
 
-Beta.20 à 22 (2026-12) : **conditions d'utilisation et politique de confidentialité** : `legal.txt` (FR/EN/NL), overlay `#legal-overlay`, deux liens à la fin de « À propos », `welcome-v2` préparé (inactif), README ; détails dans `docs/legal.md`.
+Beta.20 à 23 (2026-12) : **conditions d'utilisation, politique de confidentialité et `LICENSE` révisé** : `legal.txt` (FR/EN/NL), overlay `#legal-overlay`, deux liens à la fin de « À propos », `welcome-v2` préparé (inactif), README ; détails dans `docs/legal.md`.
 
 Beta.32 à 37 (2026-10) : **import JSON refondu** en deux écrans (« forces en présence » puis vérification), règles simples pour *Remplacer* (l'app devient le fichier) et *Fusionner* (le fichier gagne sur les désaccords ; polarité opposée gérée ; types et profil de l'app jamais modifiés ; tableau de correspondance des types partagé avec le CSV ; périodes futures ignorées), avertissements chiffrés, bouton d'export de secours dans le modal. 70 scénarios joués au harnais. Détails : `docs/notes-events.md` § 4.2 et `docs/tests-import-export.md`.
 
