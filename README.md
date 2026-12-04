@@ -20,4 +20,4 @@
 Rejoignez le [groupe Facebook des utilisateurs·trices](https://www.facebook.com/groups/1478593046580774/) pour échanger des astuces et suivre les nouveautés.
 
 ---
-© No-w-ay 2026
+© No-w-ay 2026 — [Licence](https://raw.githubusercontent.com/No-w-ay/PacingCount/main/LICENSE)
