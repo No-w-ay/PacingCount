@@ -1,33 +1,71 @@
 # Plan de test — alertes de périodes
 
-Tests sur appareil (Android Chrome en priorité, Windows Chrome, iOS ponctuellement). Les contrôles Node/Chromium ne remplacent pas ces tests.
-Pour aller vite : alertes courtes (ex. seuil 5 min, intervalle 5 min, 2–3 rappels) ; le mode se règle dans Réglages → Alertes.
+Deux parties : **A** (≈ 5 min, console, sur PC ou téléphone) pour voir tous les textes des modes ; **B** (4 parcours Android, regroupés) pour le comportement réel. Les contrôles Node/Chromium ne remplacent pas ces tests sur appareil.
 
-## Scénarios
+Pour les parcours B : une alerte courte suffit (seuil 5 min, intervalle 5 min, 3 rappels), sur une **combinaison de 3 types** (nom long). Le mode se règle dans Réglages → Alertes.
 
-| # | Scénario | Comment faire | Attendu | Où vérifier |
-|---|---|---|---|---|
-| 1 | Hors ligne, app au premier plan | Mode Hors ligne, alerte 5 min, période démarrée, ne pas toucher | Assombrissement après quelques instants ; notification à l'heure, **titre court** « 5 min (rappel 1/3) », **corps = nom de la combinaison** (retour à la ligne si long) | Notification, console |
-| 2 | Mixte, app fermée, réseau OK | Mode Mixte, période démarrée, fermer l'app | Notification à l'heure sans ouvrir l'app (réveil serveur) | Notification, console au retour |
-| 3 | Mixte, réseau coupé au démarrage | Mode avion, démarrer la période, app au premier plan | Wake Lock actif, alerte locale ; au retour du réseau, statut ok | Icône d'état, console |
-| 4 | Alerte créée période en cours | Démarrer une période, créer l'alerte avec seuil déjà dépassé | Vagues déjà passées ignorées (`armedAt`), seules les futures sonnent | Résumé, console |
-| 5 | Rattrapage | Mixte, app fermée, push retardé ou app rouverte après l'heure | Un seul rattrapage : titre « N min (rappel n/total) », corps « Rattrapage : nom » ; plusieurs alertes : « Rattrapage : N alertes » + une ligne chacune | Notification |
-| 6 | Show-then-close (push sans rien d'échu) | Mixte, app fermée : supprimer ou désactiver l'alerte **hors ligne**, laisser le push arriver | Aucune notification visible ni son qui reste ; pas de notification générique Chrome. **Android d'abord, puis iOS** | Barre de notifications, `getNotifications()` |
-| 7 | Tolérance 60 s | Relever sur quelques jours le retard des pushs reçus | Pas de rattrapage inattendu pour un retard < 60 s ; noter les cas limites | Logs console (`[playDueWaves]`, SW) |
-| 8 | Permission retirée | Retirer la permission dans les réglages système | Icône d'état suit en direct, modes concernés signalés | Réglages de l'app |
-| 9 | Changement de langue FR/EN/NL | Changer la langue puis ouvrir le modal d'alerte | Titres intermédiaires suivis de « : » (FR : espace insécable avant) ; textes des modes complets | Modal, Réglages |
+## A. Voir chaque texte des modes (console)
 
-## Extraits console
+Ouvrir Réglages, ouvrir la console, coller **une fois** l'assistant ci-dessous. Il simule l'état du navigateur (iOS, permission, push, statut serveur) **sans rien enregistrer** et affiche le texte du mode choisi dans la console ; la zone « Mode des alertes » se met aussi à jour à l'écran. `simReset()` recharge la page : tout redevient réel (le faire en fin de test).
 
 ```js
-// État de la synchro serveur et mode
-settings.alertMode; pushSyncStatus;
-// Simuler iOS non installé (alert de création)
-isIOSDevice = () => true; isPWAInstalled = () => false;
+window.simAlert = (o = {}) => {
+  const d = Object.assign({ mode: 'mixed', ios: false, inst: true, notif: true, perm: 'granted', push: true, st: 'ok' }, o);
+  window._simSaved = window._simSaved || { mode: settings.alertMode, N: window.Notification };
+  settings.alertMode = d.mode;
+  isIOSDevice = () => d.ios;
+  isPWAInstalled = () => d.inst;
+  pushIsSupported = () => d.push;
+  pushSyncStatus = d.st;
+  if (d.notif) {
+    window.Notification = window._simSaved.N;
+    Object.defineProperty(Notification, 'permission', { get: () => d.perm, configurable: true });
+  } else delete window.Notification;
+  renderAlertModeUI();
+  const b = document.getElementById('alert-mode-opt-' + d.mode);
+  console.log(b.innerText.replace(/\n+/g, '\n'));
+};
+window.simReset = () => location.reload();
 ```
 
-Plan, registre et horaires : lire les stores IndexedDB de l'app (DevTools → Application → IndexedDB).
+Puis une commande par cas (la ligne dit ce qu'on doit voir en bas du cadre). Valeurs par défaut de l'assistant : mode `mixed`, iOS non, installée, Notification présente, permission `granted`, push supporté, statut `ok`.
 
-## À observer sur la durée
-- Retards réels des pushs (calibrage de `ALERT_LATE_TOLERANCE_MS = 60000` ; `ALERT_EARLY_MARGIN_MS = 1000`) : ajuster seulement si les logs montrent un problème.
-- Repli si le show-then-close échoue : notification très discrète fermée automatiquement après quelques secondes.
+```js
+// ----- Mode Hors ligne -----
+simAlert({ mode: 'local', ios: true, inst: false })        // iOS : installer l'app (Partager → Sur l'écran d'accueil)
+simAlert({ mode: 'local', ios: true, notif: false })       // iOS 16.4+ nécessaire
+simAlert({ mode: 'local', notif: false })                  // notifications non disponibles sur ce navigateur
+simAlert({ mode: 'local', perm: 'default' })               // autorisation à accorder + bouton « Autoriser »
+simAlert({ mode: 'local', perm: 'denied' })                // à réactiver dans les paramètres de l'appareil
+simAlert({ mode: 'local' })                                // ✔ Fonctionnel
+
+// ----- Mode Serveur autorisé (recommandé) -----
+simAlert({ ios: true, inst: false })                       // iOS : installer l'app
+simAlert({ ios: true, notif: false })                      // iOS 16.4+ nécessaire
+simAlert({ notif: false })                                 // notifications non disponibles
+simAlert({ perm: 'default' })                              // autorisation à accorder + bouton « Autoriser »
+simAlert({ perm: 'denied' })                               // à réactiver dans les paramètres de l'appareil
+simAlert({ push: false })                                  // ✔ notifications + ✖ pas de réveil serveur + repli premier plan
+simAlert({ st: 'ok' })                                     // ✔ Fonctionnel
+simAlert({ st: 'pending' })                                // ✔ notifications + ? serveur non joignable, reprise automatique + repli
+simAlert({ st: 'unavailable' })                            // ✔ notifications + ✖ liaison serveur impossible + repli
+simAlert({ st: 'unknown' })                                // ✔ notifications + « Vérification du serveur en cours… »
+```
+
+À contrôler à chaque cas : la description et la **condition** (« …doit rester au premier plan »), les icônes (✔ vert, ✖ rouge, ? rouge) et le bouton « Autoriser » quand prévu. Refaire le tour (ou au moins 3 cas : `local` ok, `mixed` ok, `mixed` pending) après avoir changé la langue (FR, EN, NL) ; relancer alors `renderAlertModeUI()` ou la dernière commande. En NL/EN : pas d'espace avant « : ». Dans le modal de création d'alerte : titres suivis de « : » (FR avec espace insécable).
+
+## B. Parcours sur Android (4 parcours, ≈ 15–20 min chacun, en parallèle de la vie normale)
+
+| # | Parcours | Étapes | Attendu |
+|---|---|---|---|
+| 1 | **Hors ligne + alerte créée en cours de période** | Mode Hors ligne. Démarrer une période sans alerte, attendre ~7 min, **puis** créer l'alerte (seuil 5 min). Ne plus toucher l'app. | L'écran s'assombrit après quelques instants. Les vagues déjà passées sont ignorées (pas de rattrapage énorme à la création) ; les rappels suivants sonnent à l'heure avec **titre court** « 10 min (rappel 2/3) » et **corps = nom de la combinaison** (sur plusieurs lignes si long). |
+| 2 | **Mixte, app fermée + push sans rien d'échu (show-then-close)** | Mode Mixte, statut ✔. Démarrer la période, **fermer l'app** : le 1er rappel arrive sans ouvrir l'app. Rouvrir l'app, passer en mode avion, **supprimer l'alerte**, fermer l'app, rétablir le réseau avant l'heure du rappel suivant, attendre. | 1er rappel reçu app fermée. Ensuite le push arrive **sans rien d'échu** : aucune notification ne reste visible, aucun son, pas de notification générique de Chrome. (Un très bref clignotement est possible ; le noter.) |
+| 3 | **Mixte, réseau coupé + rattrapage** | Mode Mixte. Mode avion, démarrer la période, app **au premier plan** : le 1er rappel sonne localement (Wake Lock). Puis mettre l'app en arrière-plan (écran éteint) jusqu'après le rappel suivant, rouvrir l'app. | 1er rappel local à l'heure. À la réouverture : **un seul rattrapage**, titre « N min (rappel n/3) », corps « Rattrapage : nom ». Rétablir le réseau : statut repasse à ✔. |
+| 4 | **Permission retirée** | Réglages du système : retirer la permission de notifications de l'app, revenir sur Réglages → Alertes. | Le cadre suit sans recharger (✖ « à réactiver dans les paramètres… »), dans les deux modes. |
+
+Windows Chrome (rapide) : parcours 1 en mode Hors ligne, et parcours 2 en mixte (Chrome **fermé** : pas de notification, elle arrive à la réouverture — comportement connu). iOS : ponctuellement, parcours 2 (show-then-close, le plus strict) après installation sur l'écran d'accueil.
+
+## À noter pendant les parcours (sans test dédié)
+- **Tolérance de 60 s** (`ALERT_LATE_TOLERANCE_MS`, `ALERT_EARLY_MARGIN_MS = 1000`) : noter l'écart entre l'heure prévue et la réception de chaque rappel, et tout rattrapage inattendu pour un retard < 60 s. Ajuster seulement si les logs montrent un problème.
+- Si le show-then-close échoue : repli = notification très discrète fermée automatiquement après quelques secondes.
+- Partager les logs console (`[playDueWaves]`, `[scheduleAlerts]`, `[alertMode]`) en cas d'anomalie.
