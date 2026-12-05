@@ -19,5 +19,7 @@
 ## 👥 Communauté
 Rejoignez le [groupe Facebook des utilisateurs·trices](https://www.facebook.com/groups/1478593046580774/) pour échanger des astuces et suivre les nouveautés.
 
+<sub>Termes associés : Pacing Count, Pacing Counter, pacing app, pacing counts, energy envelope, fatigue chronique, ME/CFS, ME/CVS</sub>
+
 ---
 © No-w-ay 2026 — [Licence](https://raw.githubusercontent.com/No-w-ay/PacingCount/main/LICENSE)

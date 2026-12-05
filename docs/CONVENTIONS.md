@@ -52,6 +52,7 @@
   git --no-pager diff --stat
   git status --short
   ```
+- **Branche `home` et `cf-worker/`** : sur `home`, le dossier local `cf-worker/` (laissé par Wrangler) apparaît comme non suivi, car son `.gitignore` n'existe que sur `dev`. `cf-worker/.wrangler/cache/wrangler-account.json` contient l'identifiant du compte Cloudflare : **ne jamais le commiter** (dépôt public). Masquage local possible, sans rien changer au dépôt : ajouter `.wrangler/` et `wrangler-account.json` (ou `cf-worker/`) dans `.git/info/exclude`, qui n'est pas partagé ; vérification : `git check-ignore -v <chemin>`. Si un commit l'a embarqué par erreur : ne pas pousser, `git reset --soft HEAD~1`. Voir `docs/maintenance-landing.md` sur la branche `home`.
 
 ## Alertes serveur / Web Push
 - **`Notification.requestPermission()`** : à appeler en tout premier, de façon synchrone, dans le gestionnaire de clic (aucun `await` ni `alert()` avant). Sur iOS, sinon la demande est ignorée ; une fois `denied`, on ne peut plus redemander.
