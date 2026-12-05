@@ -1,58 +1,104 @@
+==== FR ====
+[Français] [English version below]
+
 PROJET : PacingCount
-VERSION ACTUELLE : 0.9.29-beta.42
 AUTEUR : No-w-ay
-DATE DE DERNIÈRE MISE À JOUR DE CE DOCUMENT : 12 novembre 2026
 
-===============================================================================
+Rédigé en français. Le français fait foi ; la version anglaise ci-dessous est une traduction automatique à titre informatif.
+
+==============================
 SECTION 0 : HIÉRARCHIE ET INTERPRÉTATION
-===============================================================================
+==============================
 
-Le présent document définit les conditions globales de licence. En cas de
-doute sur la version du logiciel ou la date de dernière publication, les
-mentions contenues dans les en-têtes du fichier index.html ou les métadonnées
-du dépôt GitHub officiel font foi pour le calcul de la date de transition.
+Le présent document définit les conditions globales de licence. En cas de doute sur la version du logiciel ou la date de dernière publication, les mentions contenues dans les en-têtes du fichier index.html ou les métadonnées du dépôt GitHub officiel font foi pour le calcul de la date de transition.
 
-===============================================================================
+==============================
 SECTION 1 : LICENCE ACTUELLE (PROPRIÉTAIRE)
-===============================================================================
+==============================
 
-Jusqu'à la date de transition définie en Section 2, ce logiciel est fourni sous 
-un régime de licence propriétaire "Tous droits réservés" :
+Jusqu'à la date de transition définie en Section 2, ce logiciel est fourni sous un régime de licence propriétaire "Tous droits réservés" :
 
-1. PROPRIÉTÉ : Le code source, l'interface et les ressources de PacingCount 
-   sont la propriété exclusive de l'auteur susnommé.
-2. RESTRICTIONS : Toute utilisation, copie, modification, fusion, publication 
-   ou distribution du logiciel, à titre gratuit ou onéreux, est strictement 
-   interdite sans l'autorisation écrite préalable de l'auteur.
-3. ABSENCE DE GARANTIE : Le logiciel est fourni "en l'état", sans aucune 
-   garantie d'aucune sorte.
+1. PROPRIÉTÉ : Le code source, l'interface et les ressources de PacingCount sont la propriété exclusive de l'auteur susnommé.
+2. RESTRICTIONS : Toute utilisation autre que celle autorisée aux points 4 et 8, copie, modification, fusion, publication ou distribution du logiciel, à titre gratuit ou onéreux, est strictement interdite sans l'autorisation écrite préalable de l'auteur.
+3. ABSENCE DE GARANTIE : Le logiciel est fourni "en l'état", sans aucune garantie d'aucune sorte, dans les limites permises par la loi.
+4. UTILISATION PAR LES UTILISATEURS : L'utilisation de l'application PacingCount par ses utilisateurs, via les sites officiels indiqués dans le dépôt GitHub officiel, est autorisée gratuitement et à titre personnel, selon les conditions d'utilisation et la politique de confidentialité (fichier legal.txt et section « À propos » de l'application). L'auteur ne revendique aucun droit de propriété ni d'exploitation sur les données saisies par l'utilisateur ni sur ses fichiers d'exportation, sans préjudice de la demande de mention de PacingCount prévue au point 9.
+5. COMPOSANTS TIERS : Certains composants (par exemple Chart.js et inapp-spy, tous deux sous licence MIT) restent soumis à leur propre licence ; la présente licence ne s'y applique pas.
+6. NOM ET ICÔNES : La présente licence, y compris après la date de transition, ne concède aucun droit sur le nom « PacingCount » ni sur les icônes et logos de l'application.
+7. CONTRIBUTIONS : Les suggestions, rapports d'erreurs et propositions de code envoyés à l'auteur peuvent être utilisés librement par lui, sans contrepartie, dans PacingCount, sous les conditions de licence en vigueur (propriétaire puis GPL-3.0-or-later). L'auteur reste libre de les refuser. Le contributeur déclare détenir les droits sur ce qu'il envoie.
+8. GRAPHIQUES ET VISUALISATIONS : Les graphiques, tableaux et autres visualisations produits par l'application sont des créations de PacingCount. L'utilisateur peut les utiliser et les montrer à titre personnel et non commercial (par exemple à son médecin ou à ses soignants). Leur reproduction à des fins non commerciales de recherche, d'enseignement ou d'information est permise à condition de mentionner PacingCount. Toute autre utilisation (notamment commerciale, ou intégration dans un autre produit ou service) requiert l'autorisation écrite de l'auteur, sous réserve des exceptions prévues par la loi.
+9. RECHERCHE ET PUBLICATIONS : L'auteur demande, au titre de la bonne pratique scientifique, que toute recherche ou publication utilisant des résultats ou des données collectés au moyen de PacingCount mentionne PacingCount, y compris lorsque les données sont partagées directement par les utilisateurs aux chercheurs.
 
-===============================================================================
+==============================
 SECTION 2 : CLAUSE DE TRANSITION (SUNSET CLAUSE)
-===============================================================================
+==============================
 
-Sauf indication contraire dans une version ultérieure de ce programme publiée 
-par l'auteur avant la date de transition, ce logiciel ainsi que l'intégralité
-de ses versions antérieuress basculeront automatiquement sous la licence :
-GNU General Public License v3.0 (ou ultérieure) à la date de transition.
+Sauf indication contraire dans une version ultérieure de ce programme publiée par l'auteur avant la date de transition, ce logiciel ainsi que l'intégralité de ses versions antérieures basculeront automatiquement sous la licence : GNU General Public License v3.0 (ou ultérieure) à la date de transition.
 
-DATE DE TRANSITION : 2 ans après après la publication la plus récente (commit 
-ou tag) sur le dépôt GitHub officiel, sauf mention contraire dans une version 
-plus récente.
+DATE DE TRANSITION : 2 ans après la publication la plus récente (commit ou tag) sur la branche main ou sur la branche dev du dépôt GitHub officiel, sauf mention contraire dans une version plus récente.
 
-À compter de cette date, les droits de copie, de modification et de 
-distribution seront régis par les termes de la licence GPL-3.0-or-later.
+À compter de cette date, les droits de copie, de modification et de distribution seront régis par les termes de la licence GPL-3.0-or-later.
 
-Toute nouvelle publication ou mise à jour du code source repousse ladite date 
-de transition pour toutes les versions du logiciel (passées et présentes).
-Avant la date de transition, le logiciel demeure sous la licence propriétaire
-définie en Section 1.
+Toute nouvelle publication ou mise à jour du code source repousse ladite date de transition pour toutes les versions du logiciel (passées et présentes). Avant la date de transition, le logiciel demeure sous la licence propriétaire définie en Section 1.
 
-===============================================================================
+==============================
 SECTION 3 : INFORMATIONS COMPLÉMENTAIRES
-===============================================================================
+==============================
 
-Pour toute demande d'autorisation ou question concernant ce projet, veuillez 
-consulter le dépôt officiel sur GitHub ou contacter l'auteur.
+Pour toute demande d'autorisation ou question concernant ce projet, veuillez consulter le dépôt officiel sur GitHub ou contacter l'auteur à l'adresse indiquée dans les Réglages de l'application.
 
 Dépôt officiel : https://github.com/No-w-ay/PacingCount
+
+Droit applicable : droit belge. En cas de litige, les tribunaux belges sont compétents, sous réserve des règles impératives de compétence et de protection des consommateurs éventuellement applicables.
+
+
+==== EN ====
+[Version française ci-dessus] [English]
+
+PROJECT: PacingCount
+AUTHOR: No-w-ay
+
+This English version is an automatic translation, for information only. The French version above prevails.
+
+==============================
+SECTION 0: HIERARCHY AND INTERPRETATION
+==============================
+
+This document sets out the overall license terms. In case of doubt about the software version or the date of the latest publication, the notices in the headers of the index.html file or the metadata of the official GitHub repository prevail for calculating the transition date.
+
+==============================
+SECTION 1: CURRENT LICENSE (PROPRIETARY)
+==============================
+
+Until the transition date defined in Section 2, this software is provided under a proprietary "All rights reserved" license:
+
+1. OWNERSHIP: The source code, interface and resources of PacingCount are the exclusive property of the author named above.
+2. RESTRICTIONS: Any use other than that authorized in points 4 and 8, copying, modification, merging, publication or distribution of the software, free of charge or for a fee, is strictly prohibited without the author's prior written permission.
+3. NO WARRANTY: The software is provided "as is", without warranty of any kind, to the extent permitted by law.
+4. USE BY USERS: Use of the PacingCount application by its users, through the official sites listed in the official GitHub repository, is permitted free of charge and for personal use, under the terms of use and privacy policy (legal.txt file and the "About" section of the app). The author claims no ownership or exploitation rights over the data entered by the user or over their export files, without prejudice to the request to credit PacingCount set out in point 9.
+5. THIRD-PARTY COMPONENTS: Some components (for example Chart.js and inapp-spy, both MIT-licensed) remain under their own licenses; this license does not apply to them.
+6. NAME AND ICONS: This license, including after the transition date, grants no rights to the name "PacingCount" or to the app's icons and logos.
+7. CONTRIBUTIONS: Suggestions, bug reports and code proposals sent to the author may be used freely by the author, at no charge, in PacingCount, under the license terms then in force (proprietary, then GPL-3.0-or-later). The author remains free to decline them. Contributors declare that they hold the rights to what they send.
+8. CHARTS AND VISUALIZATIONS: The charts, tables and other visualizations produced by the application are creations of PacingCount. Users may use and show them for personal, non-commercial purposes (for example to their doctor or caregivers). Reproducing them for non-commercial research, teaching or information purposes is permitted provided PacingCount is credited. Any other use (in particular commercial use, or integration into another product or service) requires the author's written permission, subject to the exceptions provided by law.
+9. RESEARCH AND PUBLICATIONS: The author asks, as good scientific practice, that any research or publication using results or data collected by means of PacingCount credit PacingCount, including when the data is shared directly by users with researchers.
+
+==============================
+SECTION 2: TRANSITION CLAUSE (SUNSET CLAUSE)
+==============================
+
+Unless a later version of this program published by the author before the transition date states otherwise, this software and all of its earlier versions will automatically become licensed under the GNU General Public License v3.0 (or later) on the transition date.
+
+TRANSITION DATE: 2 years after the most recent publication (commit or tag) on the main branch or on the dev branch of the official GitHub repository, unless a more recent version states otherwise.
+
+From that date, the rights of copying, modification and distribution will be governed by the terms of the GPL-3.0-or-later license.
+
+Any new publication or update of the source code postpones that transition date for all versions of the software (past and present). Before the transition date, the software remains under the proprietary license defined in Section 1.
+
+==============================
+SECTION 3: ADDITIONAL INFORMATION
+==============================
+
+For any request for permission or question about this project, please see the official repository on GitHub or contact the author at the address given in the app's Settings.
+
+Official repository: https://github.com/No-w-ay/PacingCount
+
+Governing law: Belgian law. In case of dispute, Belgian courts have jurisdiction, subject to any mandatory rules on jurisdiction and consumer protection that may apply.
