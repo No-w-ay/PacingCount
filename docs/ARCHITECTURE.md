@@ -246,7 +246,7 @@
 
         welcome — affiché une seule fois au premier lancement (id jamais vu dans seenMessages)
         info — astuce ou information, affiché une seule fois (id mis en seenMessages au dismiss)
-        update — invitation à mettre à jour. Après un « Plus tard » (non bloquant) : masqué 7 jours, puis ré-affiché tant que la mise à jour est en attente (beta.31). Devient bloquant après blockAfter (voir priorité absolue ci-dessus). Nécessite un SW en attente pour s'afficher.
+        update — invitation à mettre à jour. Après un « Plus tard » (non bloquant) : masqué 7 jours, puis ré-affiché tant que la mise à jour est en attente (beta.31). Devient bloquant après blockAfter (voir priorité absolue ci-dessus). Nécessite un SW en attente pour s'afficher. Beta.25 : contrôle automatique au retour au premier plan (scheduleAutoUpdateCheck, une fois par jour calendaire, ≥ 12 h, décalage 5 s, état en mémoire, jamais par-dessus une modale) pour les apps jamais rechargées ; voir docs/demarrage.md § 8.
 
         Filtres d'éligibilité :
 

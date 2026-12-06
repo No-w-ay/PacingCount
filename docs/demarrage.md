@@ -1,6 +1,6 @@
 # Séquence de démarrage — note de chantier (dégrossissage)
 
-> État : **analyse préliminaire, rien décidé, rien codé.** Source de vérité : le code (`index.html` section « 23. INITIALISATION AU DÉMARRAGE » et fin du script ; `js/install.js` `checkAndShowInstallSplash()` ; `js/alerts-local.js` ; `sw.js`). Les numéros de ligne changent : se repérer aux noms de fonctions. Chaque constat est marqué **[vérifié]** (lu dans le code), **[partiel]** ou **[à vérifier]**.
+> État : **chantier scindé en deux lots** (voir § 8). **Lot 1 codé en 0.9.30-beta.25** (contrôle automatique de mise à jour au retour au premier plan, § 8.1) ; **lot 2 = analyse préliminaire, rien décidé, rien codé** (§ 3 à 7, § 8.2). Source de vérité : le code (`index.html` section « 23. INITIALISATION AU DÉMARRAGE » et fin du script ; `js/install.js` `checkAndShowInstallSplash()` ; `js/alerts-local.js` ; `sw.js`). Les numéros de ligne changent : se repérer aux noms de fonctions. Chaque constat est marqué **[vérifié]** (lu dans le code), **[partiel]** ou **[à vérifier]**.
 
 ## 1. Objet
 
@@ -55,6 +55,8 @@ Priorité d'affichage actuelle : **mise à jour bloquante > splash d'installatio
 
 **C10 — Non lus pour l'instant [à vérifier].** Corps de `migrateLocalStorage()` et comportement si `settings`/`state` sont illisibles ; activation du SW (`clients.claim()`, `skipWaiting()` dans `sw.js`) ; démarrage d'`alerts-server.js` ; interaction avec `welcome-v2` (conditions d'utilisation) et le splash d'installation au tout premier lancement.
 
+**C11 — Une app jamais redémarrée ne voit jamais les mises à jour [vérifié dans le code, hypothèse confirmée par l'observation].** `checkMessages()` ne tourne qu'au chargement de la page et sur `updatefound`. Le navigateur ne cherche un nouveau `sw.js` qu'à une **navigation** (ou à un événement push/sync). Une PWA gardée en mémoire des jours ou des semaines, rouverte par simple retour au premier plan, ne fait donc ni l'un ni l'autre : elle ne détecte rien, et les messages de type `update` (dont les rappels) ne peuvent pas lui parvenir. Observé : environ 5 % des utilisateurs restés en 0.9.28-beta.54 malgré deux messages de rappel. Traité par le lot 1 (§ 8.1).
+
 ## 5. Questions ouvertes
 
 1. Ordre cible : le trio actuel (splash > toasts > message) est-il le bon ? Que faire au **premier lancement**, où splash d'installation et message de bienvenue (`welcome-v2`) se suivraient ?
@@ -73,4 +75,34 @@ Priorité d'affichage actuelle : **mise à jour bloquante > splash d'installatio
 
 ## 7. Pistes écartées
 
-Aucune pour l'instant.
+- **Vérification périodique par minuteur en arrière-plan** (`setInterval`) : consomme des ressources en continu et ne sert à rien tant que l'app est masquée. On vérifie uniquement au **retour au premier plan** (§ 8.1).
+- **Écrire la date du dernier contrôle dans le stockage** : inutile pour le lot 1 (état en mémoire, remis à zéro au rechargement, ce qui est voulu : un rechargement fait déjà son contrôle) et évite une écriture de plus.
+- **Vérification systématique à chaque retour au premier plan** : alourdit tous les retours pour un bénéfice quotidien. Remplacée par une règle « jour calendaire suivant ET au moins 12 h ».
+- **Drapeau « message en attente » dans le lot 1** : repoussé au lot 2 pour rester simple (voir § 8.2).
+
+## 8. Découpage en deux lots
+
+### 8.1 Lot 1 — codé en 0.9.30-beta.25 (très léger, faible risque)
+
+Objectif : sécuriser les mises à jour suivantes en permettant à une app jamais redémarrée de détecter une nouvelle version (C11). Équivalent automatique du bouton « Vérifier mise à jour » des Réglages, sans interface propre.
+
+- **Déclenchement** : au retour au premier plan (`visibilitychange` visible), **seulement si** le jour calendaire a changé depuis le dernier contrôle **et** qu'au moins **12 h** se sont écoulées (donc pas de contrôle à 23 h 50 puis 0 h 10). État **en mémoire**, initialisé au chargement : aucune écriture dans le stockage.
+- **Décalage de 5 s** (`setTimeout`), annulé si la page repasse en arrière-plan avant ; non compté dans ce cas, donc réarmé au prochain retour. Les retours au premier plan restent légers (un simple test de dates).
+- **Au tir** : page masquée ou hors ligne → rien, rien de compté. Sinon : SW **déjà en attente** → `waitingWorker` renseigné, `_messagesCache` remis à zéro, `checkMessages()` (si l'interface est libre) ; sinon `registration.update()`, qui déclenche `updatefound` → `checkMessages()` existant. Erreurs : silencieuses (log console).
+- **Garde « interface occupée » (`isUiBusyForUpdatePrompt()`)** : splash d'installation, pseudo-veille active, ou une des modales/overlays listés (message, mise à jour, édition, alerte, import, export, profil, Évolution, événements journaliers, mentions légales) → pas de message par-dessus. Le contrôle est alors **compté comme fait** : le prochain essai est le **lendemain** (limite assumée du lot 1, c'est le drapeau « en attente » du lot 2 qui l'améliorera). Même garde dans le gestionnaire `updatefound`, qui remet aussi `_messagesCache` à zéro pour lire un `messages.json` frais (cas C2, sur ce seul chemin).
+- **Ne touche pas** : la logique de `messages.json` (éligibilité, règle des 7 jours, `seenMessages`, `lastShownUpdate`), `sw.js` (hors `CACHE_NAME`), le splash d'installation, les alertes.
+- **Tests** : harnais Node sur le vrai bloc de code (35 vérifications : jours, écart 12 h, minuteur unique, annulation, page masquée, hors ligne, SW en attente, modale ouverte, erreurs, liste des gardes). **À tester sur appareil** : voir `docs/TODO.md`. Astuce console pour forcer un contrôle : `_autoUpdateLastDay = ''; _autoUpdateLastTime = 0; scheduleAutoUpdateCheck();` puis laisser 5 s.
+- **Inconnues** : durée réelle de `registration.update()` sur appareil ; une app tuée par l'OS puis rouverte repasse par un chargement complet (hors sujet du lot 1).
+
+### 8.2 Lot 2 — révision plus profonde (plus tard, selon évaluation)
+
+À décider et à coder par petites passes, après les tests du lot 1 :
+
+1. **Drapeau « message en attente »** : si un message `update` n'a pas pu être montré (interface occupée, SW pas encore prêt), le représenter dès que l'interface est libre, au lieu d'attendre le lendemain (C6).
+2. **Règle des 7 jours en jours calendaires** : après « Plus tard », réafficher à partir du 7ᵉ passage à minuit (au moins 7 jours calendaires après l'essai précédent) plutôt que 7 × 24 h (`evaluateMessageEligibility()`, `dismissMessage()`).
+3. **Fetch de `messages.json` avec délai maximal** (C1) et **échec non mémorisé définitivement** (C2, au-delà du chemin du lot 1).
+4. **« Vu » = montré** (C3) : écrire l'indicateur à l'affichage, avec une clé distincte (ex. `lastAnnouncedVersion`) pour ne pas casser `lastSeenVersion`.
+5. **Rattrapage d'alertes au démarrage à froid** (C4) : `playDueWaves()` idempotent avant `scheduleAlerts()`, à placer avant le splash (principe 3).
+6. **Option B** : indicateur persistant sur le bouton « Vérifier mise à jour » quand un SW est en attente. **Option C** : rechargement doux après plus de 24 h d'arrière-plan. À évaluer selon les résultats du lot 1.
+7. Éventuel garde-fou si `serviceWorker.ready` ne se résout jamais (`getNewVersionFromSW()`).
+8. Matrice de scénarios (§ 6, point 2), puis orchestrateur (C7) seulement si les corrections ponctuelles ne suffisent pas.

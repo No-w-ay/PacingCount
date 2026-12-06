@@ -1,6 +1,6 @@
 # TODO — PacingCount
 
-> Liste unique et à jour. Mise à jour : 2026-12-06 (0.9.30-beta.24). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`, `docs/demarrage.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
+> Liste unique et à jour. Mise à jour : 2026-12-06 (0.9.30-beta.25). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`, `docs/demarrage.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
 > Le dépôt est public : n'y écrire rien de personnel.
 
 ## En investigation
@@ -24,9 +24,11 @@
 - Nettoyages cosmétiques sans risque : commentaire CSS faux sur le `z-index` de l'overlay du tableau (480 est *au-dessus* d'Évolution à 450) ; clé de traduction `dailyEventsDateHeader` jamais utilisée ; indentation et ancien `addAll` commenté dans `sw.js`.
 - **Réévaluer `STORAGE_WARN_RATIO = 0.90`** (toast à 4,5 Mo : marge de réaction courte). Voir `docs/optimisation-stockage-performance.md`.
 
-## Chantier : séquence de démarrage (à analyser)
+## Chantier : séquence de démarrage (lot 1 codé, lot 2 à évaluer)
 
-- **Vérifier la robustesse et les priorités de tout ce qui se passe au lancement** : migration et lecture du stockage, service worker et mises à jour, messages JSON, splash d'installation, toasts, vérification du stockage, rattrapage et reprogrammation des alertes, changement de jour, télémétrie. Dégrossissage fait (cartographie, 9 principes de priorité, constats C1 à C10, questions ouvertes, plan) : **`docs/demarrage.md`**. Points saillants à confirmer : fetch de `messages.json` sans délai maximal qui peut retarder splash et toasts ; échec du fetch mémorisé pour toute la session ; « fait » écrit avant « montré » ; pas de rattrapage d'alertes au démarrage à froid ; « vérification du stockage » limitée à la taille du localStorage. Rien de décidé ni codé.
+- **Vérifier la robustesse et les priorités de tout ce qui se passe au lancement** : migration et lecture du stockage, service worker et mises à jour, messages JSON, splash d'installation, toasts, vérification du stockage, rattrapage et reprogrammation des alertes, changement de jour, télémétrie. Dégrossissage fait (cartographie, 9 principes de priorité, constats C1 à C10, questions ouvertes, plan) : **`docs/demarrage.md`**. Points saillants à confirmer : fetch de `messages.json` sans délai maximal qui peut retarder splash et toasts ; échec du fetch mémorisé pour toute la session ; « fait » écrit avant « montré » ; pas de rattrapage d'alertes au démarrage à froid ; « vérification du stockage » limitée à la taille du localStorage. Chantier **scindé en deux lots** (détails : `docs/demarrage.md` § 8) :
+  - **Lot 1 (beta.25, codé)** : contrôle automatique de mise à jour au retour au premier plan (jour calendaire suivant ET ≥ 12 h, décalage 5 s, en mémoire, garde « interface occupée »), pour que les apps jamais redémarrées (~5 % des utilisateurs, restés en 0.9.28-beta.54) détectent les versions suivantes. **À tester sur appareil** (Android Chrome surtout) : laisser l'app en arrière-plan d'un jour à l'autre puis la rouvrir (logs `[Update]`) ; forcer par la console (`_autoUpdateLastDay = ''; _autoUpdateLastTime = 0; scheduleAutoUpdateCheck();`) ; vérifier qu'aucun message n'apparaît par-dessus une modale ; vérifier qu'un `update` s'affiche bien après le contrôle quand un SW est en attente.
+  - **Lot 2 (à évaluer après le lot 1)** : drapeau « message en attente » ; règle des 7 jours en jours calendaires ; délai maximal du fetch et échec non mémorisé ; « vu » écrit à l'affichage ; rattrapage d'alertes au démarrage à froid ; indicateur persistant sur « Vérifier mise à jour » ; rechargement doux après >24 h ; matrice de scénarios.
 
 ## Moyen terme
 

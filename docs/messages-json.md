@@ -4,7 +4,7 @@
 
 ## 1. Structure de l'interface (décidée, à garder simple)
 
-- **Mode automatique** : au démarrage, séquence habituelle (mise à jour bloquante > splash > toasts > message JSON). Le message `update` s'affiche dans la fenêtre `#messageModal`, avec le texte venu de `messages.json`.
+- **Mode automatique** : au démarrage, séquence habituelle (mise à jour bloquante > splash > toasts > message JSON). Le message `update` s'affiche dans la fenêtre `#messageModal`, avec le texte venu de `messages.json`. **Depuis la beta.25**, une app restée ouverte (jamais rechargée) fait aussi un contrôle automatique au retour au premier plan : au plus une fois par jour calendaire, avec ≥ 12 h d'écart, après 5 s, jamais par-dessus une modale (si l'interface est occupée, le contrôle est repoussé au lendemain). Voir `docs/demarrage.md` § 8.
 - **Mode manuel** : bouton « Vérifier mise à jour » dans les Réglages (`openUpdateModal()`). Il cherche un nouveau SW et affiche seulement les versions, le conseil d'export et les boutons — **jamais le texte du JSON** (le modal n'a donc pas de « partie centrale » : c'est normal). Ce comportement pourrait être revu plus tard (afficher aussi le texte).
 - Un message `update` n'est montré **que si un SW est en attente** ; sinon il est sauté sans aucun log. Le rattrapage de la beta.19 relance `checkMessages()` quand le nouveau SW passe en `installed` (jugé efficace à l'usage).
 - Le bandeau « Mise à jour disponible — relancez l'app », envisagé un temps, est abandonné.
@@ -40,7 +40,7 @@ Une **couche de cache non identifiée, hors du code de l'app**, a gardé une cop
 
 ### Pistes écartées (pour ne pas rouvrir le débat)
 - **Garde « ne pas afficher un message plus ancien que la version installée »** : une rustine qui masquerait l'erreur ; on préfère la **voir** (la trace et l'alerte suffisent). À reconsidérer seulement si la trace montre une copie périmée malgré l'URL unique.
-- **Vérification à la reprise de l'app** (`reg.update()` + `checkMessages()` au retour au premier plan) : aucune preuve que le cas se produise, et le rattrapage de la beta.19 fonctionne. À reconsidérer si des messages « absents » reviennent.
+- ~~**Vérification à la reprise de l'app** (`reg.update()` + `checkMessages()` au retour au premier plan)~~ : écartée à l'origine faute de preuve. **Reconsidérée et codée en beta.25** (version allégée : une fois par jour calendaire, ≥ 12 h, décalage 5 s) après l'observation d'utilisateurs (~5 %) restés en 0.9.28-beta.54 malgré deux rappels : une app jamais redémarrée ne fait ni navigation ni `checkMessages()`. Voir `docs/demarrage.md` § 8.1.
 - **Vieux cache de `sw.js`** : écarté (voir Analyse).
 
 ## 4. À évaluer plus tard

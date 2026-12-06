@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.24"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.25"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -1616,16 +1616,97 @@
                             // moment. Le passage unique de checkMessages() au démarrage aurait alors sauté le message 'update',
                             // faute de SW en attente à ce moment-là. Pas de flag anti-doublon nécessaire : seenMessages[]/
                             // lastShownUpdate (voir evaluateMessageEligibility()) empêchent déjà qu'un même message réapparaisse.
-                            // Garde minimale : ne jamais interrompre un splash en cours, ni écraser un modal déjà ouvert — mais
-                            // si la garde bloque ici, ce rattrapage ne se représente pas seul ensuite (voir limite ci-dessous).
-                            if (!document.getElementById('install-splash')
-                                && document.getElementById('messageModal').style.display !== 'flex') {
+                            // Garde : ne jamais interrompre un splash en cours, ni écraser un modal ou un overlay ouvert
+                            // (isUiBusyForUpdatePrompt(), beta.25). Si la garde bloque ici, ce rattrapage ne se représente pas
+                            // seul avant le prochain contrôle automatique (jour suivant, voir scheduleAutoUpdateCheck()) ou le
+                            // prochain démarrage. Liste de messages.json relue (cache remis à zéro) : celle lue au chargement
+                            // peut être périmée (message de la nouvelle version publié depuis) ou nulle (lancement hors ligne).
+                            if (!isUiBusyForUpdatePrompt()) {
+                                window._messagesCache = undefined;
                                 checkMessages();
                             }
                         }
                     });
                 });
             });
+        }
+
+        // ------------------------------------------------------------
+        // Contrôle automatique de mise à jour au retour au premier plan (beta.25, lot 1 du chantier
+        // « séquence de démarrage », voir docs/demarrage.md).
+        // Problème : le navigateur ne regarde sw.js qu'à une navigation (ou à un événement push/sync) ;
+        // une app jamais rechargée (gardée en mémoire par l'OS pendant des semaines) ne détecte donc
+        // jamais une nouvelle version, et checkMessages() ne tourne qu'au chargement de la page.
+        // Principe : l'équivalent automatique et discret du bouton « Vérifier mise à jour ».
+        //   - À chaque retour visible : une simple comparaison en mémoire (aucune écriture, aucun réseau).
+        //   - Si le dernier contrôle est d'un autre jour calendaire ET date de 12 h ou plus (point de
+        //     départ = chargement de la page : le démarrage à froid fait déjà vérifier le navigateur) :
+        //     contrôle décalé de ~5 s, annulé si la page repasse en arrière-plan (il reste alors dû).
+        //   - Un SW déjà en attente : relecture de messages.json puis checkMessages(). Sinon reg.update() ;
+        //     le gestionnaire « updatefound » ci-dessus affiche le message une fois le SW installé.
+        // Rien n'est jamais appliqué sans action de l'utilisateur. Un contrôle bloqué par une modale compte
+        // comme fait : le message reviendra au contrôle suivant (lendemain) — drapeau « en attente » reporté
+        // au lot 2. Test en console : _autoUpdateLastDay = ''; _autoUpdateLastTime = 0; scheduleAutoUpdateCheck();
+        // ------------------------------------------------------------
+        const AUTO_UPDATE_MIN_GAP_MS = 12 * 60 * 60 * 1000; // écart minimal entre deux contrôles
+        const AUTO_UPDATE_DELAY_MS = 5000;                  // décalage après le retour au premier plan
+        let _autoUpdateLastDay = new Date().toDateString(); // jour calendaire du dernier contrôle (ou du chargement)
+        let _autoUpdateLastTime = Date.now();               // instant du dernier contrôle (ou du chargement)
+        let _autoUpdateTimer = null;
+
+        // Vrai si un splash, un modal ou un overlay est affiché (ou la pseudo-veille) : on n'affiche alors
+        // pas de message de mise à jour par-dessus. Les modals de l'app s'ouvrent par style.display inline.
+        function isUiBusyForUpdatePrompt() {
+            if (document.getElementById('install-splash')) return true;
+            const sleep = document.getElementById('sleep-overlay');
+            if (sleep && !sleep.classList.contains('hidden')) return true;
+            const ids = ['messageModal', 'updateModal', 'editModal', 'alertModal', 'importModal', 'importJsonModal',
+                'manualExportModal', 'profileModal', 'evolution-overlay', 'daily-events-overlay', 'legal-overlay'];
+            return ids.some(id => {
+                const el = document.getElementById(id);
+                return !!(el && el.style.display && el.style.display !== 'none');
+            });
+        }
+
+        // Appelée à chaque retour visible : ne fait qu'une comparaison, et arme au plus un minuteur.
+        function scheduleAutoUpdateCheck() {
+            if (_autoUpdateTimer) return; // déjà armé
+            const now = new Date();
+            if (now.toDateString() === _autoUpdateLastDay) return;                    // même jour calendaire
+            if (now.getTime() - _autoUpdateLastTime < AUTO_UPDATE_MIN_GAP_MS) return; // moins de 12 h
+            _autoUpdateTimer = setTimeout(runAutoUpdateCheck, AUTO_UPDATE_DELAY_MS);
+        }
+
+        // Appelée quand la page quitte le premier plan : le contrôle reste dû, il sera réarmé au retour.
+        function cancelAutoUpdateCheck() {
+            if (_autoUpdateTimer) { clearTimeout(_autoUpdateTimer); _autoUpdateTimer = null; }
+        }
+
+        async function runAutoUpdateCheck() {
+            _autoUpdateTimer = null;
+            // Hors ligne ou page masquée (minuteur exécuté tardivement) : rien n'est compté, le contrôle reste dû.
+            if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+            if (!('serviceWorker' in navigator)) return;
+            // À partir d'ici le contrôle a lieu : compté comme fait, même si l'affichage est ensuite bloqué.
+            _autoUpdateLastDay = new Date().toDateString();
+            _autoUpdateLastTime = Date.now();
+            try {
+                const reg = await navigator.serviceWorker.getRegistration();
+                if (!reg) return;
+                if (reg.waiting) {
+                    waitingWorker = reg.waiting;
+                    console.log('[Update] Contrôle auto : SW en attente — réévaluation des messages');
+                    if (!isUiBusyForUpdatePrompt()) {
+                        window._messagesCache = undefined; // relecture de messages.json
+                        checkMessages();
+                    }
+                } else {
+                    console.log('[Update] Contrôle auto : vérification de sw.js sur le serveur');
+                    await reg.update(); // « updatefound » (ci-dessus) affiche le message une fois le SW installé
+                }
+            } catch (e) {
+                console.log('[Update] Contrôle auto sans suite (silencieux) :', e && e.message);
+            }
         }
 
         function openUpdateModal() {
@@ -4668,9 +4749,14 @@
                 // Dernier instantané du plan des alertes avant de quitter le premier plan
                 // (couvre les changements sans reprogrammation : renommage d'un type, langue…)
                 refreshAlertPlanStore();
+                cancelAutoUpdateCheck(); // le contrôle de mise à jour reste dû, réarmé au retour visible
                 return;
             }
             console.log(`[visibilitychange] ⏱️ Début séquence retour visible`);
+
+            // Contrôle automatique de mise à jour (voir scheduleAutoUpdateCheck()) : comparaison en
+            // mémoire + minuteur, ne retarde rien (pas d'await) ; isolé pour ne jamais gêner la suite.
+            try { scheduleAutoUpdateCheck(); } catch (e) { console.log('[Update] scheduleAutoUpdateCheck :', e && e.message); }
 
             // 1b. Nouveau jour détecté pendant la veille → avancer historyEndDate à aujourd'hui,
             // systématiquement (même si l'utilisateur avait navigué dans le passé) : un nouveau jour
