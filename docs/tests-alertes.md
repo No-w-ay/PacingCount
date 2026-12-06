@@ -2,7 +2,7 @@
 
 Deux parties : **A** (≈ 5 min, console, sur PC ou téléphone) pour voir tous les textes des modes ; **B** (4 parcours Android, regroupés) pour le comportement réel. Les contrôles Node/Chromium ne remplacent pas ces tests sur appareil.
 
-Pour les parcours B : une alerte courte suffit (seuil 5 min, intervalle 5 min, 3 rappels), sur une **combinaison de 3 types** (nom long). Le mode se règle dans Réglages → Alertes.
+Pour les parcours B : une alerte courte suffit (seuil et intervalle à partir de **1 min**, p. ex. 1 min, intervalle 1 min, 3 rappels), sur une **combinaison de 3 types** (nom long). Le mode se règle dans Réglages → Alertes.
 
 ## A. Voir chaque texte des modes (console)
 
@@ -58,7 +58,7 @@ simAlert({ st: 'unknown' })                                // ✔ notifications 
 
 | # | Parcours | Étapes | Attendu |
 |---|---|---|---|
-| 1 | **Hors ligne + alerte créée en cours de période** | Mode Hors ligne. Démarrer une période sans alerte, attendre ~7 min, **puis** créer l'alerte (seuil 5 min). Ne plus toucher l'app. | L'écran s'assombrit après quelques instants. Les vagues déjà passées sont ignorées (pas de rattrapage énorme à la création) ; les rappels suivants sonnent à l'heure avec **titre court** « 10 min (rappel 2/3) » et **corps = nom de la combinaison** (sur plusieurs lignes si long). |
+| 1 | **Hors ligne + alerte créée en cours de période** | Mode Hors ligne. Démarrer une période sans alerte, attendre ~2 min, **puis** créer l'alerte (seuil 1 min, intervalle 1 min, 3 rappels). Ne plus toucher l'app. | L'écran s'assombrit après quelques instants. Les vagues déjà passées sont ignorées (pas de rattrapage énorme à la création) ; les rappels suivants sonnent à l'heure avec **titre court** « 10 min (rappel 2/3) » et **corps = nom de la combinaison** (sur plusieurs lignes si long). |
 | 2 | **Mixte, app fermée + push sans rien d'échu (show-then-close)** | Mode Mixte, statut ✔. Démarrer la période, **fermer l'app** : le 1er rappel arrive sans ouvrir l'app. Rouvrir l'app, passer en mode avion, **supprimer l'alerte**, fermer l'app, rétablir le réseau avant l'heure du rappel suivant, attendre. | 1er rappel reçu app fermée. Ensuite le push arrive **sans rien d'échu** : aucune notification ne reste visible, aucun son, pas de notification générique de Chrome. (Un très bref clignotement est possible ; le noter.) |
 | 3 | **Mixte, réseau coupé + rattrapage** | Mode Mixte. Mode avion, démarrer la période, app **au premier plan** : le 1er rappel sonne localement (Wake Lock). Puis mettre l'app en arrière-plan (écran éteint) jusqu'après le rappel suivant, rouvrir l'app. | 1er rappel local à l'heure. À la réouverture : **un seul rattrapage**, titre « N min (rappel n/3) », corps « Rattrapage : nom ». Rétablir le réseau : statut repasse à ✔. |
 | 4 | **Permission retirée** | Réglages du système : retirer la permission de notifications de l'app, revenir sur Réglages → Alertes. | Le cadre suit sans recharger (✖ « à réactiver dans les paramètres… »), dans les deux modes. |
@@ -69,3 +69,8 @@ Windows Chrome (rapide) : parcours 1 en mode Hors ligne, et parcours 2 en mixte 
 - **Tolérance de 60 s** (`ALERT_LATE_TOLERANCE_MS`, `ALERT_EARLY_MARGIN_MS = 1000`) : noter l'écart entre l'heure prévue et la réception de chaque rappel, et tout rattrapage inattendu pour un retard < 60 s. Ajuster seulement si les logs montrent un problème.
 - Si le show-then-close échoue : repli = notification très discrète fermée automatiquement après quelques secondes.
 - Partager les logs console (`[playDueWaves]`, `[scheduleAlerts]`, `[alertMode]`) en cas d'anomalie.
+
+## Observations de test (2026-12-06, beta.25) et corrections beta.26
+- Parcours 1 : alerte 1 min ×3 créée à 2 min 15 → seule la vague 3 sonne (règle `armedAt`, normal). Après un glissement de déverrouillage, la pseudo-veille ne revenait pas (corrigé en beta.26 : minuteur réarmé). Écran resté allumé plus de 10 min : **non expliqué**, non reproduit ; logs ajoutés en beta.26 (`[scheduleAlerts] Wake Lock : …`, `[WakeLock] Relâchement automatique prévu dans N s`). À surveiller aux prochains tests : relever si la ligne « Dernière alerte terminée, relâchement automatique » apparaît.
+- Réouverture à froid de l'app (fermée par Android ou par l'utilisateur) : aucun rattrapage n'était joué (seul le retour au premier plan le faisait). Corrigé en beta.26 : rattrapage au démarrage (hors mode serveur pur). **À retester** : parcours 3 en rouvrant l'app après l'heure d'une vague due (réseau coupé ou non) → un rattrapage immédiat.
+- Mixte, app fermée, réseau perdu : un push non livré dans les 300 s est perdu (TTL du Worker) ; le rattrapage à la réouverture prend le relais.

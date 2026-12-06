@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.25"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.26"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -537,12 +537,12 @@
             <label id="label-alert-threshold" for="alert-threshold" style="display:block; margin-top:15px;">
                 1re alerte après (min)
             </label>
-            <input type="number" id="alert-threshold" min="5" max="480" step="5" value="30" oninput="renderAlertSummary()">
+            <input type="number" id="alert-threshold" min="1" max="480" step="1" value="30" oninput="renderAlertSummary()">
 
             <label id="label-alert-interval" for="alert-interval" style="display:block; margin-top:15px;">
                 Intervalle entre rappels (min)
             </label>
-            <input type="number" id="alert-interval" min="5" max="120" step="5" value="10">
+            <input type="number" id="alert-interval" min="1" max="120" step="1" value="10">
 
             <label id="label-alert-maxcount" for="alert-maxcount" style="display:block; margin-top:15px;">
                 Nombre total de notifications
@@ -4640,8 +4640,13 @@
         // Si une période est déjà active au démarrage (rechargement, retour sur l'app),
         // reprogramme les alertes depuis son heure de début réelle.
         // Le SW ignorera les vagues dont le moment est déjà passé.
+        // Démarrage à froid : aucun événement « retour visible » ne se produit, donc le rattrapage des vagues dues
+        // (app fermée ou sans réseau) est joué ici, comme dans catchUpAlertsOnVisible(), avant la reprogrammation.
         if (state.activeType !== null && state.startTime !== null) {
-            scheduleAlerts(state.activeType, state.startTime);
+            (async () => {
+                if (getAlertMode() !== 'server') await playDueWaves();
+                scheduleAlerts(state.activeType, state.startTime);
+            })();
         }
         // Synchronisation avec le serveur d'alertes (sans effet en mode hors ligne : js/alerts-server.js)
         syncServerPlan();
@@ -4719,6 +4724,7 @@
             if (diffY < -50) {
                 sleepOverlay.classList.add('hidden');
                 console.log("[Veille] Écran déverrouillé");
+                resetInactivityTimer(); // la pseudo-veille doit pouvoir revenir (le touchstart général est passé avant le masquage)
             }
         }, { passive: true });
 

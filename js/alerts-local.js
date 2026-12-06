@@ -129,10 +129,12 @@ async function scheduleAlerts(typeId, startTime) {
     // Mode mixte : une fois les horaires confirmés par le serveur, l'écran n'a plus besoin d'être retenu
     // (pushSyncStatus, js/alerts-server.js, rappelle scheduleAlerts quand cet état change).
     const keepAwake = maxDelayMs > 0 && (mode === 'local' || pushSyncStatus !== 'ok');
+    console.log(`[scheduleAlerts] Wake Lock : ${keepAwake ? 'tenu' : 'relâché'} (mode ${mode}, statut serveur ${pushSyncStatus}, ${programmedCount} vague(s) future(s), dernière dans ${Math.round(maxDelayMs / 1000)} s)`);
     if (keepAwake) {
         // Il reste au moins une vague future à attendre — l'écran doit rester allumé.
         requestWakeLock();
         // Relâchement automatique du Wake Lock après la dernière alerte
+        console.log(`[WakeLock] Relâchement automatique prévu dans ${Math.round((maxDelayMs + 60000) / 1000)} s`);
         autoReleaseWakeLockTimer = setTimeout(() => {
             console.log("[WakeLock] Dernière alerte terminée, relâchement automatique pour économiser la batterie.");
             releaseWakeLock(); // Cette fonction s'occupe aussi d'éteindre la pseudo-veille
