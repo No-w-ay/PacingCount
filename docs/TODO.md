@@ -1,6 +1,6 @@
 # TODO — PacingCount
 
-> Liste unique et à jour. Mise à jour : 2026-12-06 (0.9.30-beta.24). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
+> Liste unique et à jour. Mise à jour : 2026-12-06 (0.9.30-beta.24). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`, `docs/demarrage.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
 > Le dépôt est public : n'y écrire rien de personnel.
 
 ## En investigation
@@ -14,6 +14,7 @@
 ## Court terme
 
 - **Légal : points à examiner (idées, pas décidées)** : identité du responsable du traitement (pseudonyme + e-mail suffisent-ils, art. 13 RGPD ?) ; **héberger la police Lora soi-même** (Google Fonts transmet l'IP à Google ; aide aussi l'offline-first ; licence OFL) ; **registre des traitements** (art. 30 RGPD, document interne hors dépôt) ; stockage sur l'appareil (ePrivacy) ; statut si dons ou publicité un jour ; accord de recherche si partage de données. Voir aussi `docs/legal.md`.
+- **Mise en page de `LICENSE` et `legal.txt`** : améliorer et uniformiser (titre clair en tête de chaque fichier ; même structure de blocs `==== FR ====` / `==== EN ====` / `==== NL ====` ; mêmes intertitres, numérotation et conventions de rédaction ; vérifier l'affichage dans l'overlay, y compris sans repères pour `LICENSE`). **Relecture finale par l'auteur** avant publication sur `main`. Voir `docs/legal.md`.
 - **Landing page (branche `home`)** : harmoniser avec `legal.txt` (phrase de pied de page, « recommandé par », « données saisies », mention GoatCounter) ; liens bruts vers `legal.txt` et `LICENSE` sur `main`, à publier après la beta.23.
 - **Conditions d'utilisation et confidentialité (beta.21, voir `docs/legal.md`)** : tester sur appareil (liens de « À propos », barre FR | EN | NL, ✕, hors ligne = message d'erreur seul) ; vérifier l'encodage de `legal.txt` (accents) sur Cloudflare et GitHub Pages, et le lien « brut » du README une fois `legal.txt` sur `main` ; **relecture juridique** (compétence des tribunaux, « le français fait foi » pour les néerlandophones) ; relecture du NL par un néerlandophone ; puis **activer `welcome-v2`** (procédure : `docs/messages-json.md` §5), seulement après publication de l'app et de `legal.txt`.
 - **Publier (beta.42 prête)** : parcours court S1 à S7 de `docs/tests-import-export.md` **passé sur appareil** (Windows, Android) en beta.41, sans anomalie ; corrections beta.42 faites. Reste : **tester beta.42** (3 textes) ; **relecture EN/NL** des textes du modal et des nouveaux messages (traduits par Claude) ; vérifier dans GoatCounter que les 4 événements `import-*` arrivent ; **refaire le texte de `messages.json`** pour la version finale et vérifier que l'`id` vaut `update-<APP_VERSION>` (montré aux utilisateurs de `main`) ; PR `dev` → `main`. iOS : vérification ponctuelle si possible.
@@ -22,6 +23,10 @@
 - Couleur du bouton Exporter incohérente : bleu dans Historique, jaune ailleurs (modals). Pas encore de décision.
 - Nettoyages cosmétiques sans risque : commentaire CSS faux sur le `z-index` de l'overlay du tableau (480 est *au-dessus* d'Évolution à 450) ; clé de traduction `dailyEventsDateHeader` jamais utilisée ; indentation et ancien `addAll` commenté dans `sw.js`.
 - **Réévaluer `STORAGE_WARN_RATIO = 0.90`** (toast à 4,5 Mo : marge de réaction courte). Voir `docs/optimisation-stockage-performance.md`.
+
+## Chantier : séquence de démarrage (à analyser)
+
+- **Vérifier la robustesse et les priorités de tout ce qui se passe au lancement** : migration et lecture du stockage, service worker et mises à jour, messages JSON, splash d'installation, toasts, vérification du stockage, rattrapage et reprogrammation des alertes, changement de jour, télémétrie. Dégrossissage fait (cartographie, 9 principes de priorité, constats C1 à C10, questions ouvertes, plan) : **`docs/demarrage.md`**. Points saillants à confirmer : fetch de `messages.json` sans délai maximal qui peut retarder splash et toasts ; échec du fetch mémorisé pour toute la session ; « fait » écrit avant « montré » ; pas de rattrapage d'alertes au démarrage à froid ; « vérification du stockage » limitée à la taille du localStorage. Rien de décidé ni codé.
 
 ## Moyen terme
 
