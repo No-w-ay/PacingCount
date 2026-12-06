@@ -828,7 +828,7 @@
 
      /* ── MINI-PASTILLES D'ÉVÉNEMENTS JOURNALIERS (graphe timeline, page Historique) ─────
            Rangée insérée entre le graphe et la légende des types (voir renderTimelineEventMarkers()) —
-           visible/masquée avec le même bouton "L" que la légende. Forme barrette arrondie, PAS un
+           toujours visible, indépendante du bouton "L" (qui ne commande que la légende). Forme barrette arrondie, PAS un
            cercle : distincte à dessein des cercles de la légende des types juste en dessous (cercle
            = type de période, pastille/barrette = événement journalier — même convention que Résultats).
            Positionnement PIXEL-PARFAIT : #timeline-event-markers sert de référentiel (position:relative,
@@ -838,7 +838,8 @@
            pour la même philosophie : lire la géométrie réelle plutôt que l'approximer). Hauteur fixe :
            ne bouge jamais selon le nombre de pastilles d'un jour à l'autre (0, 1 ou 2). margin-top
            faible (proche du graphe) ; margin-top de la légende (6px, inchangé) reste l'espace réel
-           jusqu'à elle. */
+           jusqu'à elle. Les pastilles sont remontées de 3px (top: -3px sur le groupe) sans toucher à
+           la hauteur de la rangée : la légende en dessous ne bouge pas. */
      #timeline-event-markers {
          position: relative;
          width: 100%;
@@ -848,7 +849,7 @@
 
      .timeline-event-marker-slot {
          position: absolute;
-         top: 0;
+         top: -3px;
          transform: translateX(-50%);
          display: flex;
          align-items: center;

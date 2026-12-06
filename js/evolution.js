@@ -514,11 +514,24 @@ function renderEvolutionPalierPicker() {
 function applyEvolutionPalierChange(newIndex) {
     window.evolutionPalierIndex = newIndex;
     const palier = window.evolutionPaliers[newIndex];
+    // Persiste l'IDENTIFIANT du palier (pas son index : la liste change avec l'historique).
+    settings.evolutionPalierId = palier.id;
+    safeSave('pacingSettings', JSON.stringify(settings));
     if (palier.months === null) {
         const n = new Date();
         window.evolutionEndDate = new Date(n.getFullYear(), n.getMonth(), n.getDate());
     }
     renderEvolutionChart();
+}
+
+// Index, dans window.evolutionPaliers (liste courante), du palier mémorisé dans
+// settings.evolutionPalierId. Repli sur 3 mois si l'identifiant n'existe plus (historique
+// raccourci par une suppression ou un import), puis sur 0 par sécurité. Ne réécrit pas
+// settings : si l'historique regrandit, l'ancien palier redevient restaurable.
+function resolveEvolutionPalierIndex() {
+    let idx = window.evolutionPaliers.findIndex(p => p.id === settings.evolutionPalierId);
+    if (idx === -1) idx = window.evolutionPaliers.findIndex(p => p.id === '3m');
+    return idx === -1 ? 0 : idx;
 }
 
 // Sélection directe d'un palier depuis la palette — ferme la palette, redessine le
@@ -584,8 +597,9 @@ function evolutionSeriesHasGap(dataArr) {
 // ============================================================
 // 25c. PANNEAU DE LÉGENDE — superposé au coin haut-droit du graphe (voir CSS), bascule
 // via la pastille "L" (voir renderEvolutionChips()). État persisté dans
-// settings.evolutionShowLegend (contrairement à evolutionYAxisMode/evolutionPalierIndex,
-// qui restent volontairement en session — voir garde de section 4).
+// settings.evolutionShowLegend, comme le palier (settings.evolutionPalierId) et le mode de
+// l'axe Y (settings.evolutionYAxisMode). Seule la date de fin reste en mémoire (voir
+// openEvolutionOverlay()).
 // ============================================================
 
 // Petit disque coloré inline — utilisé pour chaque ligne du panneau (types individuels).
@@ -948,12 +962,12 @@ function formatEvolutionYTick(hourValue, stepHours) {
     return `${h}:${m.toString().padStart(2, '0')}`;
 }
 
-// Bascule mode "tout" (0-24h fixe) / "zoom" (adapté aux données affichées) — en mémoire
-// pour la session uniquement (pas de localStorage), donc retour à "tout" à chaque
-// redémarrage de l'app. Redessine immédiatement le graphe avec la nouvelle échelle.
+// Bascule mode "full" (0-24h fixe) / "zoom" (adapté aux données affichées) — persisté dans
+// settings.evolutionYAxisMode. Redessine immédiatement le graphe avec la nouvelle échelle.
 function toggleEvolutionYAxisMode() {
-    window.evolutionYAxisMode = (window.evolutionYAxisMode === 'zoom') ? 'full' : 'zoom';
-    console.log(`[Evolution] Mode axe Y → ${window.evolutionYAxisMode}`);
+    settings.evolutionYAxisMode = (settings.evolutionYAxisMode === 'zoom') ? 'full' : 'zoom';
+    safeSave('pacingSettings', JSON.stringify(settings));
+    console.log(`[Evolution] Mode axe Y → ${settings.evolutionYAxisMode}`);
     renderEvolutionChart();
 }
 
@@ -974,17 +988,17 @@ function renderEvolutionChart() {
     const exploreCard = document.getElementById('evolution-value-card');
     if (exploreCard) exploreCard.style.display = 'none';
 
-    // Palier courant (largeur de fenêtre) — en mémoire pour la session uniquement,
-    // pas de localStorage (même convention que evolutionYAxisMode). window.evolutionPaliers
-    // est construit dynamiquement à l'ouverture de l'overlay (voir openEvolutionOverlay()
-    // et buildEvolutionPaliers()) ; repli défensif ici si jamais appelé avant (ne devrait
-    // pas arriver). Modifié par pincement (section 25b). window._evolutionCurrentPalier
-    // est relu en direct par afterBuildTicks() plus bas — nécessaire car ce callback est
-    // capturé une seule fois à la création du chart (closure), et doit rester correct
-    // aux mises à jour suivantes sans recréer le chart.
+    // Palier courant (largeur de fenêtre) — index en mémoire, dérivé de l'identifiant
+    // persisté settings.evolutionPalierId (voir resolveEvolutionPalierIndex()).
+    // window.evolutionPaliers est construit dynamiquement à l'ouverture de l'overlay (voir
+    // openEvolutionOverlay() et buildEvolutionPaliers()) ; repli défensif ici si jamais
+    // appelé avant (ne devrait pas arriver). Modifié par pincement (section 25b).
+    // window._evolutionCurrentPalier est relu en direct par afterBuildTicks() plus bas —
+    // nécessaire car ce callback est capturé une seule fois à la création du chart
+    // (closure), et doit rester correct aux mises à jour suivantes sans recréer le chart.
     if (!window.evolutionPaliers) window.evolutionPaliers = buildEvolutionPaliers();
     if (typeof window.evolutionPalierIndex === 'undefined') {
-        window.evolutionPalierIndex = window.evolutionPaliers.findIndex(p => p.id === '3m');
+        window.evolutionPalierIndex = resolveEvolutionPalierIndex();
     }
     const palier = window.evolutionPaliers[window.evolutionPalierIndex];
     window._evolutionCurrentPalier = palier;
@@ -1152,14 +1166,13 @@ function renderEvolutionChart() {
         }
     });
 
-    // Mode axe Y — "full" (0-24h fixe) par défaut, "zoom" (adapté aux données affichées)
-    // sur bascule utilisateur (clic sur les valeurs d'axe, voir onClick plus bas). En
-    // mémoire pour la session uniquement, pas de persistance localStorage.
-    if (typeof window.evolutionYAxisMode === 'undefined') window.evolutionYAxisMode = 'full';
+    // Mode axe Y — settings.evolutionYAxisMode (persisté) : "full" (0-24h fixe, défaut) ou
+    // "zoom" (adapté aux données affichées), basculé par l'utilisateur (voir
+    // toggleEvolutionYAxisMode()).
     // Cas 0 série sélectionnée en mode zoom : computeYAxisRange() retourne null, on
     // retombe visuellement sur 0-24h sans changer le mode logique — dès qu'une série
-    // est recochée, le zoom reprend directement (voir toggleEvolutionYAxisMode()).
-    const zoomRange = window.evolutionYAxisMode === 'zoom' ? computeYAxisRange(datasets, rangeMin, rangeMax) : null;
+    // est recochée, le zoom reprend directement.
+    const zoomRange = settings.evolutionYAxisMode === 'zoom' ? computeYAxisRange(datasets, rangeMin, rangeMax) : null;
     const yRange = zoomRange || { min: 0, max: 24, stepSize: 2 };
 
     // Message "pas de données" — visible si tous les datasets réellement construits
@@ -1736,13 +1749,17 @@ function openEvolutionOverlay() {
 
     // Reconstruit la liste des paliers à chaque ouverture (pas chère à recalculer, voir
     // buildEvolutionPaliers()) — reflète toujours l'ancienneté actuelle de l'historique.
-    // Si un palier était déjà sélectionné (ouverture précédente dans la même session),
-    // on borne simplement l'index à la nouvelle longueur plutôt que de le réinitialiser.
+    // L'index est retrouvé à partir de l'identifiant persisté (la liste a pu changer).
     window.evolutionPaliers = buildEvolutionPaliers();
-    if (typeof window.evolutionPalierIndex === 'undefined') {
-        window.evolutionPalierIndex = window.evolutionPaliers.findIndex(p => p.id === '3m');
-    } else {
-        window.evolutionPalierIndex = Math.min(window.evolutionPalierIndex, window.evolutionPaliers.length - 1);
+    window.evolutionPalierIndex = resolveEvolutionPalierIndex();
+
+    // Date de fin : si on avait quitté calé sur le dernier jour (voir closeEvolutionOverlay()),
+    // elle suit le temps et redevient aujourd'hui — corrige l'app restée ouverte après minuit.
+    // Sinon (l'utilisateur avait reculé) la date est conservée telle quelle. Dans les deux cas
+    // renderEvolutionChart() la recale sur les bornes réelles de l'historique (clamp).
+    if (window.evolutionEndFollowsLast) {
+        const n = new Date();
+        window.evolutionEndDate = new Date(n.getFullYear(), n.getMonth(), n.getDate());
     }
 
     renderEvolutionChips();
@@ -1764,4 +1781,9 @@ function closeEvolutionOverlay() {
     // prochaine ouverture avant tout nouveau toucher (état de session, pas de geste en
     // cours à ce stade puisque le bouton fermer n'est atteignable qu'au repos).
     window.evolutionExploreTimestamp = null;
+    // Mémorise si on quitte calé sur le dernier jour réel de l'historique (date de fin ≥ borne
+    // haute). À faire ICI, pas à la réouverture : le lendemain la borne a avancé et la date
+    // seule ne dirait plus si on était au bout. Sans historique : calé par défaut.
+    const bounds = getEvolutionHistoryBounds();
+    window.evolutionEndFollowsLast = !bounds || window.evolutionEndDate.getTime() >= bounds.end.getTime();
 }

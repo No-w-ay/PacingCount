@@ -1,6 +1,6 @@
 # Chantier « Graphique Évolution » — note de référence
 
-> Source de vérité : le code (`js/evolution.js`, `style.css`, `js/translations.js`, état beta.23).
+> Source de vérité : le code (`js/evolution.js`, `style.css`, `js/translations.js`, état beta.24).
 > Cette note remplace les 4 synthèses de transition `synthese-transition-evolution*.md`.
 > Chantier **terminé** côté fonctionnalités ; il reste du raffinement visuel et quelques idées (voir `TODO.md`, section Évolution).
 
@@ -19,7 +19,7 @@ Un overlay plein écran, **paysage** (rotation CSS de 90°), ouvert depuis la pa
 ### 2.1. Données
 - **Jour complet** : un jour compte seulement si `totalMins ≥ 23×60 − 1` (`isComplete()`). Même seuil pour « aujourd'hui » que pour tout autre jour, sans traitement de faveur.
 - **Index complet** : `buildEvolutionFullDaysIndex()` agrège **tout** l'historique en un index par jour (`{ daysData, dateKeys }`), mis en cache dans `window.evolutionFullDaysIndex`. Coût proportionnel au nombre de périodes ; calculé **une seule fois par ouverture de l'overlay**. Pas d'invalidation fine : l'overlay est plein écran, aucune édition possible pendant qu'il est ouvert.
-- **Période active incluse** : elle est découpée à minuit par `splitPeriodIntoDayFragments()` (même helper que Résultats/graphiques/Historique), jamais exclue. Limite assumée : l'index n'est pas reconstruit en continu, « aujourd'hui » n'avance donc pas tant que l'overlay reste ouvert (fermer/rouvrir).
+- **Période active incluse** : elle est découpée à minuit par `splitPeriodIntoDayFragments()` (même helper que Résultats/graphiques/Historique), jamais exclue. Limite assumée : l'index n'est pas reconstruit en continu, « aujourd'hui » n'avance donc pas tant que l'overlay reste ouvert (fermer/rouvrir ; à la réouverture, la date de fin suit si on était calé sur le dernier jour, voir §2.3).
 - **Moyennes mobiles** (`computeMovingAvg(halfWidth)`) : `~3j` = halfWidth 1, `~5j` = 2, `~7j` = 3, centrées, calculées sur l'**index complet** (pas de marge fixe). Un point n'existe que si tous les voisins de sa fenêtre sont des jours complets et calendairement contigus (contiguïté testée par composants de date, jamais en millisecondes — voir DST).
 - **Ancrage hors fenêtre** : `reduceToWindowWithAnchors()` garde tous les points de la fenêtre + au plus un point d'ancrage avant et un après (`_anchor: true`), quelle que soit leur distance. Chart.js ne peut tracer (ni rogner) un segment qu'entre deux points présents dans le tableau.
 - **Trous** : `spanGaps: true` partout. Si l'écart entre deux points dépasse `EVOLUTION_AVG_GAP_THRESHOLD_MS` (1,5 jour), le segment passe en pointillé `[4,4]` à opacité réduite (`evolutionSegmentDash`, `evolutionSegmentColor`). Un point **isolé** (aucun voisin proche) reçoit un rayon plus grand et reste toujours en pleine opacité : « ceci est une vraie donnée ».
@@ -35,8 +35,12 @@ Persistés dans `settings` (défauts appliqués seulement si le champ est absent
 | `evolutionShowMovingAvg5` (`~5j`) | `true` |
 | `evolutionShowMovingAvg7` (`~7j`) | `false` |
 | `evolutionShowLegend` (pastille « L ») | `true` (appliqué aussi rétroactivement, choix assumé) |
+| `evolutionPalierId` (palier courant) | `'3m'` (beta.24) |
+| `evolutionYAxisMode` (axe Y) | `'full'` (beta.24) |
 
-**Jamais persistés** (reviennent au défaut à chaque session) : le palier courant (défaut **3 mois**), le mode de l'axe Y (`full`), la position d'exploration.
+Le palier est stocké par son **identifiant** (`'3m'`, `'1a'`…), jamais par son index : la liste change avec l'historique. `resolveEvolutionPalierIndex()` le retrouve à chaque ouverture ; s'il n'existe plus (historique raccourci), repli sur `3m` sans réécrire le réglage.
+
+**Jamais persistés** : la position d'exploration, et la **date de fin** (voir §2.3 : toujours aujourd'hui au chargement de l'app).
 
 Règles de cohérence :
 - `~5j` et `~7j` sont **mutuellement exclusives**.
@@ -53,6 +57,7 @@ Règles de cohérence :
 - **Swipe** (1 doigt, mesuré sur `clientY` à cause de la rotation) : déplace la date de fin. Zone = `#evolution-xaxis-hitzone`, **120 px en bas du graphe**, `pointer-events: none` (simple référence géométrique). Seuil de confirmation `EVOLUTION_PAN_CONFIRM_PX = 8` : en dessous, c'est un tap potentiel et rien n'est bloqué. **Désactivé sur le palier `tout`.**
 - **Bornes** (`clampEvolutionEndDate()`, `getEvolutionHistoryBounds()`) : borne haute = dernier jour réel de l'historique ; borne basse = `histStart + (windowDays − 1)` (la fenêtre commence au plus tôt au premier jour réel). Appliqué en direct pendant le swipe et centralement dans `renderEvolutionChart()`. Pas de marge de confort.
 - Sélectionner `tout` remet la fin à aujourd'hui (`applyEvolutionPalierChange()`), puis le clamp la ramène au dernier jour réel si besoin.
+- **Date de fin entre deux ouvertures** (beta.24, en mémoire seulement) : au chargement de l'app, toujours aujourd'hui. `closeEvolutionOverlay()` calcule `window.evolutionEndFollowsLast` = date de fin ≥ borne haute (dernier jour réel de l'historique, **pas** forcément aujourd'hui). À l'ouverture : si vrai, la fin est remise à aujourd'hui (puis clamp) ; si faux (l'utilisateur avait reculé), la date est conservée jusqu'au rechargement de l'app. Le calcul se fait à la **fermeture** : le lendemain, la borne a avancé et la date seule ne dirait plus si on était au bout.
 - **Graduations** (`getEvolutionTickDaysInMonth`, `computeEvolutionTicks`, partagées entre le graphe réel et la bande de prévisualisation) : 1 mois → tous les jours ; 2–3 mois → pas de 5 ; 4–6 mois → pas de 10 ; ≥ 9 mois (dont `tout`) → un tick par mois.
 - **Millésime** : `ticks.callback` renvoie un tableau `["janv.", "2026"]` pour tout 1er janvier (rendu multi-ligne natif), **à condition de figer la hauteur de l'axe** : `afterFit: scale.height = 44`. Hiérarchie d'opacité principal (0,95) / secondaire (0,55) partagée avec l'axe Y et la bande de prévisualisation (`EVOLUTION_TICK_PRINCIPAL_ALPHA` / `SECONDARY_ALPHA`).
 - **Bande de prévisualisation** (`#evolution-xaxis-preview`, DOM indépendant de Chart.js, fond opaque, 33 px) : recouvre les graduations réelles pendant un geste de pincement/swipe et affiche les futures graduations (`renderEvolutionPreviewBand`). Les données réelles ne sont recalculées **qu'au relâchement** (contrainte de légèreté/batterie).
@@ -83,7 +88,7 @@ Règles de cohérence :
 3. **Recalcul uniquement au relâchement** d'un geste ; pendant le geste, seule la bande de prévisualisation (DOM, légère) bouge.
 4. **Tap vs geste décidé sur la distance, jamais sur la durée.**
 5. **Un état mémoire reflète la réalité du moment**, pas une intention passée (nettoyage des sélections fantômes).
-6. **Palier et mode Y non persistés** ; légende persistée.
+6. **Légende, palier et mode Y persistés** (palier et mode Y l'étaient en session seulement jusqu'à beta.23 ; changé en beta.24). **Date de fin non persistée** : toujours aujourd'hui au rechargement de l'app, conservée entre deux ouvertures seulement si on avait reculé.
 7. **Pas de marge de confort** sur le clamp de navigation (à reconsidérer seulement si la fenêtre paraît abrupte à l'usage).
 8. **Période active incluse** dans l'index, avec le même seuil « jour complet » que les autres.
 
@@ -98,6 +103,9 @@ Règles de cohérence :
 - Zone de swipe sur toute la hauteur du graphe (essayée, abandonnée pour 120 px).
 - Exclusion de la période active en entier (contournement d'un bug de fond, remplacé par le découpage à minuit).
 - Étiquette Chart.js multi-ligne **sans** hauteur figée (zone de tracé variable).
+- Mémoriser le palier par son **index** (beta.23 et avant) : fragile, l'index désigne un autre palier si la liste change. Remplacé par l'identifiant.
+- Définir « calé sur la fin » par « date de fin = aujourd'hui » : faux si rien n'a été enregistré aujourd'hui (borne haute = dernier jour réel). Remplacé par « date de fin ≥ borne haute ».
+- Persister la date de fin entre deux chargements de l'app : écarté, on repart toujours d'aujourd'hui.
 
 ## 5. Pièges à ne pas réintroduire
 

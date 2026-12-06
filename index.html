@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.23"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.24"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -1229,14 +1229,17 @@
             window.lastResultsCheckDay = _n.toDateString();
         }
 
-        // Ancre temporelle — dernier jour affiché dans le futur graphique Évolution
-        // (Chantier 2/3, passe 1). Indépendante des deux ancres ci-dessus, même principe.
-        // Pas de lastEvolutionCheckDay pour l'instant (pas de vue live à rafraîchir
-        // automatiquement en passe 1, test manuel via bouton dev) — à ajouter si besoin
-        // lors de l'intégration overlay (Passe 3).
+        // Ancre temporelle — dernier jour affiché dans le graphique Évolution. Indépendante
+        // des deux ancres ci-dessus, même principe. Au chargement de l'app : toujours
+        // aujourd'hui. Elle n'est PAS persistée.
+        // evolutionEndFollowsLast : vrai tant que l'utilisateur est calé sur le dernier jour
+        // réel de l'historique ; dans ce cas la date de fin est remise à aujourd'hui à chaque
+        // ouverture de l'overlay (voir openEvolutionOverlay()). Recalculé à la fermeture
+        // (closeEvolutionOverlay()) : faux si l'utilisateur a reculé, la date est alors gardée.
         {
             const _n = new Date();
             window.evolutionEndDate = new Date(_n.getFullYear(), _n.getMonth(), _n.getDate());
+            window.evolutionEndFollowsLast = true;
         }
 
         let settings = JSON.parse(localStorage.getItem('pacingSettings'))
@@ -1313,6 +1316,15 @@
         // Anciennement une simple variable de session (window.evolutionShowLegend, jamais
         // persistée) — désormais un vrai champ settings, comme combinedTypeIds.
         if (typeof settings.evolutionShowLegend === 'undefined') settings.evolutionShowLegend = true;
+
+        // Garantit que settings.evolutionPalierId et settings.evolutionYAxisMode existent —
+        // palier (largeur de fenêtre, identifiant de buildEvolutionPaliers() : '3m', '1a'…) et
+        // mode de l'axe Y ('full' 0-24 h, ou 'zoom'), désormais persistés (avant : session
+        // seulement). Champs NOUVEAUX : défauts appliqués à tous les utilisateurs. Un
+        // identifiant de palier devenu introuvable (historique raccourci) retombe sur 3 mois
+        // (voir resolveEvolutionPalierIndex()).
+        if (typeof settings.evolutionPalierId !== 'string') settings.evolutionPalierId = '3m';
+        if (settings.evolutionYAxisMode !== 'zoom') settings.evolutionYAxisMode = 'full';
 
         // Garantit que settings.eventTags existe, et que chaque tag builtin y est présent.
         // Ajoute seulement les tags manquants (jamais d'écrasement) : couvre à la fois un nouvel
@@ -3727,10 +3739,8 @@
         // Rangée de mini-pastilles d'événements journaliers sous le graphe timeline — un
         // emplacement par jour affiché (7, mêmes jours que daysStart), 0 à 2 pastilles par
         // emplacement selon getPresentDailyEventTags() (ordre stable, jamais plus de 2 events
-        // simultanés aujourd'hui vu l'exclusion par polarity). Respecte le même bouton "L" que la
-        // légende des types (voir toggleTimelineLegend()) — masquée/affichée ensemble, pas de
-        // bouton séparé : l'utilisateur qui veut rester simple n'a rien de plus à l'écran, celui
-        // qui veut le détail active "L" une seule fois pour les deux.
+        // simultanés aujourd'hui vu l'exclusion par polarity). Toujours visible : indépendante
+        // du bouton "L" (voir toggleTimelineLegend()), qui ne commande que la légende des types.
         // Positionnement PIXEL-PARFAIT (pas une marge CSS approximative comme la légende juste en
         // dessous, qui n'a jamais eu besoin d'être exacte) : chaque groupe de pastilles lit la
         // position réelle de sa colonne directement depuis l'instance Chart.js
@@ -3744,7 +3754,6 @@
 
             const row = document.createElement('div');
             row.id = 'timeline-event-markers';
-            if (!window.showTimelineLegend) row.style.display = 'none';
 
             const xScale = window.timelineChartInstance && window.timelineChartInstance.scales
                 ? window.timelineChartInstance.scales.x : null;
@@ -3772,12 +3781,10 @@
             // Barre oblique via classe CSS — pas d'opacity, le bouton reste identique visuellement
             const btn = document.getElementById('nav-legend');
             if (btn) btn.classList.toggle('nav-legend-off', !window.showTimelineLegend);
-            // Affiche ou masque la légende et les mini-pastilles d'événements, ensemble, sans
-            // redessiner le graphe.
+            // Affiche ou masque la légende des types, sans redessiner le graphe. Les mini-pastilles
+            // d'événements (#timeline-event-markers) ne dépendent pas de ce bouton.
             const legend = document.getElementById('timeline-custom-legend');
             if (legend) legend.style.display = window.showTimelineLegend ? 'flex' : 'none';
-            const markers = document.getElementById('timeline-event-markers');
-            if (markers) markers.style.display = window.showTimelineLegend ? 'flex' : 'none';
         }
 
         // ============================================================

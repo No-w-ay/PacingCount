@@ -1,6 +1,6 @@
 # TODO — PacingCount
 
-> Liste unique et à jour. Mise à jour : 2026-12-04 (0.9.30-beta.23). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
+> Liste unique et à jour. Mise à jour : 2026-12-06 (0.9.30-beta.24). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
 > Le dépôt est public : n'y écrire rien de personnel.
 
 ## En investigation
@@ -55,6 +55,8 @@ Voir `docs/notes-events.md` § 4.2 et `docs/tests-import-export.md`.
 - **Système de messages JSON** — extensions futures : sondages (poll), déclencheurs événementiels (event/moment) . Éventuellement revoir le mode manuel (« Vérifier mise à jour ») pour y afficher aussi le texte du JSON. *Bon moment pour extraire `js/messages.js`.* Voir `docs/messages-json.md`.
 
 ## Chantier Évolution (terminé, raffinements possibles)
+
+- **À tester sur appareil (beta.24)** : (1) Historique : mini-pastilles d'événements visibles avec la légende masquée, remontées de 3 px, sans toucher les labels de l'axe X (surtout avec 2 pastilles) ; (2) Évolution : palier et mode Y conservés après fermeture de l'app ; (3) date de fin : calé sur le dernier jour → redevient aujourd'hui à la réouverture (tester après minuit) ; reculé → conservée à la réouverture, remise à aujourd'hui au rechargement de l'app ; palier `tout` puis retour à un palier court.
 
 - Bande de prévisualisation du swipe (`#evolution-xaxis-preview`, 33 px) plus basse que l'axe réel (`scale.height` 44 px) : un fragment de texte gelé (millésime) peut dépasser en haut pendant un geste ; ajuster si gênant.
 - Retours d'usage à recueillir : sensibilité de la zone tactile de 120 px et du seuil de confirmation de 8 px ; valeurs par défaut (légende activée, `~5j` par défaut) ; test systématique des paliers annuels au-delà de 2 ans.
