@@ -548,12 +548,12 @@ function forgetSentAlerts(alertId) {
 // TEXTES DES NOTIFICATIONS
 // ============================================================
 
-// Rappel à l'heure : titre = « 30 min (rappel 1/3) » (court : Android tronque le titre sur une ligne),
-// corps = nom de l'alerte (peut être long : le corps passe à la ligne).
+// Rappel à l'heure : titre = « Rappel 1/3 » (Android coupe très court le titre),
+// corps = « 30 min : {nom de l'alerte} » (le nom peut être long : le corps passe à la ligne).
 function buildReminderText(config, wave) {
     return {
-        title: t('alertNotifBody', { mins: wave.mins, n: wave.index + 1, total: config.maxCount }),
-        body: getAlertName(config)
+        title: t('alertNotifTitle', { n: wave.index + 1, total: config.maxCount }),
+        body: t('alertNotifBody', { mins: wave.mins, name: getAlertName(config) })
     };
 }
 

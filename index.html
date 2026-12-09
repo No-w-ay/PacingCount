@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.26"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.27"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -1489,14 +1489,21 @@
         // ================================
         // 7b. Test notifications en direct (mettre après demande acceptation notif ???)
         // ================================
-        document.getElementById('test-notif').addEventListener('click', () => {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.ready.then(registration => {
-                    registration.showNotification(t('testNotifTitle'), {
-                        body: t('testNotifBody')
-                    });
-                });
+        // Mesure (beta.27) : la tentative d'affichage passe par le navigateur, qui connaît l'état réel de l'autorisation
+        // (la valeur lue par la page peut être en retard après un changement dans les réglages d'Android).
+        // On journalise le résultat, puis on relit l'état du cadre des modes.
+        document.getElementById('test-notif').addEventListener('click', async () => {
+            if (!('serviceWorker' in navigator)) return;
+            try {
+                const registration = await navigator.serviceWorker.ready;
+                console.log('[Test notif] autorisation vue par la page :', Notification.permission);
+                await registration.showNotification(t('testNotifTitle'), { body: t('testNotifBody'), tag: 'pacing-test' });
+                const shown = await registration.getNotifications({ tag: 'pacing-test' });
+                console.log('[Test notif] showNotification résolue, notifications visibles :', shown.length);
+            } catch (e) {
+                console.warn('[Test notif] showNotification refusée :', e && e.name, e && e.message);
             }
+            renderAlertModeUI();
         });
 
         // Pour le mode plein écran

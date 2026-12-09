@@ -138,9 +138,10 @@ const translations = {
         alertDeleteConfirm: "Supprimer cette alerte ?",
         alertThresholdModalLabel: "1re alerte après (min)",
         // Textes des notifications push (visibles sur l'écran du téléphone)
-        alertNotifBody: "{mins} min (rappel {n}/{total})",
-        alertCatchupTitle1: "Rattrapage : {name}",
-        alertCatchupTitleN: "Rattrapage : {n} alertes",
+        alertNotifTitle: "Rappel {n}/{total}",
+        alertNotifBody: "{mins} min : {name}",
+        alertCatchupTitle1: "Rattrapage {n}/{total}",
+        alertCatchupTitleN: "Rattrapage ({n} alertes)",
         alertCatchupLine: "{mins} min · {name} (rappel {n}/{total})",
 
         // Profils et types de périodes
@@ -253,7 +254,7 @@ const translations = {
         testNotifBtn: "🛠️ Test Notif Immédiate",
         testNotifTitle: "Test PacingCount",
         testNotifBody: "Si tu vois ça, le bouton de notification en direct marche !",
-        pushStatusDenied: "Autorisation de notifications à réactiver dans les paramètres de l'appareil",
+        pushStatusDenied: "Réactiver l'autorisation de notifications dans les paramètres de l'appareil, puis redémarrer l'application",
         alertModeTitle: "Mode des alertes",
         alertModeNameLocal: "Hors ligne",
         alertModeDescLocal: "Si une alerte est programmée, l'application reste au premier plan (en mode assombri), pour pouvoir l'envoyer au bon moment. Si l'application est mise au second plan ou en veille, l'alerte ne sera pas envoyée.",
@@ -458,9 +459,10 @@ const translations = {
         alertDeleteConfirm: "Delete this alert?",
         alertThresholdModalLabel: "1st alert after (min)",
         // Push notification texts (visible on the phone screen)
-        alertNotifBody: "{mins} min (reminder {n}/{total})",
-        alertCatchupTitle1: "Catch-up: {name}",
-        alertCatchupTitleN: "Catch-up: {n} alerts",
+        alertNotifTitle: "Reminder {n}/{total}",
+        alertNotifBody: "{mins} min: {name}",
+        alertCatchupTitle1: "Catch-up {n}/{total}",
+        alertCatchupTitleN: "Catch-up ({n} alerts)",
         alertCatchupLine: "{mins} min · {name} (reminder {n}/{total})",
 
         // Profils et types de périodes
@@ -567,7 +569,7 @@ const translations = {
         testNotifBtn: "🛠️ Test Immediate Notif",
         testNotifTitle: "Test PacingCount",
         testNotifBody: "If you see this, the immediate notification button works!",
-        pushStatusDenied: "Notification permission must be re-enabled in the device settings",
+        pushStatusDenied: "Re-enable notification permission in the device settings, then restart the app",
         alertModeTitle: "Alert mode",
         alertModeNameLocal: "Offline",
         alertModeDescLocal: "If an alert is scheduled, the app stays in the foreground (in dimmed mode) so it can send the alert at the right time. If the app is put in the background or goes to sleep, the alert will not be sent.",
@@ -763,9 +765,10 @@ const translations = {
         alertDeleteConfirm: "Deze alert verwijderen?",
         alertThresholdModalLabel: "1e alert na (min)",
         // Teksten voor pushmeldingen (zichtbaar op het telefoonscherm)
-        alertNotifBody: "{mins} min (herinnering {n}/{total})",
-        alertCatchupTitle1: "Inhaalalert: {name}",
-        alertCatchupTitleN: "Inhaalalert: {n} alertes",
+        alertNotifTitle: "Herinnering {n}/{total}",
+        alertNotifBody: "{mins} min: {name}",
+        alertCatchupTitle1: "Inhaalalert {n}/{total}",
+        alertCatchupTitleN: "Inhaalalert ({n} alertes)",
         alertCatchupLine: "{mins} min · {name} (herinnering {n}/{total})",
 
         // Profils et types de périodes
@@ -872,7 +875,7 @@ const translations = {
         testNotifBtn: "🛠️ Directe melding testen",
         testNotifTitle: "Test PacingCount",
         testNotifBody: "Als je dit ziet, werkt de knop voor directe meldingen!",
-        pushStatusDenied: "Toestemming voor meldingen moet opnieuw worden ingeschakeld in de instellingen van het toestel",
+        pushStatusDenied: "Schakel de toestemming voor meldingen opnieuw in via de instellingen van het toestel en start de app opnieuw",
         alertModeTitle: "Alertmodus",
         alertModeNameLocal: "Offline",
         alertModeDescLocal: "Als er een alert is gepland, blijft de app op de voorgrond (in gedimde modus) om de alert op het juiste moment te kunnen sturen. Als de app naar de achtergrond gaat of in slaapstand komt, wordt de alert niet gestuurd.",

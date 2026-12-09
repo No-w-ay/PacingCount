@@ -1,6 +1,6 @@
 //sw.js v0.3 alertes (à partir de index_v0.9.21-x)
 
-const CACHE_NAME = 'PacingCount-v0.9.30-beta.26'; // MANUELLEMENT : synchroniser le numéro qui suit PacingCount-v avec APP_VERSION dans index.html
+const CACHE_NAME = 'PacingCount-v0.9.30-beta.27'; // MANUELLEMENT : synchroniser le numéro qui suit PacingCount-v avec APP_VERSION dans index.html
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -126,14 +126,16 @@ self.addEventListener('message', event => {
   if (!data || !data.type) return;
 
   if (data.type === 'DISPLAY_NOW') {
-    showAlertNotification(data.title, data.body, data.tag);
-
-    console.log(`[SW] ${CACHE_NAME} - Notification affichée immédiatement : ${data.tag}`);
-
-    // Essayer d'envoyer le log à la page (si sendLogToPage existe)
-    if (typeof sendLogToPage === "function") {
-      sendLogToPage(`[SW-SLTP] ${CACHE_NAME} - Notification affichée : ${data.tag}`);
-    }
+    // Résultat journalisé (mesure) : un refus d'affichage (autorisation retirée côté système) n'était pas visible.
+    // waitUntil garde le service worker actif jusqu'à la réponse du navigateur.
+    const shown = showAlertNotification(data.title, data.body, data.tag).then(() => {
+      console.log(`[SW] ${CACHE_NAME} - Notification affichée immédiatement : ${data.tag}`);
+      if (typeof sendLogToPage === "function") sendLogToPage(`[SW-SLTP] ${CACHE_NAME} - Notification affichée : ${data.tag}`);
+    }).catch(e => {
+      console.error(`[SW] ${CACHE_NAME} - Affichage refusé : ${data.tag}`, e);
+      if (typeof sendLogToPage === "function") sendLogToPage(`[SW-SLTP] ${CACHE_NAME} - Affichage REFUSÉ : ${data.tag} (${e && e.name}: ${e && e.message})`);
+    });
+    event.waitUntil(shown);
   }
 
   // Répond avec la version du SW au clic sur "Vérifier mise à jour"

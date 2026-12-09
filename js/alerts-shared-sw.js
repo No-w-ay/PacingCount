@@ -167,7 +167,7 @@ function alertsFillTemplate(template, vars) {
 }
 
 // Texte du rattrapage commun à toutes les alertes en retard (modèles : plan.texts).
-// Une alerte : « Rattrapage : {nom} » / « 53 min (rappel 2/3) ».
+// Une alerte : titre « Rattrapage 3/3 », corps « 53 min : {nom} » (Android coupe très court le titre).
 // Plusieurs : « Rattrapage : N alertes » / une ligne par alerte, la séquence la plus longue
 // d'abord (à durée égale, ordre des alertes dans les réglages : le tri est stable).
 // Le rang (n) est celui de la dernière vague due ; la durée est celle écoulée depuis le début de la séquence.
@@ -180,8 +180,8 @@ function alertsBuildCatchup(catchups, texts, now) {
     })).sort((a, b) => b.mins - a.mins);
     if (items.length === 1) {
         return {
-            title: alertsFillTemplate(texts.notifBody, items[0]),
-            body: alertsFillTemplate(texts.catchupTitle1, { name: items[0].name })
+            title: alertsFillTemplate(texts.catchupTitle1, items[0]),
+            body: alertsFillTemplate(texts.notifBody, items[0])
         };
     }
     return {
