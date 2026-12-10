@@ -82,6 +82,12 @@
 - **Limite GoatCounter** : `/count` est limité à 4 hits par seconde (code source, `handlers/backend.go`) ; la file d'envoi reste espacée de 400 ms (`GOATCOUNTER_QUEUE_DELAY_MS`). Ne pas la raccourcir : un 429 perd des événements sans avertissement.
 - **Lecture** : toujours rapporter un événement à `DailyUser-TOTAL` de la même période (rythmes d'ouverture très différents), agrégé sur ≥ 4 semaines ; avec peu d'utilisateurs, la composition du groupe domine le bruit.
 
+## Historique des versions (`docs/CHANGELOG.md`)
+- À mettre à jour à chaque publication sur `main` (fusion `dev` → `main`) : une entrée `### <APP_VERSION> — <date de publication sur main>` sous le titre de sa série `## 0.9.x`, avec le lien de la PR.
+- Chaque entrée résume ce qui a changé **depuis la version documentée précédente**, pas seulement depuis la dernière bêta.
+- Vérifier chaque affirmation dans le diff du code : le nom d'un commit ou d'un message `messages.json` ne suffit pas (une fonction déjà ancienne peut y être présentée comme nouvelle).
+- Rester court et orienté utilisateur : 2 à 5 puces, sans remarque interne ni détail technique inutile. Pas de données personnelles (dépôt public).
+
 ## Tests automatisés (jsdom / Node)
 Harnais d'import/export (hors dépôt, 70 scénarios + parcours manuel court S1–S7) : voir `docs/tests-import-export.md`.
 Méthode utilisée pendant les chantiers événements : extraire le `<script>` par regex, `node --check`, compter les balises `<script>`/`</script>`, et lancer des harnais Node/jsdom qui extraient les **vraies fonctions** du fichier (jamais une copie) avec des globals factices. Les harnais précédents sont relancés à chaque passe. Limites : ni rendu visuel, ni confort tactile, ni moteur de rendu mobile → le test sur appareil reste indispensable.

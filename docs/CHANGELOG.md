@@ -1,59 +1,63 @@
 # Historique des versions
 
-Cet historique présente une sélection des principales versions publiées sur `main`, de la plus récente à la plus ancienne. Elles ont pu être publiées lors d’une fusion depuis `dev` ou par un autre processus de mise à jour. Les versions intermédiaires ne sont pas toutes détaillées; les dates indiquées correspondent à leur publication sur `main`.
-
-Les descriptions s’appuient sur les messages de mise à jour de `messages.json`, les pull requests et les commits associés, ainsi que sur l’examen des changements de code lorsque ces sources ne suffisent pas à caractériser les nouveautés.
+Cet historique présente une sélection des principales versions publiées sur `main`, de la plus récente à la plus ancienne. Chaque entrée résume ce qui a changé **depuis la version documentée précédente** : les versions intermédiaires ne sont pas détaillées. Les dates indiquées correspondent à la publication sur `main`.
 
 ## 0.9.29
 
 ### 0.9.29-beta.42 — 26 octobre 2026
 
-- Ajout des notes et événements journaliers dans l'onglet Mesure.
-- Ajout de l'export et de l'import au format JSON pour sauvegarder ou restaurer les données.
-- Corrections de bogues et améliorations mineures.
+- Ajout des notes et événements journaliers (icône 📝 de l'onglet Mesure) : une note par jour (80 caractères maximum) et des événements MPE et Jour OK. L'événement Malade existe aussi, mais il est masqué par défaut. Des repères colorés apparaissent dans l'Historique, les Résultats et le graphe journalier.
+- Ajout de l'export et de l'import au format JSON (Historique). Le fichier contient les périodes, les notes, les événements, les types et le profil, mais pas les alertes ni les préférences d'affichage. L'import propose « Remplacer » (l'application devient le fichier) ou « Fusionner » (le fichier l'emporte en cas de désaccord), avec un aperçu en deux écrans avant validation. L'export et l'import CSV (périodes seules, dans les Réglages) restent disponibles.
+- Correction d'un cas où l'écran pouvait rester maintenu actif inutilement (Wake Lock) alors qu'aucune alerte n'était programmée.
+- Réorganisation interne du code en plusieurs fichiers (styles, traductions, modules), sans changement visible.
 - Source : [PR #29](https://github.com/No-w-ay/PacingCount/pull/29).
 
 ## 0.9.28
 
 ### 0.9.28-beta.54 — 15 septembre 2026
 
-- Correction de problèmes de calcul ou d'affichage des périodes, notamment au changement de jour autour de minuit.
+- Correction de la période en cours lorsqu'elle passe minuit : elle est maintenant découpée de la même façon dans les graphiques, les totaux, les moyennes et le graphe d'évolution.
+- Corrections d'affichage : durée arrondie à « 60 min » au lieu de « 1 h », fragment de durée nulle, message des jours incomplets et déclenchement du message du profil personnalisé.
 - Source : [PR #28](https://github.com/No-w-ay/PacingCount/pull/28).
 
 ### 0.9.28-beta.48 — 4 septembre 2026
 
-- Ajout d'un graphe d'évolution à long terme dans l'onglet Résultats.
+- Ajout d'un graphe d'évolution à long terme (icône 📈 de l'onglet Résultats), en plein écran paysage : temps passé par type de période, jour après jour, avec points quotidiens et moyennes mobiles sur 3, 5 ou 7 jours.
+- Fenêtre de temps réglable, d'un mois à tout l'historique : pincement pour zoomer, glissement pour naviguer, choix des types affichés et courbe combinée « repos ».
 - Source : [PR #27](https://github.com/No-w-ay/PacingCount/pull/27).
 
 ### 0.9.28-beta.13 — 22 août 2026
 
-- Poursuite de l'évolution de la vue Résultats, avec navigation temporelle et personnalisation des détails chiffrés.
-- Le message JSON ne distingue pas de nouveauté supplémentaire pour cette bêta.
+- Ajout, dans les détails chiffrés des Résultats, du choix des types qui composent la combinaison « repos » (points sous les totaux), avec son sous-total et sa moyenne mobile sur 3 jours.
+- Détails chiffrés présentés comme dans l'Historique, et correction d'une infobulle qui dépassait de l'écran.
 - Source : [PR #26](https://github.com/No-w-ay/PacingCount/pull/26).
 
 ### 0.9.28-beta.9 — 19 août 2026
 
-- Ajout de la navigation temporelle dans Résultats et d'une vue personnalisable des détails chiffrés.
+- Ajout de la navigation temporelle dans l'onglet Résultats et du choix des types affichés dans les détails chiffrés.
 - Source : [PR #25](https://github.com/No-w-ay/PacingCount/pull/25).
 
 ## 0.9.27
 
 ### 0.9.27-beta.18 — 17 août 2026
 
-- Ajout d'une aide à l'installation dans l'application, notamment pour les navigateurs intégrés aux applications tierces.
+- Ajout d'une aide à l'installation : écran d'accueil avec la marche à suivre selon l'appareil, et carte dédiée dans les Réglages.
+- Détection des navigateurs intégrés aux applications tierces (Facebook, Instagram…), où l'installation et l'export sont impossibles : explications, adresse propre à copier et export manuel de secours.
+- Ordre d'affichage unifié des écrans de démarrage (installation, notifications, messages), avec priorité absolue à un éventuel message de mise à jour critique.
 - Source : [PR #24](https://github.com/No-w-ay/PacingCount/pull/24).
 
 ## 0.9.26
 
 ### 0.9.26-beta.19 — 2 août 2026
 
-- Amélioration de la prise en charge des alertes sur iOS.
-- La demande d'autorisation des notifications intervient lors de l'enregistrement d'une alerte.
+- Amélioration de la prise en charge des alertes sur iOS : l'avertissement indique si l'application est installée sur l'écran d'accueil (iOS 16.4 ou plus) et l'état de l'autorisation des notifications.
+- La demande d'autorisation des notifications intervient lors de l'enregistrement d'une alerte, comme l'exige iOS.
 - Source : [PR #23](https://github.com/No-w-ay/PacingCount/pull/23).
 
 ### 0.9.26-beta.15 — 24 juillet 2026
 
-- Ajout des traductions anglaise et néerlandaise.
+- Traductions anglaise et néerlandaise complétées (l'avertissement de traduction partielle disparaît), y compris les axes des graphiques, les boutons de mesure et les messages de mise à jour.
+- Détection automatique de la langue au premier lancement.
 - Source : [PR #22](https://github.com/No-w-ay/PacingCount/pull/22).
 
 ## 0.9.25
@@ -66,62 +70,67 @@ Les descriptions s’appuient sur les messages de mise à jour de `messages.json
 
 ### 0.9.25-beta.27 — 29 juin 2026
 
-- Mémorisation des réglages de la légende du graphe et du panneau inférieur de l'historique.
-- Ajustements visuels de l'historique et actualisation des icônes.
-- Les alertes de stockage avaient été introduites dans la version publiée juste avant, `0.9.25-beta.25` : un toast prévient lorsque le stockage local approche 90 % de la limite estimée; un autre signale l'échec d'une sauvegarde lorsque le stockage est plein. Ces alertes proposent l'export des données au format CSV.
-- Source : [PR #19](https://github.com/No-w-ay/PacingCount/pull/19). Alertes de stockage : [PR #16](https://github.com/No-w-ay/PacingCount/pull/16).
+- Ajout de la navigation temporelle dans l'Historique (barre sous le graphe), avec une légende masquable et un pied de page rétractable qui regroupe navigation et légende. Les réglages de la légende et du panneau inférieur sont mémorisés.
+- Ajout d'alertes de stockage : un toast prévient lorsque le stockage local approche 90 % de la limite estimée (5 Mo), un autre signale l'échec d'une sauvegarde lorsque le stockage est plein. Les deux proposent l'export CSV.
+- Icônes actualisées et détection plus fiable des mises à jour.
+- Source : [PR #16 à #19](https://github.com/No-w-ay/PacingCount/pull/19).
 
 ## 0.9.24
 
 ### 0.9.24-beta.22 — 23 juin 2026
 
-- Passage de trois à six types de périodes, avec des profils prédéfinis et un profil personnalisable.
-- Refonte de l'import pour faire correspondre les types de périodes des données importées à ceux de l'application.
-- Corrections de bogues et améliorations mineures.
+- Passage de trois à six types de périodes au maximum, avec des profils prédéfinis et un profil personnalisable (descriptions dans une fenêtre dédiée).
+- Refonte de l'import CSV : un tableau de correspondance associe les types du fichier à ceux de l'application.
+- Légendes et graphes plus cohérents : tout ce qui est enregistré est affiché de la même façon dans l'Historique et les Résultats.
 - Source : [PR #15](https://github.com/No-w-ay/PacingCount/pull/15).
 
 ## 0.9.23
 
 ### 0.9.23-beta.25 — 21 mai 2026
 
-- Amélioration du rendu des graphiques hebdomadaires.
-- Les messages de mise à jour disponibles signalent également des corrections et améliorations mineures.
-- Source : [PR #13](https://github.com/No-w-ay/PacingCount/pull/13).
+- Ajout du graphe « Moyennes par semaine » dans les Résultats : une barre par semaine, calculée sur les jours complets.
+- Titre « Totaux journaliers » devenu « Totaux par jour », grille des graphiques plus contrastée, lien vers la communauté plus visible. L'astuce sur l'export est désactivée.
+- Source : [PR #13](https://github.com/No-w-ay/PacingCount/pull/13) et [PR #14](https://github.com/No-w-ay/PacingCount/pull/14).
 
 ### 0.9.23-beta.19 — 20 mai 2026
 
-- Corrections de bogues et améliorations de stabilité; le message JSON ne précise pas davantage les changements.
-- Source : [PR #12](https://github.com/No-w-ay/PacingCount/pull/12).
+- Ajout, dans les Réglages, d'une section « Communauté & feedback » (groupe Facebook des utilisateurs·trices et adresse de contact).
+- Messages de mise à jour traduits en français, anglais et néerlandais. Les notifications d'alerte ne restent plus affichées jusqu'à ce qu'on les touche.
+- Source : [PR #12](https://github.com/No-w-ay/PacingCount/pull/12) (avec les PR #10 et #11).
 
 ### 0.9.23-beta.14 — 18 mai 2026
 
-- Corrections de bogues et améliorations mineures.
-- Ajout d'un message d'information annonçant la fin prochaine de la prise en charge des anciennes versions.
-- Source : [PR #9](https://github.com/No-w-ay/PacingCount/pull/9).
+- Ajout des messages affichés au démarrage, pilotés par le fichier `messages.json` : message de bienvenue, annonce de mise à jour (avec possibilité de bloquer une version critique) et astuces.
+- Le message de mise à jour conseille d'exporter ses données en CSV avant de l'appliquer.
+- Source : [PR #8](https://github.com/No-w-ay/PacingCount/pull/8) et [PR #9](https://github.com/No-w-ay/PacingCount/pull/9).
 
 ## 0.9.22
 
 ### 0.9.22-beta.40 — 9 mai 2026
 
-- Arrondissement des durées de l'historique à la minute la plus proche.
-- Ajout de consignes et d'une confirmation pour les alertes de périodes, encore signalées comme en développement.
-- Ajout d'outils de diagnostic réservés au mode développeur.
-- Source : [PR #7](https://github.com/No-w-ay/PacingCount/pull/7).
+- Ajout d'un mode développeur qui donne accès à une console de diagnostic.
+- Vérification des mises à jour plus fiable (détection de la nouvelle version, bouton avec court délai).
+- Durées de l'historique arrondies à la minute la plus proche.
+- La confirmation de création manuelle d'une période affiche désormais le type concerné.
+- L'avertissement sur les alertes (encore signalées comme en développement) mentionne l'installation requise sur iPhone (iOS 16.4 ou plus).
+- Source : [PR #2 à #7](https://github.com/No-w-ay/PacingCount/pull/7).
 
 ## 0.9.21
 
 ### 0.9.21-beta.33 — 24 avril 2026
 
-- Refonte de la vérification et de l'application des mises à jour : affichage de la version et possibilité d'exporter les données CSV avant la mise à jour.
-- Amélioration de l'import et de l'export CSV, notamment pour faciliter l'ouverture des fichiers dans les tableurs.
-- Ajout d'un message de confirmation après la mise à jour et de traductions pour les alertes.
+- Refonte de la vérification et de l'application des mises à jour : version affichée dans À propos, bouton « Vérifier mise à jour », export CSV possible avant la mise à jour, message de confirmation après la mise à jour, correction des mises à jour qui restaient bloquées.
+- Amélioration de l'import et de l'export CSV, pour une meilleure compatibilité avec les tableurs.
+- Ajout de statistiques d'utilisation anonymisées (GoatCounter), indiquées dans la politique de confidentialité.
+- Traductions des alertes et avertissement « fonctionnalité en développement » sur les alertes.
 - Source : [commit de la version](https://github.com/No-w-ay/PacingCount/commit/758db68).
 
 ## 0.9.20
 
 ### 0.920 Beta e3 — 15 avril 2026
 
-- Migration des anciennes données locales vers la nouvelle structure `types` / `typeId`.
-- Évolution des alertes de périodes : réglage du seuil, de l'intervalle et du nombre de notifications, avec gestion du mode pseudo-veille.
-- Les alertes sont encore présentées dans l'application comme une fonctionnalité en développement.
+- Première version de cet historique (nom interne : « 0.920 Beta e3 »).
+- Réglages réorganisés en sections : langue, noms des boutons, alertes, À propos.
+- Alertes de périodes : seuil, intervalle et nombre de rappels réglables, rattrapage des alertes manquées au retour au premier plan, notifications vibrantes, et mode pseudo-veille (écran assombri) pour garder l'application active.
+- Migration automatique des anciennes données locales vers le format à types.
 - Source : [commit de la version](https://github.com/No-w-ay/PacingCount/commit/0dc9839).
