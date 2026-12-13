@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.29-beta.42"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.28"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -19,19 +19,35 @@
         const IS_DEV = location.hostname.includes('dev.');
     </script>
     <!-- PacingCount — (c) 2026 No-w-ay -->
-    <!-- Copyright : All right reserved
-         Toute utilisation, modification ou redistribution
-         nécessite l'autorisation explicite de l'auteur.    -->
+    <!-- Copyright : All rights reserved
+         Toute modification ou redistribution nécessite l'autorisation explicite de l'auteur.
+         L'utilisation de l'application par ses utilisateurs est autorisée (voir LICENSE et legal.txt). -->
     <!-- https://github.com/No-w-ay/PacingCount/    -->
     <!-- Future copyright notice (Summary): Unless a later version released before the Transition Date
          states otherwise, this software and all prior versions will become open source under
          the GPL-3.0-or-later license on the Transition Date, defined as 2 years after the 
-         latest release of this software. Check GitHub for the latest version and full LICENSE info. -->
+         latest commit or tag on the main or dev branch of the official repository. Check GitHub for the latest version and full LICENSE info. -->
 
     <meta name="theme-color" content="#121212">
     <link rel="manifest" href="manifest.json">
 
     <link href="https://fonts.googleapis.com/css2?family=Lora&display=swap" rel="stylesheet">
+
+    <!-- ICONE (onglet, écran d'accueil iOS, résultats Google) -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <!-- SEO : description et nom du site (données structurées WebSite pour Google) -->
+    <meta name="description" content="Mesurer son pacing, en douceur. PacingCount est une application pour équilibrer vos temps d'activité et de repos (EM/SFC, Covid Long | ME/CFS, Long Covid).">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "PacingCount",
+      "alternateName": ["Pacing Count"],
+      "url": "https://pacingcount.pages.dev/"
+    }
+    </script>
 
     <!-- -->
     <script data-goatcounter="https://pacingcount.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}'
@@ -51,6 +67,10 @@
     <script src="js/import-export.js"></script>
     <script src="js/daily-data.js"></script>
     <script src="js/results.js"></script>
+    <script src="js/alerts-shared-sw.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/alerts-local.js"></script>
+    <script src="js/alerts-server.js"></script>
 
     <!-- Eruda chargé dynamiquement uniquement en mode développeur (voir initDevMode) -->
     <!-- Eruda temporairement rechargé en dur pour diagnostic — à retirer après 
@@ -167,6 +187,24 @@
                    border:none; border-radius:6px; font-weight:bold; font-size:0.95rem; cursor:pointer;">
                 + Ajouter une alerte
             </button>
+            <!-- Mode des alertes : les trois noms sont visibles ; seul le mode choisi montre son texte et l'état de
+                 ses conditions. Textes, icônes et état remplis par renderAlertModeUI() (js/alerts.js) -->
+            <div id="alert-mode-box" class="alert-mode-box">
+                <div class="alert-mode-header"><span id="alert-mode-title" class="alert-mode-title"></span></div>
+                <label class="alert-mode-option" id="alert-mode-opt-local">
+                    <input type="radio" name="alert-mode" value="local" onchange="onAlertModeChange('local')">
+                    <span><b id="alert-mode-name-local" class="alert-mode-name"></b><span class="alert-mode-details"><span id="alert-mode-desc-local" class="alert-mode-desc"></span> <b id="alert-mode-cond-local" class="alert-mode-cond"></b><span id="alert-mode-rows-local" class="alert-mode-rows" aria-live="polite"></span></span></span>
+                </label>
+                <!-- Mode « serveur pur » masqué (dev-only) : voir le commentaire de ALERT_MODES dans js/alerts.js -->
+                <label class="alert-mode-option dev-only" id="alert-mode-opt-server">
+                    <input type="radio" name="alert-mode" value="server" onchange="onAlertModeChange('server')">
+                    <span><b id="alert-mode-name-server" class="alert-mode-name"></b><span class="alert-mode-details"><span id="alert-mode-desc-server" class="alert-mode-desc"></span> <b id="alert-mode-cond-server" class="alert-mode-cond"></b><span id="alert-mode-rows-server" class="alert-mode-rows" aria-live="polite"></span></span></span>
+                </label>
+                <label class="alert-mode-option" id="alert-mode-opt-mixed">
+                    <input type="radio" name="alert-mode" value="mixed" onchange="onAlertModeChange('mixed')">
+                    <span><b id="alert-mode-name-mixed" class="alert-mode-name"></b><span class="alert-mode-details"><span id="alert-mode-desc-mixed" class="alert-mode-desc"></span> <b id="alert-mode-cond-mixed" class="alert-mode-cond"></b><span id="alert-mode-rows-mixed" class="alert-mode-rows" aria-live="polite"></span></span></span>
+                </label>
+            </div>
         </div>
 
         <!-- Export CSV partiel — export/import CSV conservés pour ceux qui tiennent à
@@ -236,7 +274,7 @@
                     Note : Application à titre informatif, distribuée sans garantie d'aucune sorte. Elle ne se
                     substitue pas à un avis médical. Avant toute modification substantielle de vos habitudes
                     de vie ou de traitement, consultez votre médecin en tenant compte de votre situation
-                    personnelle. Des statistiques anonymes d'installation et d'utilisation de l'application
+                    personnelle. Des statistiques anonymisées d'installation et d'utilisation de l'application
                     et de ses fonctionnalités peuvent être accessibles au concepteur dans un but
                     d'amélioration de l'application.
                 </p>
@@ -494,43 +532,28 @@
             <h3 id="alert-modal-title" style="margin-top:0;">Nouvelle alerte</h3>
             <input type="hidden" id="alert-edit-index">
 
-            <label id="label-alert-type" for="alert-type" style="display:block; margin-top:10px;">Type de
-                période</label>
-            <select id="alert-type"></select>
+            <label id="label-alert-type" style="display:block; margin-top:10px;">Période(s) concernée(s)</label>
+            <div id="alert-types-picker" class="alert-chips"></div>
 
             <label id="label-alert-threshold" for="alert-threshold" style="display:block; margin-top:15px;">
                 1re alerte après (min)
             </label>
-            <input type="number" id="alert-threshold" min="5" max="480" step="5" value="30">
+            <input type="number" id="alert-threshold" min="1" max="480" step="1" value="30" oninput="renderAlertSummary()">
 
             <label id="label-alert-interval" for="alert-interval" style="display:block; margin-top:15px;">
                 Intervalle entre rappels (min)
             </label>
-            <input type="number" id="alert-interval" min="5" max="120" step="5" value="10">
+            <input type="number" id="alert-interval" min="1" max="120" step="1" value="10">
 
             <label id="label-alert-maxcount" for="alert-maxcount" style="display:block; margin-top:15px;">
                 Nombre total de notifications
             </label>
             <input type="number" id="alert-maxcount" min="1" max="5" step="1" value="3">
 
-            <!-- Désactivation silencieuse du mode vague croissante 1,2,3 ...
-
-            POUR MEMOIRE : à terme, une idée serait de remplacer les 2 modes de lancement d'alerte actuel (désactivés) par les 2 modes suivants :
-            1) mode alerte de présence dans un type de période (depuis le début de la période en cours) - permet de savoir depuis combien de temps on est actif (par ex)
-            2) mode alerte d'absence dans un type de période (depuis la fin de la dernière période de ce type) - permet de savoir depuis combien de temps on ne s'est pas reposé
-
-                      <label style="display:block; margin-top:15px;">Mode</label>
-            <div style="display:flex; gap:10px; margin-top:6px;">
-                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                    <input type="radio" name="alert-wave" id="alert-wave-single" value="true" checked>
-                    <span>1 notification par rappel</span>
-                </label>
-                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                    <input type="radio" name="alert-wave" id="alert-wave-multi" value="false">
-                    <span>Vagues croissantes (1, 2, 3…)</span>
-                </label>
+            <div id="alert-summary" class="alert-summary">
+                <div id="alert-summary-title" style="margin-top:15px;">Résumé</div>
+                <p id="alert-summary-text" class="alert-summary-text"></p>
             </div>
- -->
 
             <div style="display:flex; gap:10px; margin-top:25px;">
                 <button id="btn-alert-cancel" class="export-btn" style="background:#444; margin:0;"
@@ -663,6 +686,27 @@
         </div>
     </div>
     <!-- FIN OVERLAY TABLEAU ÉVÉNEMENTS JOURNALIERS -->
+
+    <!-- ============================================================ -->
+    <!-- OVERLAY CONDITIONS D'UTILISATION ET CONFIDENTIALITÉ — texte lu dans legal.txt (3 langues, repères ==== FR/EN/NL ====) -->
+    <!-- Voir le script « CONDITIONS D'UTILISATION » (openLegalOverlay). z-index 490 : au-dessus du tableau journalier (480). -->
+    <!-- ============================================================ -->
+    <div id="legal-overlay">
+        <div id="legal-header">
+            <button id="legal-close-btn" onclick="closeLegalOverlay()">✕</button>
+            <div id="legal-title"></div>
+        </div>
+        <div id="legal-langbar">
+            <button data-lang="FR" onclick="scrollLegalTo('FR')">FR</button>
+            <button data-lang="EN" onclick="scrollLegalTo('EN')">EN</button>
+            <button data-lang="NL" onclick="scrollLegalTo('NL')">NL</button>
+        </div>
+        <div id="legal-scroll">
+            <div id="legal-status"></div>
+            <div id="legal-content"></div>
+        </div>
+    </div>
+    <!-- FIN OVERLAY CONDITIONS D'UTILISATION -->
 
     <nav>
         <button onclick="showPage('timeline')" id="nav-timeline">Historique</button>
@@ -929,7 +973,7 @@
 
 
         // SNAP_THRESHOLD : déplacé près de snapAdjacentBorders() (section 17b).
-        // LATE_ALERT_THRESHOLD : déplacé près de scheduleAlerts() (section 8b).
+        // ALERT_LATE_TOLERANCE_MS : voir js/alerts-shared-sw.js.
 
         // ============================================================
         // 2b. DÉTECTION DE LANGUE AU PREMIER LANCEMENT
@@ -1186,14 +1230,17 @@
             window.lastResultsCheckDay = _n.toDateString();
         }
 
-        // Ancre temporelle — dernier jour affiché dans le futur graphique Évolution
-        // (Chantier 2/3, passe 1). Indépendante des deux ancres ci-dessus, même principe.
-        // Pas de lastEvolutionCheckDay pour l'instant (pas de vue live à rafraîchir
-        // automatiquement en passe 1, test manuel via bouton dev) — à ajouter si besoin
-        // lors de l'intégration overlay (Passe 3).
+        // Ancre temporelle — dernier jour affiché dans le graphique Évolution. Indépendante
+        // des deux ancres ci-dessus, même principe. Au chargement de l'app : toujours
+        // aujourd'hui. Elle n'est PAS persistée.
+        // evolutionEndFollowsLast : vrai tant que l'utilisateur est calé sur le dernier jour
+        // réel de l'historique ; dans ce cas la date de fin est remise à aujourd'hui à chaque
+        // ouverture de l'overlay (voir openEvolutionOverlay()). Recalculé à la fermeture
+        // (closeEvolutionOverlay()) : faux si l'utilisateur a reculé, la date est alors gardée.
         {
             const _n = new Date();
             window.evolutionEndDate = new Date(_n.getFullYear(), _n.getMonth(), _n.getDate());
+            window.evolutionEndFollowsLast = true;
         }
 
         let settings = JSON.parse(localStorage.getItem('pacingSettings'))
@@ -1220,6 +1267,10 @@
 
         // Garantit que settings.alerts existe (sécurité si chargé depuis ancien localStorage)
         if (!settings.alerts) settings.alerts = [];
+        // Format courant des alertes (typeIds + id, sans l'ancien champ wave) — voir js/alerts.js
+        if (normalizeAlerts()) localStorage.setItem('pacingSettings', JSON.stringify(settings));
+        // Mode des alertes par défaut si aucun n'est enregistré (voir js/alerts.js)
+        if (applyDefaultAlertMode()) localStorage.setItem('pacingSettings', JSON.stringify(settings));
 
         // Garantit que settings.resultsExpandedTypes existe — état persisté des types "dépliés"
         // dans les détails chiffrés (Résultats, Chantier 1B). Défaut : type 4 (actif) seul,
@@ -1266,6 +1317,15 @@
         // Anciennement une simple variable de session (window.evolutionShowLegend, jamais
         // persistée) — désormais un vrai champ settings, comme combinedTypeIds.
         if (typeof settings.evolutionShowLegend === 'undefined') settings.evolutionShowLegend = true;
+
+        // Garantit que settings.evolutionPalierId et settings.evolutionYAxisMode existent —
+        // palier (largeur de fenêtre, identifiant de buildEvolutionPaliers() : '3m', '1a'…) et
+        // mode de l'axe Y ('full' 0-24 h, ou 'zoom'), désormais persistés (avant : session
+        // seulement). Champs NOUVEAUX : défauts appliqués à tous les utilisateurs. Un
+        // identifiant de palier devenu introuvable (historique raccourci) retombe sur 3 mois
+        // (voir resolveEvolutionPalierIndex()).
+        if (typeof settings.evolutionPalierId !== 'string') settings.evolutionPalierId = '3m';
+        if (settings.evolutionYAxisMode !== 'zoom') settings.evolutionYAxisMode = 'full';
 
         // Garantit que settings.eventTags existe, et que chaque tag builtin y est présent.
         // Ajoute seulement les tags manquants (jamais d'écrasement) : couvre à la fois un nouvel
@@ -1424,268 +1484,27 @@
         }
 
         // ============================================================
-        // 7. GESTION DES ALERTES DE PÉRIODES (réglages)
-        // Lecture/écriture dans settings.alerts[].
-        // Le fonctionnement effectif (notifications SW) sera implémenté séparément.
-        // Structure d'une alerte :
-        //   { typeId, enabled, threshold, interval, maxCount, wave }
+        // 7. GESTION DES ALERTES DE PÉRIODES → voir js/alerts.js
         // ============================================================
-
-        // Rendu de la liste des alertes dans l'onglet réglages
-        function renderAlertsList() {
-            const container = document.getElementById('alerts-list');
-            if (!container) return;
-            const active = getActiveTypes();
-
-            if (!settings.alerts || settings.alerts.length === 0) {
-                container.innerHTML = `<p style="opacity:0.5; font-size:0.85rem; margin:0 0 6px 0;">
-                    ${t('alertNoAlerts')}</p>`;
-                return;
-            }
-
-            container.innerHTML = settings.alerts.map((alert, idx) => {
-                const alertColor = getColorForId(alert.typeId);
-                const label = getLabelForId(alert.typeId);
-                const waveLabel = alert.wave ? t('alertModeWave') : t('alertModeSingle');
-                const toggleBg = alert.enabled ? 'var(--green)' : '#555';
-                const togglePos = alert.enabled ? '22px' : '2px';
-
-                return `
-                <div style="display:flex; align-items:center; justify-content:space-between;
-                            padding:10px 0; border-bottom:1px solid var(--border);">
-                    <div style="flex-grow:1;">
-                        <span style="color: ${alertColor}; font-weight:bold;">●</span>
-                        <span style="font-weight:bold; margin-left:4px;">${label}</span>
-                        <br>
-                        <span style="font-size:0.8rem; opacity:0.7;">
-                            ${t('alertThreshold')} ${alert.threshold} min ·
-                            +${alert.interval} min · ${alert.maxCount}x · ${waveLabel}
-                        </span>
-                    </div>
-                    <!-- Toggle ON/OFF -->
-                    <div onclick="toggleAlert(${idx})"
-                         style="position:relative; width:44px; height:24px; border-radius:12px;
-                                background:${toggleBg}; cursor:pointer; flex-shrink:0;
-                                margin:0 8px; transition:background 0.2s;">
-                        <div style="position:absolute; top:2px; left:${togglePos}; width:20px; height:20px;
-                                    border-radius:50%; background:white;
-                                    transition:left 0.2s;"></div>
-                    </div>
-                    <!-- Boutons édition / suppression -->
-                    <div style="display:flex; gap:4px;">
-                        <button class="btn-icon" onclick="openAlertModal(${idx})">✏️</button>
-                        <button class="btn-icon" onclick="deleteAlert(${idx})">🗑️</button>
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        // Ouvre le modal pour ajouter (idx=-1) ou éditer (idx≥0) une alerte
-        function openAlertModal(idx) {
-            if (idx === -1) {
-                alert(t('alertDevWarning', { notifParen: getNotifParenText(), iosLine: getIosLineText() }));
-            }
-            // Modifier l'alerte d'un type inactif est refusé (le menu ne listerait pas ce type, et
-            // l'enregistrement produirait une alerte sans type valide) — elle reste supprimable.
-            if (idx !== -1) {
-                const a0 = settings.alerts[idx];
-                const tp0 = settings.types.find(x => x.id === a0.typeId);
-                if (!tp0 || !tp0.active) {
-                    alert(t('alertTypeInactiveEdit', { label: getLabelForId(a0.typeId) || `#${a0.typeId}` }));
-                    return;
-                }
-            }
-            const active = getActiveTypes();
-
-            // Rempli le select des types
-            const sel = document.getElementById('alert-type');
-            sel.innerHTML = active.map(tp => {
-                return `<option value="${tp.id}">${tp.label}</option>`;
-            }).join('');
-
-            // Valeurs par défaut ou existantes
-            if (idx === -1) {
-                document.getElementById('alert-modal-title').innerText = t('alertNewTitle');
-                document.getElementById('alert-edit-index').value = -1;
-                // Préremplissage : type 4 (à défaut, le premier type actif), 30 min, rappel 10 min, 3 alertes
-                document.getElementById('alert-type').value = active.some(tp => tp.id === 4) ? 4 : (active[0]?.id || 1);
-                document.getElementById('alert-threshold').value = 30;
-                document.getElementById('alert-interval').value = 10;
-                document.getElementById('alert-maxcount').value = 3;
-                // document.getElementById('alert-wave-single').checked = true;
-            } else {
-                const a = settings.alerts[idx];
-                document.getElementById('alert-modal-title').innerText = t('alertEditTitle');
-                document.getElementById('alert-edit-index').value = idx;
-                document.getElementById('alert-type').value = a.typeId;
-                document.getElementById('alert-threshold').value = a.threshold;
-                document.getElementById('alert-interval').value = a.interval;
-                document.getElementById('alert-maxcount').value = a.maxCount;
-                /*  if (a.wave) {
-                      document.getElementById('alert-wave-multi').checked = true;
-                  } else {
-                      document.getElementById('alert-wave-single').checked = true;
-                  }
-                      */
-            }
-
-            document.getElementById('alertModal').style.display = 'flex';
-        }
-
-        function closeAlertModal() {
-            document.getElementById('alertModal').style.display = 'none';
-        }
-
-        // Sauvegarde une alerte (nouvelle ou éditée)
-        function saveAlert() {
-            requestNotificationPermission(); // Demande liée au geste "Enregistrer" — requis par iOS/Safari
-            const idx = parseInt(document.getElementById('alert-edit-index').value);
-            const typeId = parseInt(document.getElementById('alert-type').value);
-            const threshold = parseInt(document.getElementById('alert-threshold').value);
-            const interval = parseInt(document.getElementById('alert-interval').value);
-            const maxCount = parseInt(document.getElementById('alert-maxcount').value);
-            //const wave = document.getElementById('alert-wave-multi').checked;
-            const wave = false; //désactivation du mode
-
-
-            // Validation minimale
-            if (isNaN(threshold) || threshold < 1) return alert(t('alertValidThreshold'));
-            if (isNaN(interval) || interval < 1) return alert(t('alertValidInterval'));
-            if (isNaN(maxCount) || maxCount < 1 || maxCount > 5)
-                return alert(t('alertValidMaxCount'));
-
-            // Type invalide ou inactif : ne devrait pas arriver (le menu ne liste que les types actifs),
-            // mais ne jamais enregistrer une alerte sans type valide.
-            if (!settings.types.some(tp => tp.id === typeId && tp.active)) {
-                console.warn('[saveAlert] typeId invalide ou inactif :', typeId);
-                closeAlertModal();
-                return;
-            }
-
-            const newAlert = { typeId, enabled: true, threshold, interval, maxCount, wave };
-
-            if (idx === -1) {
-                // Ajout — vérifie si une alerte pour ce type existe déjà et la remplace
-                const existing = settings.alerts.findIndex(a => a.typeId === typeId);
-                if (existing !== -1) {
-                    settings.alerts[existing] = newAlert;
-                } else {
-                    settings.alerts.push(newAlert);
-                }
-            } else {
-                // Édition
-                settings.alerts[idx] = newAlert;
-            }
-
-            localStorage.setItem('pacingSettings', JSON.stringify(settings));
-            closeAlertModal();
-            renderAlertsList();
-            console.log(`[saveAlert] Alerte sauvegardée pour typeId=${typeId}`);
-
-            // Si on modifie une alerte qui concerne la période EN COURS — scheduleAlerts()
-            // décide lui-même de tenir ou relâcher le Wake Lock selon les vagues restantes,
-            // pas besoin de requestWakeLock() séparé ici.
-            if (state.activeType === typeId) {
-                cancelAlerts();
-                scheduleAlerts(state.activeType, state.startTime); // Met à jour le programme des notifs
-            }
-        }
-
-        // Supprime une alerte
-        function deleteAlert(idx) {
-            if (!confirm(t('alertDeleteConfirm'))) return;
-
-            const typeId = settings.alerts[idx].typeId; // On mémorise le type avant suppression
-            settings.alerts.splice(idx, 1);
-            localStorage.setItem('pacingSettings', JSON.stringify(settings));
-            renderAlertsList();
-            console.log(`[deleteAlert] Alerte supprimée (index ${idx})`);
-
-            // Réagir si on supprime l'alerte de la période en cours
-            if (state.activeType === typeId) {
-                cancelAlerts();
-                scheduleAlerts(state.activeType, state.startTime);
-            }
-        }
-
-        // Règle : quand un type devient inactif (quel que soit le mécanisme : toggle, profil, import),
-        // ses alertes passent automatiquement à inactif (même toggle que d'habitude — un seul
-        // moyen d'avoir une alerte inactive) ; on ne les réactive pas seul quand le type revient.
-        // Supprime aussi les alertes sans type valide (typeId null/NaN, hérité d'un ancien bug
-        // d'édition d'alerte). persist=false : l'appelant écrit lui-même les réglages (import JSON,
-        // toggle de type...). Retourne true si l'alerte de la période EN COURS vient d'être
-        // désactivée (l'appelant doit alors appeler rescheduleAlertsForActivePeriod()).
-        function syncAlertsWithTypes(persist = true) {
-            if (!Array.isArray(settings.alerts)) return false;
-            let changed = false;
-            let activeTypeAffected = false;
-
-            const before = settings.alerts.length;
-            settings.alerts = settings.alerts.filter(a => settings.types.some(tp => tp.id === a.typeId));
-            if (settings.alerts.length !== before) changed = true;
-
-            settings.alerts.forEach(a => {
-                const tp = settings.types.find(x => x.id === a.typeId);
-                if (a.enabled && tp && !tp.active) {
-                    a.enabled = false;
-                    changed = true;
-                    if (a.typeId === state.activeType) activeTypeAffected = true;
-                }
-            });
-
-            if (changed) {
-                console.log('[syncAlertsWithTypes] Alertes ajustées (type inactif ou type invalide)');
-                if (persist) {
-                    safeSave('pacingSettings', JSON.stringify(settings));
-                    if (document.getElementById('page-settings').classList.contains('active')) renderAlertsList();
-                }
-            }
-            return activeTypeAffected;
-        }
-
-        // Reprogramme les alertes de la période en cours après un changement de réglages (même
-        // schéma que le retour au premier plan : sentAlerts conservé autour de scheduleAlerts()).
-        // scheduleAlerts() relâche lui-même le Wake Lock s'il ne reste aucune alerte active.
-        function rescheduleAlertsForActivePeriod() {
-            if (state.activeType === null || state.startTime === null) return;
-            const savedSent = [...(state.sentAlerts || [])];
-            scheduleAlerts(state.activeType, state.startTime);
-            state.sentAlerts = savedSent;
-            saveState();
-        }
-
-        // Active/désactive une alerte via le toggle
-        function toggleAlert(idx) {
-            // Activer l'alerte d'un type inactif est refusé : le type doit d'abord être réactivé.
-            if (!settings.alerts[idx].enabled) {
-                const tp = settings.types.find(x => x.id === settings.alerts[idx].typeId);
-                if (!tp || !tp.active) {
-                    alert(t('alertTypeInactiveToggle', { label: getLabelForId(settings.alerts[idx].typeId) || `#${settings.alerts[idx].typeId}` }));
-                    return;
-                }
-            }
-            settings.alerts[idx].enabled = !settings.alerts[idx].enabled;
-            localStorage.setItem('pacingSettings', JSON.stringify(settings));
-            renderAlertsList();
-            console.log(`[toggleAlert] Alerte ${idx} : enabled=${settings.alerts[idx].enabled}`);
-            // Réagir si on désactive/réactive l'alerte de la période en cours
-            if (state.activeType === settings.alerts[idx].typeId) {
-                cancelAlerts();
-                scheduleAlerts(state.activeType, state.startTime);
-            }
-        }
 
         // ================================
         // 7b. Test notifications en direct (mettre après demande acceptation notif ???)
         // ================================
-        document.getElementById('test-notif').addEventListener('click', () => {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.ready.then(registration => {
-                    registration.showNotification(t('testNotifTitle'), {
-                        body: t('testNotifBody')
-                    });
-                });
+        // Mesure (beta.27) : la tentative d'affichage passe par le navigateur, qui connaît l'état réel de l'autorisation
+        // (la valeur lue par la page peut être en retard après un changement dans les réglages d'Android).
+        // On journalise le résultat, puis on relit l'état du cadre des modes.
+        document.getElementById('test-notif').addEventListener('click', async () => {
+            if (!('serviceWorker' in navigator)) return;
+            try {
+                const registration = await navigator.serviceWorker.ready;
+                console.log('[Test notif] autorisation vue par la page :', Notification.permission);
+                await registration.showNotification(t('testNotifTitle'), { body: t('testNotifBody'), tag: 'pacing-test' });
+                const shown = await registration.getNotifications({ tag: 'pacing-test' });
+                console.log('[Test notif] showNotification résolue, notifications visibles :', shown.length);
+            } catch (e) {
+                console.warn('[Test notif] showNotification refusée :', e && e.name, e && e.message);
             }
+            renderAlertModeUI();
         });
 
         // Pour le mode plein écran
@@ -1805,16 +1624,97 @@
                             // moment. Le passage unique de checkMessages() au démarrage aurait alors sauté le message 'update',
                             // faute de SW en attente à ce moment-là. Pas de flag anti-doublon nécessaire : seenMessages[]/
                             // lastShownUpdate (voir evaluateMessageEligibility()) empêchent déjà qu'un même message réapparaisse.
-                            // Garde minimale : ne jamais interrompre un splash en cours, ni écraser un modal déjà ouvert — mais
-                            // si la garde bloque ici, ce rattrapage ne se représente pas seul ensuite (voir limite ci-dessous).
-                            if (!document.getElementById('install-splash')
-                                && document.getElementById('messageModal').style.display !== 'flex') {
+                            // Garde : ne jamais interrompre un splash en cours, ni écraser un modal ou un overlay ouvert
+                            // (isUiBusyForUpdatePrompt(), beta.25). Si la garde bloque ici, ce rattrapage ne se représente pas
+                            // seul avant le prochain contrôle automatique (jour suivant, voir scheduleAutoUpdateCheck()) ou le
+                            // prochain démarrage. Liste de messages.json relue (cache remis à zéro) : celle lue au chargement
+                            // peut être périmée (message de la nouvelle version publié depuis) ou nulle (lancement hors ligne).
+                            if (!isUiBusyForUpdatePrompt()) {
+                                window._messagesCache = undefined;
                                 checkMessages();
                             }
                         }
                     });
                 });
             });
+        }
+
+        // ------------------------------------------------------------
+        // Contrôle automatique de mise à jour au retour au premier plan (beta.25, lot 1 du chantier
+        // « séquence de démarrage », voir docs/demarrage.md).
+        // Problème : le navigateur ne regarde sw.js qu'à une navigation (ou à un événement push/sync) ;
+        // une app jamais rechargée (gardée en mémoire par l'OS pendant des semaines) ne détecte donc
+        // jamais une nouvelle version, et checkMessages() ne tourne qu'au chargement de la page.
+        // Principe : l'équivalent automatique et discret du bouton « Vérifier mise à jour ».
+        //   - À chaque retour visible : une simple comparaison en mémoire (aucune écriture, aucun réseau).
+        //   - Si le dernier contrôle est d'un autre jour calendaire ET date de 12 h ou plus (point de
+        //     départ = chargement de la page : le démarrage à froid fait déjà vérifier le navigateur) :
+        //     contrôle décalé de ~5 s, annulé si la page repasse en arrière-plan (il reste alors dû).
+        //   - Un SW déjà en attente : relecture de messages.json puis checkMessages(). Sinon reg.update() ;
+        //     le gestionnaire « updatefound » ci-dessus affiche le message une fois le SW installé.
+        // Rien n'est jamais appliqué sans action de l'utilisateur. Un contrôle bloqué par une modale compte
+        // comme fait : le message reviendra au contrôle suivant (lendemain) — drapeau « en attente » reporté
+        // au lot 2. Test en console : _autoUpdateLastDay = ''; _autoUpdateLastTime = 0; scheduleAutoUpdateCheck();
+        // ------------------------------------------------------------
+        const AUTO_UPDATE_MIN_GAP_MS = 12 * 60 * 60 * 1000; // écart minimal entre deux contrôles
+        const AUTO_UPDATE_DELAY_MS = 5000;                  // décalage après le retour au premier plan
+        let _autoUpdateLastDay = new Date().toDateString(); // jour calendaire du dernier contrôle (ou du chargement)
+        let _autoUpdateLastTime = Date.now();               // instant du dernier contrôle (ou du chargement)
+        let _autoUpdateTimer = null;
+
+        // Vrai si un splash, un modal ou un overlay est affiché (ou la pseudo-veille) : on n'affiche alors
+        // pas de message de mise à jour par-dessus. Les modals de l'app s'ouvrent par style.display inline.
+        function isUiBusyForUpdatePrompt() {
+            if (document.getElementById('install-splash')) return true;
+            const sleep = document.getElementById('sleep-overlay');
+            if (sleep && !sleep.classList.contains('hidden')) return true;
+            const ids = ['messageModal', 'updateModal', 'editModal', 'alertModal', 'importModal', 'importJsonModal',
+                'manualExportModal', 'profileModal', 'evolution-overlay', 'daily-events-overlay', 'legal-overlay'];
+            return ids.some(id => {
+                const el = document.getElementById(id);
+                return !!(el && el.style.display && el.style.display !== 'none');
+            });
+        }
+
+        // Appelée à chaque retour visible : ne fait qu'une comparaison, et arme au plus un minuteur.
+        function scheduleAutoUpdateCheck() {
+            if (_autoUpdateTimer) return; // déjà armé
+            const now = new Date();
+            if (now.toDateString() === _autoUpdateLastDay) return;                    // même jour calendaire
+            if (now.getTime() - _autoUpdateLastTime < AUTO_UPDATE_MIN_GAP_MS) return; // moins de 12 h
+            _autoUpdateTimer = setTimeout(runAutoUpdateCheck, AUTO_UPDATE_DELAY_MS);
+        }
+
+        // Appelée quand la page quitte le premier plan : le contrôle reste dû, il sera réarmé au retour.
+        function cancelAutoUpdateCheck() {
+            if (_autoUpdateTimer) { clearTimeout(_autoUpdateTimer); _autoUpdateTimer = null; }
+        }
+
+        async function runAutoUpdateCheck() {
+            _autoUpdateTimer = null;
+            // Hors ligne ou page masquée (minuteur exécuté tardivement) : rien n'est compté, le contrôle reste dû.
+            if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+            if (!('serviceWorker' in navigator)) return;
+            // À partir d'ici le contrôle a lieu : compté comme fait, même si l'affichage est ensuite bloqué.
+            _autoUpdateLastDay = new Date().toDateString();
+            _autoUpdateLastTime = Date.now();
+            try {
+                const reg = await navigator.serviceWorker.getRegistration();
+                if (!reg) return;
+                if (reg.waiting) {
+                    waitingWorker = reg.waiting;
+                    console.log('[Update] Contrôle auto : SW en attente — réévaluation des messages');
+                    if (!isUiBusyForUpdatePrompt()) {
+                        window._messagesCache = undefined; // relecture de messages.json
+                        checkMessages();
+                    }
+                } else {
+                    console.log('[Update] Contrôle auto : vérification de sw.js sur le serveur');
+                    await reg.update(); // « updatefound » (ci-dessus) affiche le message une fois le SW installé
+                }
+            } catch (e) {
+                console.log('[Update] Contrôle auto sans suite (silencieux) :', e && e.message);
+            }
         }
 
         function openUpdateModal() {
@@ -2331,182 +2231,96 @@
         // FIN 8d. SYSTÈME DE MESSAGES JSON
         // ============================================================
 
-        // Demande la permission notifications — appelée depuis un geste utilisateur (ex: saveAlert())
-        async function requestNotificationPermission() {
-            if (!('Notification' in window)) return;
-            if (Notification.permission === 'default') {
-                const perm = await Notification.requestPermission();
-                console.log('[Notif] Permission :', perm);
+        // Permission et état des notifications (requestNotificationPermission, isIOSDevice, isPWAInstalled) → voir js/alerts.js
+
+        // ALERTES LOCALES (cancelAlerts, scheduleAlerts, playDueWaves) → voir js/alerts-local.js
+
+        // ============================================================
+        // CONDITIONS D'UTILISATION ET CONFIDENTIALITÉ (overlay)
+        // Textes dans legal.txt et LICENSE (racine du site), volontairement ABSENTS de ASSETS_TO_CACHE : lus en
+        // ligne à chaque ouverture (cache: no-store + ?t=), donc modifiable sans nouvelle version de
+        // l'app (même principe que messages.json). Hors ligne : message d'erreur seul.
+        // Blocs repérés par une ligne « ==== FR ==== » / « ==== EN ==== » / « ==== NL ==== » (legal.txt : 3 langues ;
+        // LICENSE : FR + EN seulement, la barre de langues masque les absentes).
+        // Affichage par textContent (jamais innerHTML). Liens : <a class="legal-link" data-doc="license"> dans « À propos »
+        // (sans data-doc = legal.txt).
+        // ============================================================
+        let legalLoadSeq = 0; // invalide une lecture en cours si l'overlay est fermé / rouvert
+
+        async function openLegalOverlay(doc) {
+            const overlay = document.getElementById('legal-overlay');
+            if (!overlay) return;
+            const scroller = document.getElementById('legal-scroll');
+            const status = document.getElementById('legal-status');
+            const content = document.getElementById('legal-content');
+            const bar = document.getElementById('legal-langbar');
+            const isLicense = doc === 'license';
+            const titleKey = isLicense ? 'legalLicenseTitle' : 'legalTitle';
+            overlay.dataset.titleKey = titleKey; // retraduit si la langue change pendant l'affichage
+            document.getElementById('legal-title').textContent = t(titleKey);
+            content.textContent = '';
+            bar.style.display = 'none';
+            status.textContent = t('legalLoading');
+            status.style.display = 'block';
+            scroller.scrollTop = 0;
+            overlay.style.display = 'flex';
+            const seq = ++legalLoadSeq;
+            let text;
+            try {
+                const res = await fetch((isLicense ? 'LICENSE' : 'legal.txt') + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                text = await res.text();
+            } catch (e) {
+                console.warn('[legal] lecture impossible :', e);
+                if (seq === legalLoadSeq) status.textContent = t('legalError');
+                return;
             }
-        }
-
-        // Retourne un texte lisible décrivant l'état actuel de la permission notif,
-        // pour affichage dans alertDevWarning (clé {status}).
-        function getNotifStatusLabel() {
-            if (!('Notification' in window)) return t('notifStatusUnsupported');
-            if (Notification.permission === 'granted') return t('notifStatusGranted');
-            if (Notification.permission === 'denied') return t('notifStatusDenied');
-            return t('notifStatusDefault');
-        }
-
-        // Détecte iOS/iPadOS (iPadOS 13+ se présente comme "MacIntel" avec support tactile)
-        function isIOSDevice() {
-            const ua = navigator.userAgent;
-            if (/iPhone|iPod|iPad/.test(ua)) return true;
-            return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
-        }
-
-        // Détecte si l'app tourne en mode installé (standalone) — navigator.standalone est spécifique iOS
-        function isPWAInstalled() {
-            return window.navigator.standalone === true
-                || window.matchMedia('(display-mode: standalone)').matches;
-        }
-
-        // Construit la ligne iOS pour alertDevWarning — 1er tiret, vide si pas sur iOS (clé {iosLine})
-        function getIosLineText() {
-            if (!isIOSDevice()) return '';
-            const status = isPWAInstalled() ? t('iosInstallDone') : t('iosInstallTodo');
-            return `- ${t('iosLineLabel')} : ${status}\n`;
-        }
-
-        // Construit la parenthèse de statut notif — masquée si iOS et pas encore installé
-        // (le 1er tiret l'indique déjà, pas la peine de la répéter ici)
-        function getNotifParenText() {
-            if (isIOSDevice() && !isPWAInstalled()) return '';
-            return ` (${getNotifStatusLabel()})`;
-        }
-
-        const LATE_ALERT_THRESHOLD = 15000; // 15s — au-delà, le setTimeout cède la main au visibilitychange
-
-        // Tableau pour stocker les IDs des setTimeout() locaux
-        let localAlertTimers = [];
-        let autoReleaseWakeLockTimer = null; // NOUVEAU : Pour relâcher le Wake Lock
-
-        // Annule toutes les alertes en cours dans l'index (page locale)
-        function cancelAlerts() {
-            localAlertTimers.forEach(id => clearTimeout(id));
-            localAlertTimers = [];
-            clearTimeout(autoReleaseWakeLockTimer); // NOUVEAU : On annule aussi le relâchement antérieurement programmé du Wake Lock
-            state.sentAlerts = [];
-            saveState();
-            console.log('[cancelAlerts] 🛑 Toutes les alertes locales annulées.');
-        }
-
-        // Construit et programme les setTimeout en local.
-        // Source de vérité unique pour le Wake Lock : c'est la seule fonction qui sait
-        // réellement s'il reste des vagues futures à attendre, donc c'est elle qui décide en
-        // dernier ressort de tenir ou relâcher l'écran (voir la fin de la fonction). Les appelants
-        // n'ont plus besoin d'appeler requestWakeLock() eux-mêmes après scheduleAlerts().
-        async function scheduleAlerts(typeId, startTime) {
-            if (!('serviceWorker' in navigator)) { releaseWakeLock(); return; }
-            if (Notification.permission !== 'granted') { releaseWakeLock(); return; }
-
-            // Cherche la config d'alerte pour ce type (doit être enabled)
-            const config = settings.alerts.find(a => a.typeId === typeId && a.enabled);
-            if (!config) { releaseWakeLock(); return; }
-
-            const label = getLabelForId(typeId);
-
-            // Annule les potentiels anciens chronomètres avant d'en créer de nouveaux
-            cancelAlerts();
-
-            const now = Date.now();
-            let programmedCount = 0;
-            let maxDelayMs = 0; // NOUVEAU : Va mémoriser le moment de la toute dernière alerte
-
-            // Construit et lance les timers pour chaque vague
-            for (let i = 0; i < config.maxCount; i++) {
-                const fireAt = startTime
-                    + config.threshold * 60000          // seuil initial
-                    + i * config.interval * 60000;      // intervalle entre rappels
-
-                const count = config.wave ? (i + 1) : 1;
-                const delay = fireAt - now;
-
-                // Si le moment est déjà passé (ex: reprise après fermeture), on ignore
-                if (delay <= 0) {
-                    console.log(`[scheduleAlerts] ⏳ Vague ${i + 1} ignorée (délai déjà écoulé)`);
-                    continue;
-                }
-
-                // Programme chaque notification de la vague avec 1 seconde d'écart
-                for (let j = 0; j < count; j++) {
-                    const notifDelay = delay + (j * 1000);
-                    const tag = `pacing-w${i}-n${j}`;
-
-                    // On enregistre le délai le plus lointain
-                    if (notifDelay > maxDelayMs) {
-                        maxDelayMs = notifDelay;
-                    }
-
-                    const timerId = setTimeout(async () => {
-                        // Guard : si trop tardif, visibilitychange s'en charge
-                        if (Date.now() - fireAt > LATE_ALERT_THRESHOLD) {
-                            console.log(`[scheduleAlerts] ⚠️ Vague ${i + 1} abandonnée (>${LATE_ALERT_THRESHOLD / 1000}s de retard)`);
-                            return;
-                        }
-                        //const timerId = setTimeout(async () => {
-                        const bells = '🔔'.repeat(count);
-                        const mins = config.threshold + i * config.interval;
-                        const isLast = (i === config.maxCount - 1);
-                        const title = isLast
-                            ? `${bells} ${label} (${t('alertLastReminder')})`
-                            : `${bells} ${label} (${t('alertReminderN', { n: i + 1 })})`;
-                        const body = t('alertNotifBody', { mins, label, n: i + 1 });
-
-                        // 1. On résout le Service Worker pile au moment du déclenchement
-                        const registration = await navigator.serviceWorker.ready;
-
-                        // 2. On cible l'instance aux commandes
-                        const worker = navigator.serviceWorker.controller || registration.active;
-
-                        if (worker) {
-                            worker.postMessage({
-                                type: 'DISPLAY_NOW',
-                                title: title,
-                                body: body,
-                                tag: tag
-                            });
-                            console.log(`[scheduleAlerts] 🔔 Message envoyé au SW actif : ${tag}`);
-
-                            // Enregistre la vague envoyée
-                            state.sentAlerts.push({
-                                waveIndex: i,
-                                typeId: typeId,
-                                firedAt: Date.now(),
-                                mode: 'presence',
-                                source: 'timer'
-                            });
-                            saveState();
-
-                        } else {
-                            console.error("[scheduleAlerts] ❌ Impossible de trouver un SW actif pour la notif.");
-                        }
-                    }, notifDelay);
-
-                    localAlertTimers.push(timerId);
-                }
-
-                programmedCount++;
-                console.log(`[scheduleAlerts] ⏱️ Vague ${i + 1} (${count}x) programmée dans ${Math.round(delay / 60000)} min`);
-            }
-
-            console.log(`[scheduleAlerts] ${programmedCount} vague(s) future(s) programmée(s) pour typeId=${typeId}`);
-
-            if (maxDelayMs > 0) {
-                // Il reste au moins une vague future à attendre — l'écran doit rester allumé.
-                requestWakeLock();
-                // Relâchement automatique du Wake Lock après la dernière alerte
-                autoReleaseWakeLockTimer = setTimeout(() => {
-                    console.log("[WakeLock] Dernière alerte terminée, relâchement automatique pour économiser la batterie.");
-                    releaseWakeLock(); // Cette fonction s'occupe aussi d'éteindre la pseudo-veille
-                }, maxDelayMs + 60000); // Se déclenche 60 secondes après la toute dernière notification
+            if (seq !== legalLoadSeq) return;
+            // split avec groupe capturant : [avant, 'FR', texteFR, 'EN', texteEN, 'NL', texteNL]
+            const parts = text.split(/^==== (FR|EN|NL) ====[ \t]*\r?$/m);
+            if (parts.length < 3) {
+                // repères absents : on affiche tout le fichier, depuis le haut
+                const block = document.createElement('div');
+                block.className = 'legal-block';
+                block.textContent = text.trim();
+                content.appendChild(block);
             } else {
-                // Aucune vague future (toutes déjà passées, ex. rattrapage qui vide tout d'un
-                // coup) — plus rien à attendre, l'écran n'a plus besoin d'être retenu.
-                releaseWakeLock();
+                const present = new Set();
+                for (let i = 1; i + 1 < parts.length; i += 2) {
+                    const block = document.createElement('div');
+                    block.className = 'legal-block';
+                    block.dataset.lang = parts[i];
+                    block.textContent = parts[i + 1].trim();
+                    content.appendChild(block);
+                    present.add(parts[i]);
+                }
+                bar.querySelectorAll('button').forEach(b => { b.style.display = present.has(b.dataset.lang) ? '' : 'none'; });
+                bar.style.display = 'flex';
             }
+            status.style.display = 'none';
+            scrollLegalTo(settings.lang.toUpperCase());
         }
+
+        // Saute au bloc de la langue demandée ; sans bloc correspondant, reste en haut.
+        function scrollLegalTo(lang) {
+            const scroller = document.getElementById('legal-scroll');
+            const block = document.querySelector('#legal-content [data-lang="' + lang + '"]');
+            scroller.scrollTop = block ? block.offsetTop : 0;
+        }
+
+        function closeLegalOverlay() {
+            legalLoadSeq++;
+            const overlay = document.getElementById('legal-overlay');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        // Liens « conditions d'utilisation » / « politique de confidentialité » / « licence » (le texte est recréé par innerHTML à chaque changement de langue : délégation).
+        document.getElementById('about-disclaimer').addEventListener('click', ev => {
+            const link = ev.target.closest('.legal-link');
+            if (!link) return;
+            ev.preventDefault();
+            openLegalOverlay(link.dataset.doc);
+        });
 
         // ============================================================
         // 8. LOGIQUE MÉTIER : démarrage, arrêt, coupure des périodes
@@ -2523,8 +2337,9 @@
             state.startTime = now;
             saveState();
 
-            // Annule les alertes du type précédent, programme celles du nouveau
-            cancelAlerts();
+            // Reprogramme les alertes pour le nouveau type. Pas de cancelAlerts() ici : scheduleAlerts()
+            // remplace les minuteries, et le registre « déjà jouée » doit survivre à un changement de
+            // type à l'intérieur d'une même séquence (sinon les rappels déjà joués se rejoueraient).
             scheduleAlerts(typeId, now);
 
             // Correction affichage transitoire : on remet le timer à 00:00:00 et on
@@ -2650,6 +2465,7 @@
             settings.activeProfile = detectedProfile;
 
             safeSave('pacingSettings', JSON.stringify(settings));
+            refreshAlertPlanStore(); // noms de types dans le plan des alertes (js/alerts.js)
             updateUI();
             // La surbrillance du sélecteur de profils doit suivre le profil détecté : sans ce
             // rafraîchissement, elle restait sur l'ancien profil après un renommage de type (qu'on
@@ -3005,6 +2821,8 @@
             if (document.getElementById('page-results').classList.contains('active')) renderResults();
             const deOverlayLang = document.getElementById('daily-events-overlay');
             if (deOverlayLang && deOverlayLang.style.display !== 'none') renderDailyEventsTable();
+
+            refreshAlertPlanStore(); // textes du plan des alertes dans la nouvelle langue (js/alerts.js)
         }
 
         // ============================================================
@@ -3084,6 +2902,7 @@
             document.getElementById('label-profiles').innerText = t('titleProfiles');
             document.getElementById('label-alerts').innerText = t('alertsTitle');
             document.getElementById('btn-add-alert').innerText = t('alertAdd');
+            renderAlertModeUI(); // mode des alertes (js/alerts.js)
             document.getElementById('label-csv-format').innerText = t('titleCsvFormat');
             document.getElementById('csv-format-note').innerHTML = t('csvFormatNote'); // HTML : partie en gras (texte interne, jamais saisi)
             document.getElementById('btn-export-csv-settings').innerText = t('exportCsvPartial');
@@ -3102,6 +2921,8 @@
             if (aboutInvEl) aboutInvEl.innerHTML = t('aboutInvitation');
             const aboutDisclEl = document.getElementById('about-disclaimer');
             if (aboutDisclEl) aboutDisclEl.innerHTML = t('aboutDisclaimer');
+            const legalTitleEl = document.getElementById('legal-title');
+            if (legalTitleEl) legalTitleEl.textContent = t(document.getElementById('legal-overlay').dataset.titleKey || 'legalTitle');
 
             // Mode développeur (dev-only — élément absent si mode inactif)
             const devLabelEl = document.getElementById('label-dev-mode');
@@ -3130,10 +2951,14 @@
             document.getElementById('btn-manual-export-close').innerText = t('btnClose');
 
             // Modal alertes de période
-            document.getElementById('label-alert-type').innerText = t('alertType');
-            document.getElementById('label-alert-threshold').innerText = t('alertThresholdModalLabel');
-            document.getElementById('label-alert-interval').innerText = t('alertInterval');
-            document.getElementById('label-alert-maxcount').innerText = t('alertMaxCount');
+            // Titres intermédiaires suivis de « : » (FR : espace insécable avant, EN/NL : collé)
+            const colon = settings.lang === 'fr' ? '\u00A0:' : ':';
+            document.getElementById('label-alert-type').innerText = t('alertType') + colon;
+            document.getElementById('alert-summary-title').innerText = t('alertSummaryTitle') + colon;
+            renderAlertSummary();
+            document.getElementById('label-alert-threshold').innerText = t('alertThresholdModalLabel') + colon;
+            document.getElementById('label-alert-interval').innerText = t('alertInterval') + colon;
+            document.getElementById('label-alert-maxcount').innerText = t('alertMaxCount') + colon;
             document.getElementById('btn-alert-cancel').innerText = t('btnCancel');
             document.getElementById('btn-alert-save').innerText = t('btnSave');
 
@@ -3328,6 +3153,8 @@
                 } else {
                     // Suppression normale dans l'historique
                     state.history.splice(i, 1);
+                    // Supprimer une période passée peut changer le début de la séquence en cours
+                    rescheduleAlertsForActivePeriod();
                 }
 
                 saveState();
@@ -4000,10 +3827,8 @@
         // Rangée de mini-pastilles d'événements journaliers sous le graphe timeline — un
         // emplacement par jour affiché (7, mêmes jours que daysStart), 0 à 2 pastilles par
         // emplacement selon getPresentDailyEventTags() (ordre stable, jamais plus de 2 events
-        // simultanés aujourd'hui vu l'exclusion par polarity). Respecte le même bouton "L" que la
-        // légende des types (voir toggleTimelineLegend()) — masquée/affichée ensemble, pas de
-        // bouton séparé : l'utilisateur qui veut rester simple n'a rien de plus à l'écran, celui
-        // qui veut le détail active "L" une seule fois pour les deux.
+        // simultanés aujourd'hui vu l'exclusion par polarity). Toujours visible : indépendante
+        // du bouton "L" (voir toggleTimelineLegend()), qui ne commande que la légende des types.
         // Positionnement PIXEL-PARFAIT (pas une marge CSS approximative comme la légende juste en
         // dessous, qui n'a jamais eu besoin d'être exacte) : chaque groupe de pastilles lit la
         // position réelle de sa colonne directement depuis l'instance Chart.js
@@ -4017,7 +3842,6 @@
 
             const row = document.createElement('div');
             row.id = 'timeline-event-markers';
-            if (!window.showTimelineLegend) row.style.display = 'none';
 
             const xScale = window.timelineChartInstance && window.timelineChartInstance.scales
                 ? window.timelineChartInstance.scales.x : null;
@@ -4045,12 +3869,10 @@
             // Barre oblique via classe CSS — pas d'opacity, le bouton reste identique visuellement
             const btn = document.getElementById('nav-legend');
             if (btn) btn.classList.toggle('nav-legend-off', !window.showTimelineLegend);
-            // Affiche ou masque la légende et les mini-pastilles d'événements, ensemble, sans
-            // redessiner le graphe.
+            // Affiche ou masque la légende des types, sans redessiner le graphe. Les mini-pastilles
+            // d'événements (#timeline-event-markers) ne dépendent pas de ce bouton.
             const legend = document.getElementById('timeline-custom-legend');
             if (legend) legend.style.display = window.showTimelineLegend ? 'flex' : 'none';
-            const markers = document.getElementById('timeline-event-markers');
-            if (markers) markers.style.display = window.showTimelineLegend ? 'flex' : 'none';
         }
 
         // ============================================================
@@ -4414,6 +4236,9 @@
             const resultsFooter = document.getElementById('results-footer');
             if (resultsFooter) resultsFooter.style.display = (p === 'results') ? 'block' : 'none';
 
+            // Réglages : cadre du mode des alertes relu (autorisation des notifications changée entre-temps)
+            if (p === 'settings') { renderAlertModeUI(); pushCheckOnSettingsOpen(); }
+
             if (p === 'timeline') {
                 populateHistoryDropdowns();
                 updateNavButtons();
@@ -4669,9 +4494,11 @@
                 sendToGoatCounter('DailyUser-' + channel.split('-')[0] + '-TOTAL');
             }
 
-            // 2c. Alerte active réglée dans les paramètres
+            // 2c. Alerte active réglée dans les paramètres, avec son mode (beta.28 : remplace DailyUser-alertON).
+            // Le mode « server » (développeur seulement) n'est pas compté.
             if (settings && Array.isArray(settings.alerts) && settings.alerts.some(a => a.enabled)) {
-                sendToGoatCounter('DailyUser-alertON');
+                const alertMode = getAlertMode();
+                if (alertMode === 'local' || alertMode === 'mixed') sendToGoatCounter('DailyUser-alertON-' + alertMode);
             }
 
             // 2d. Taille du localStorage — un seul palier envoyé (le plus haut atteint), pour
@@ -4822,9 +4649,17 @@
         // Si une période est déjà active au démarrage (rechargement, retour sur l'app),
         // reprogramme les alertes depuis son heure de début réelle.
         // Le SW ignorera les vagues dont le moment est déjà passé.
+        closeIdleNotifications(); // notification d'attente restée affichée (voir sw.js showNothingDue)
+        // Démarrage à froid : aucun événement « retour visible » ne se produit, donc le rattrapage des vagues dues
+        // (app fermée ou sans réseau) est joué ici, comme dans catchUpAlertsOnVisible(), avant la reprogrammation.
         if (state.activeType !== null && state.startTime !== null) {
-            scheduleAlerts(state.activeType, state.startTime);
+            (async () => {
+                if (getAlertMode() !== 'server') await playDueWaves();
+                scheduleAlerts(state.activeType, state.startTime);
+            })();
         }
+        // Synchronisation avec le serveur d'alertes (sans effet en mode hors ligne : js/alerts-server.js)
+        syncServerPlan();
 
         // ============================================================
         // 24. GESTION DU SWIPE (glissement horizontal entre pages)
@@ -4899,6 +4734,7 @@
             if (diffY < -50) {
                 sleepOverlay.classList.add('hidden');
                 console.log("[Veille] Écran déverrouillé");
+                resetInactivityTimer(); // la pseudo-veille doit pouvoir revenir (le touchstart général est passé avant le masquage)
             }
         }, { passive: true });
 
@@ -4917,100 +4753,26 @@
         }
 
         // ============================================================
-        // GESTION WAKE LOCK & PSEUDO-VEILLE (après INACTIVITY_DELAY)
+        // WAKE LOCK & PSEUDO-VEILLE → voir js/alerts-local.js
         // ============================================================
-
-        let wakeLock = null;
-        let inactivityTimer = null;
-        const INACTIVITY_DELAY = 20000; // 20000 = 20 secondes
-
-        // 1. Fonction pour demander le Wake Lock
-        async function requestWakeLock() {
-            // CORRECTION : On cherche correctement dans settings.alerts
-            const hasActiveAlarms = settings.alerts.some(a => a.typeId === state.activeType && a.enabled);
-
-            if (!hasActiveAlarms) {
-                console.log("[WakeLock] Aucune alarme active, Wake Lock inutile.");
-                releaseWakeLock(); // On relâche au cas où une alarme vient d'être désactivée en cours de route
-                return;
-            }
-
-            // Anti-doublon : un verrou est déjà actif, pas besoin d'en redemander un second —
-            // scheduleAlerts() appelle désormais requestWakeLock() à chaque reprogrammation,
-            // pas seulement au tout premier démarrage de période.
-            if (wakeLock !== null) return;
-
-            try {
-                if ('wakeLock' in navigator) {
-                    wakeLock = await navigator.wakeLock.request('screen');
-                    console.log("[WakeLock] Activé : l'écran restera allumé.");
-
-                    // Une fois le Wake Lock acquis, on lance la surveillance de l'inactivité
-                    startInactivityDetection();
-
-                    // Si le système coupe le Wake Lock (batterie faible, etc.)
-                    wakeLock.addEventListener('release', () => {
-                        console.log("[WakeLock] Relâché par le système.");
-                        wakeLock = null; // Sans ça, un retour de veille pouvait réacquérir un verrou fantôme sur l'ancien type actif
-                        stopInactivityDetection();
-                    });
-                }
-            } catch (err) {
-                console.error(`[WakeLock] Erreur : ${err.name}, ${err.message}`);
-            }
-        }
-        // 2. Fonction pour relâcher le Wake Lock
-        function releaseWakeLock() {
-            if (wakeLock !== null) {
-                wakeLock.release().then(() => {
-                    wakeLock = null;
-                    console.log("[WakeLock] Désactivé manuellement.");
-                });
-            }
-            stopInactivityDetection();
-        }
-
-        // 3. Gestion de l'inactivité (Pseudo-Veille)
-        function resetInactivityTimer() {
-            clearTimeout(inactivityTimer);
-            const sleepOverlay = document.getElementById('sleep-overlay');
-
-            // On n'active l'overlay que si on a un Wake Lock actif
-            if (wakeLock && sleepOverlay && sleepOverlay.classList.contains('hidden')) {
-                inactivityTimer = setTimeout(() => {
-                    sleepOverlay.classList.remove('hidden');
-                    console.log("[Veille] Pseudo-veille activée.");
-                }, INACTIVITY_DELAY);
-            }
-        }
-
-        function startInactivityDetection() {
-            const activities = ['mousedown', 'mousemove', 'keypress', 'touchstart', 'scroll'];
-            activities.forEach(type => document.addEventListener(type, resetInactivityTimer, { passive: true }));
-            resetInactivityTimer();
-        }
-
-        function stopInactivityDetection() {
-            clearTimeout(inactivityTimer);
-            const activities = ['mousedown', 'mousemove', 'keypress', 'touchstart', 'scroll'];
-            activities.forEach(type => document.removeEventListener(type, resetInactivityTimer));
-            // On cache la veille si elle était affichée
-            document.getElementById('sleep-overlay').classList.add('hidden');
-        }
 
         // Gestion du retour au premier plan
         // Sur mobile, les setTimeout sont throttlés en arrière-plan.
         // Au retour en visible : rattrapage des alertes manquées + reprogrammation des futures.
         // NOUVEAU : AVEC enregistrement des alertes déjà jouées, pour ne pas en perdre la mémoire si nouvelle veille
         document.addEventListener('visibilitychange', async () => {
-            if (document.visibilityState !== 'visible') return;
+            if (document.visibilityState !== 'visible') {
+                // Dernier instantané du plan des alertes avant de quitter le premier plan
+                // (couvre les changements sans reprogrammation : renommage d'un type, langue…)
+                refreshAlertPlanStore();
+                cancelAutoUpdateCheck(); // le contrôle de mise à jour reste dû, réarmé au retour visible
+                return;
+            }
             console.log(`[visibilitychange] ⏱️ Début séquence retour visible`);
 
-            // Pas de réacquisition du Wake Lock ici, volontairement : se fier à l'état de la
-            // variable wakeLock à ce stade était fragile (un vrai relâchement système, normal
-            // après extinction d'écran, pouvait laisser un état ambigu selon le moment exact).
-            // scheduleAlerts(), plus bas (étape 6), est la seule source de vérité : elle sait
-            // réellement s'il reste des vagues futures et décide alors de tenir ou relâcher.
+            // Contrôle automatique de mise à jour (voir scheduleAutoUpdateCheck()) : comparaison en
+            // mémoire + minuteur, ne retarde rien (pas d'await) ; isolé pour ne jamais gêner la suite.
+            try { scheduleAutoUpdateCheck(); } catch (e) { console.log('[Update] scheduleAutoUpdateCheck :', e && e.message); }
 
             // 1b. Nouveau jour détecté pendant la veille → avancer historyEndDate à aujourd'hui,
             // systématiquement (même si l'utilisateur avait navigué dans le passé) : un nouveau jour
@@ -5053,88 +4815,7 @@
                 window.lastResultsCheckDay = _todayStr;
             }
 
-            // 2. Pas de période active → rien à faire, si ce n'est s'assurer que le Wake Lock
-            // n'est pas resté tenu par erreur (ex. après suppression de la période en cours).
-            if (state.activeType === null || state.startTime === null) {
-                releaseWakeLock();
-                return;
-            }
-            const config = settings.alerts.find(a => a.typeId === state.activeType && a.enabled);
-            if (!config) {
-                scheduleAlerts(state.activeType, state.startTime);
-                return;
-            }
-
-            const now = Date.now();
-
-            // 3. Timestamp du dernier catchup envoyé pour ce type (0 si aucun)
-            const lastCatchupAt = state.sentAlerts
-                .filter(s => s.source === 'catchup' && s.typeId === state.activeType)
-                .reduce((max, s) => s.firedAt > max ? s.firedAt : max, 0);
-
-            // 4. Compter les vagues manquées depuis le dernier catchup
-            let missed = 0;
-            for (let i = 0; i < config.maxCount; i++) {
-                const fireAt = state.startTime
-                    + config.threshold * 60000
-                    + i * config.interval * 60000;
-
-                const alreadySent = state.sentAlerts.some(
-                    s => s.waveIndex === i && s.typeId === state.activeType
-                );
-
-                if (fireAt < now && !alreadySent && fireAt > lastCatchupAt) missed++;
-            }
-
-            // 5. Envoyer UN catchup si des vagues ont été manquées depuis le dernier catchup
-            if (missed > 0) {
-                const label = getLabelForId(state.activeType);
-                const mins = Math.floor((now - state.startTime) / 60000);
-
-                const hasMoreWaves = Array.from({ length: config.maxCount }, (_, i) =>
-                    state.startTime + config.threshold * 60000 + i * config.interval * 60000
-                ).some(fireAt => fireAt > now);
-
-                const title = hasMoreWaves
-                    ? `🔔 ${label} (${t('alertCatchupN', { n: missed })})`
-                    : `🔔 ${label} (${t('alertLastCatchup')})`;
-                const body = missed === 1
-                    ? t('alertCatchupBody1', { mins, label })
-                    : t('alertCatchupBodyN', { mins, label, n: missed });
-
-                try {
-                    const registration = await navigator.serviceWorker.ready;
-                    const worker = navigator.serviceWorker.controller || registration.active;
-                    if (worker) {
-                        worker.postMessage({ type: 'DISPLAY_NOW', title, body, tag: 'pacing-catchup' });
-                        console.log(`[visibilitychange] 🔔 Catchup : ${missed} vague(s) manquée(s)`);
-
-                        state.sentAlerts.push({
-                            waveIndex: -1,
-                            typeId: state.activeType,
-                            firedAt: now,
-                            mode: 'presence',
-                            source: 'catchup'
-                        });
-                        saveState();
-
-                        if (!hasMoreWaves) releaseWakeLock();
-                    }
-                } catch (e) {
-                    console.error('[visibilitychange] ❌ Erreur catchup :', e);
-                }
-            } else {
-                console.log(`[visibilitychange] ✅ Retour visible — aucune vague manquée`);
-            }
-
-            // 6. Reprogrammer les vagues futures
-            const savedSentAlerts = [...state.sentAlerts]; // sauvegarde
-            scheduleAlerts(state.activeType, state.startTime);
-            state.sentAlerts = savedSentAlerts; // restauration après le cancelAlerts interne
-            saveState();
-
-            console.log(`[visibilitychange] ✅ Alertes futures reprogrammées`);
-            console.log(`[visibilitychange] ⏱️ Fin séquence retour visible`);
+            await catchUpAlertsOnVisible(); // alertes : rattrapage + reprogrammation (js/alerts-local.js)
         });
 
         // ============================================================

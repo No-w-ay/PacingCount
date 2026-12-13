@@ -452,6 +452,62 @@
          padding: 8px 12px;
      }
 
+     /* Alertes : sélection des types (pastilles) et affichage d'un ensemble de types */
+     .alert-chips {
+         display: flex;
+         flex-wrap: wrap;
+         gap: 8px;
+         margin-top: 8px;
+     }
+
+     .alert-chip {
+         display: inline-flex;
+         align-items: center;
+         gap: 6px;
+         min-height: 44px;
+         padding: 6px 12px;
+         border: 2px solid var(--chip-color, var(--border));
+         border-radius: 22px;
+         background: transparent;
+         color: var(--text-color);
+         font-size: 0.95rem;
+         cursor: pointer;
+         opacity: 0.6;
+     }
+
+     .alert-chip.on {
+         opacity: 1;
+         font-weight: bold;
+         background: color-mix(in srgb, var(--chip-color, var(--border)) 25%, transparent);
+     }
+
+     .alert-chip.inactive {
+         border-style: dashed;
+     }
+
+     .alert-chip-check {
+         display: none;
+     }
+
+     .alert-chip.on .alert-chip-check {
+         display: inline;
+     }
+
+     .alert-set-dots {
+         font-weight: bold;
+     }
+
+     .alert-set-labels {
+         font-size: 0.9rem;
+         opacity: 0.85;
+     }
+
+     .alert-summary-text {
+         font-size: 0.9rem;
+         opacity: 0.85;
+         margin: 4px 0 0 0;
+     }
+
      .add-btn {
          background: var(--green);
          color: white;
@@ -772,7 +828,7 @@
 
      /* ── MINI-PASTILLES D'ÉVÉNEMENTS JOURNALIERS (graphe timeline, page Historique) ─────
            Rangée insérée entre le graphe et la légende des types (voir renderTimelineEventMarkers()) —
-           visible/masquée avec le même bouton "L" que la légende. Forme barrette arrondie, PAS un
+           toujours visible, indépendante du bouton "L" (qui ne commande que la légende). Forme barrette arrondie, PAS un
            cercle : distincte à dessein des cercles de la légende des types juste en dessous (cercle
            = type de période, pastille/barrette = événement journalier — même convention que Résultats).
            Positionnement PIXEL-PARFAIT : #timeline-event-markers sert de référentiel (position:relative,
@@ -782,7 +838,8 @@
            pour la même philosophie : lire la géométrie réelle plutôt que l'approximer). Hauteur fixe :
            ne bouge jamais selon le nombre de pastilles d'un jour à l'autre (0, 1 ou 2). margin-top
            faible (proche du graphe) ; margin-top de la légende (6px, inchangé) reste l'espace réel
-           jusqu'à elle. */
+           jusqu'à elle. Les pastilles sont remontées de 3px (top: -3px sur le groupe) sans toucher à
+           la hauteur de la rangée : la légende en dessous ne bouge pas. */
      #timeline-event-markers {
          position: relative;
          width: 100%;
@@ -792,7 +849,7 @@
 
      .timeline-event-marker-slot {
          position: absolute;
-         top: 0;
+         top: -3px;
          transform: translateX(-50%);
          display: flex;
          align-items: center;
@@ -1728,3 +1785,185 @@
 
      /* (Ancien cadre beige par ligne .de-row-editing retiré en beta.25, remplacé par
            #daily-events-frame : dernière version avec = commit d305079.) */
+
+     /* ===== Mode des alertes (réglages) : seul le mode choisi montre son texte et l'état de ses conditions ===== */
+     .alert-mode-box {
+         margin-top: 14px;
+         padding: 10px;
+         border: 1px solid var(--border-color, rgba(128,128,128,0.35));
+         border-radius: 8px;
+     }
+     .alert-mode-header { margin-bottom: 6px; }
+     .alert-mode-title { font-weight: bold; }
+     .alert-mode-option {
+         display: flex;
+         align-items: flex-start;
+         gap: 10px;
+         box-sizing: border-box; /* min-height 44 px = hauteur totale (cible tactile) : cadre compact */
+         min-height: 44px;
+         padding: 8px 4px;
+         cursor: pointer;
+     }
+     /* La règle globale « input, select { width: 100% … } » étirait le radio sur toute la ligne : on la neutralise ici */
+     .alert-mode-option input {
+         width: 22px;
+         height: 22px;
+         padding: 0;
+         margin: 2px 0 0 0;
+         flex: 0 0 auto;
+     }
+     .alert-mode-option > span {
+         flex: 1;
+         min-width: 0;
+     }
+     .alert-mode-name {
+         display: block;
+         min-height: 26px;
+         line-height: 26px;
+     }
+     /* Texte et état des conditions : seulement pour le mode choisi */
+     .alert-mode-details {
+         display: none;
+         margin-top: 2px;
+         font-size: 0.82rem;
+     }
+     .alert-mode-option.chosen .alert-mode-details { display: block; }
+     /* Option masquée (serveur pur, .dev-only) : .alert-mode-option (flex) est déclaré plus loin que .dev-only et l'emporterait ;
+        en mode développeur elle reste une ligne flex, pas un bloc */
+     .alert-mode-option.dev-only { display: none; }
+     body.dev-mode .alert-mode-option.dev-only { display: flex; }
+     .alert-mode-desc { opacity: 0.8; }
+     .alert-mode-cond { color: rgba(255, 255, 255, 0.85); }
+     .alert-mode-btn {
+         display: block;
+         margin-top: 8px;
+         min-height: 44px;
+         padding: 0 20px;
+         background: var(--green);
+         color: white;
+         border: none;
+         border-radius: 6px;
+         font-weight: bold;
+         font-size: 0.95rem;
+         cursor: pointer;
+     }
+     .alert-mode-rows { display: block; }
+     .alert-mode-row {
+         display: flex;
+         align-items: flex-start;
+         gap: 6px;
+         margin-top: 6px;
+     }
+     .alert-icon-slot {
+         flex: 0 0 auto;
+         width: 28px;
+     }
+     .alert-icon {
+         display: inline-flex;
+         align-items: center;
+         flex: 0 0 auto;
+     }
+     .alert-icon svg { width: 18px; height: 18px; display: block; }
+     .alert-icon-q { margin-left: 1px; font-weight: bold; font-size: 0.95rem; line-height: 1; }
+     .alert-icon.ok { color: #4caf50; }
+     .alert-icon.error { color: #f44336; }
+     .alert-icon.wait { color: #fff; }
+     .alert-icon.wait svg { opacity: 0.7; } /* ondes : blanc à 70 % */
+     .alert-icon.wait .alert-icon-q { color: #f44336; } /* « ? » : rouge, comme la croix */
+
+     /* ============================================================
+        OVERLAY CONDITIONS D'UTILISATION ET CONFIDENTIALITÉ (js : openLegalOverlay, index.html)
+        Même gabarit que l'overlay des événements journaliers (en-tête + bouton ✕ rond en haut à droite).
+        z-index 490 : au-dessus du tableau journalier (480), sous splash (500) / toasts (550).
+        ============================================================ */
+     #legal-overlay {
+         position: fixed;
+         inset: 0;
+         background: var(--bg-color);
+         z-index: 490;
+         display: none;
+         flex-direction: column;
+     }
+
+     #legal-header {
+         flex-shrink: 0;
+         position: relative;
+         padding: 14px 14px 10px 14px;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+     }
+
+     #legal-close-btn {
+         position: absolute;
+         top: 11px;
+         right: 14px;
+         background: rgba(255, 255, 255, 0.1);
+         border: none;
+         color: var(--text-color);
+         width: 34px;
+         height: 34px;
+         border-radius: 50%;
+         font-size: 1rem;
+         line-height: 1;
+         cursor: pointer;
+     }
+
+     #legal-title {
+         font-weight: bold;
+         font-size: 1.1rem;
+         padding: 0 44px; /* ne passe pas sous le bouton ✕ */
+         text-align: center;
+     }
+
+     #legal-langbar {
+         flex-shrink: 0;
+         display: none;
+         justify-content: center;
+         gap: 10px;
+         padding: 0 14px 10px 14px;
+     }
+
+     #legal-langbar button {
+         background: transparent;
+         color: var(--blue);
+         border: 1px solid var(--blue);
+         border-radius: 6px;
+         padding: 5px 14px;
+         font-size: 0.85rem;
+         cursor: pointer;
+     }
+
+     #legal-scroll {
+         position: relative; /* offsetTop des blocs = position dans la zone défilante */
+         flex-grow: 1;
+         overflow-y: auto;
+         -webkit-overflow-scrolling: touch;
+         padding: 0 16px 24px 16px;
+         font-size: 0.93rem;
+         line-height: 1.6;
+     }
+
+     #legal-status {
+         padding: 24px 0;
+         text-align: center;
+         opacity: 0.8;
+     }
+
+     .legal-block {
+         white-space: pre-wrap;
+         overflow-wrap: anywhere;
+         padding: 12px 0 28px 0;
+         max-width: 720px;
+         margin: 0 auto;
+     }
+
+     .legal-block + .legal-block {
+         border-top: 1px solid var(--border);
+     }
+
+     .legal-link {
+         color: var(--blue);
+         text-decoration: underline;
+         cursor: pointer;
+     }

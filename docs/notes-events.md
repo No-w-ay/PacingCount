@@ -90,7 +90,7 @@ Refonte en beta.24 à 28 : l'ancien tableau `<table>` (fenêtre de 2 mois, flèc
 
 ### 3.2. Pastilles et note dans les autres vues
 - **Résultats** : sous/à côté de la date de chaque jour, pastilles d'événements (fond = couleur du tag, texte blanc, `border-radius: 10px`) alignées à droite de la date, note dessous (2 lignes max). Chaque ligne est **indépendamment** absente si vide. Non cliquable pour l'instant. Les jours **sans période enregistrée** restent invisibles même avec un event ou une note (option A actée).
-- **Historique (graphe timeline)** : mini-**barrettes** (10×4 px, `border-radius: 2px`) sous les dates, positionnées en absolu à la position réelle de la colonne lue dans Chart.js (`scales.x.getPixelForValue(i)`), groupe centré, ordre stable (celui de `settings.eventTags`). Visibilité liée au bouton « L » de la légende.
+- **Historique (graphe timeline)** : mini-**barrettes** (10×4 px, `border-radius: 2px`) sous les dates, positionnées en absolu à la position réelle de la colonne lue dans Chart.js (`scales.x.getPixelForValue(i)`), groupe centré, ordre stable (celui de `settings.eventTags`). Toujours visibles, indépendantes du bouton « L » de la légende (beta.24 ; avant, liées à ce bouton) ; groupe remonté de 3 px (`top: -3px`).
 - **Graphe journalier (Résultats)** : mêmes barrettes (`.daily-chart-event-markers`), mais en HTML/CSS pur (ce graphe n'utilise pas Chart.js), frères du `<div>` de date (pour ne pas hériter de l'opacité du weekend), toujours visibles (pas de bouton « L »).
 - Le graphe hebdomadaire n'est volontairement **pas** concerné.
 - **Règle de cohérence visuelle** : *cercle = type de période, pastille/barrette = événement journalier*.

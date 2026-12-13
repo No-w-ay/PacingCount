@@ -5,12 +5,34 @@
     alertes, messages/mises à jour, moteur des périodes, rendu, historique,
     timeline, navigation, init, swipe)
   - `style.css` ; `sw.js`, `manifest.json`, `messages.json`, `chart.js`, `inapp-spy.js`
+  - `legal.txt` : conditions d'utilisation et politique de confidentialité (FR/EN/NL), lu par l'overlay
+    `#legal-overlay` ; **hors `ASSETS_TO_CACHE`** (voir `docs/legal.md`). `LICENSE` (FR + EN) s'ouvre dans le même overlay.
   - `js/` : `translations.js`, `install.js`, `evolution.js`, `import-export.js`,
-    `daily-data.js`, `results.js`
+    `daily-data.js`, `results.js`, et les quatre fichiers des alertes :
+    `alerts-shared-sw.js` (**code partagé entre la page et le service worker** : stockage IndexedDB, registre
+    « déjà jouée » partagé, règle commune `alertsSelectDue` / `alertsBuildCatchup`, constantes de tolérance ;
+    aucune référence à `window`, `document`, `settings`, `state`, `t()` : chargé par `<script src>` dans index.html
+    et, à partir de la beta.10, par `importScripts()` dans `sw.js`),
+    `alerts.js` (partie commune de la page : réglages `settings.alerts[]`, interface, état des notifications,
+    plan d'alertes : `getRunStart()` et `computeAlertPlan()`, fonction pure partagée par les canaux ;
+    `buildServerPlan()` / `refreshAlertPlanStore()` : plan avec textes pré-traduits, enregistré dans IndexedDB
+    à chaque `scheduleAlerts()` / `cancelAlerts()`, au passage en arrière-plan, au changement de langue et à
+    l'enregistrement des réglages ; copie du registre « déjà jouée » dans IndexedDB : `mirrorPlayed*`,
+    `mergePlayedFromStore()`),
+    `alerts-local.js` (mode local : minuteries, Wake Lock, pseudo-veille, `playDueWaves()` (règle unique
+    d'affichage, appelée par les minuteries et au retour visible), `catchUpAlertsOnVisible()` appelée par
+    l'écouteur `visibilitychange` d'index.html) et
+    `alerts-server.js` (modes serveur et mixte : abonnement Web Push, synchronisation des horaires avec le
+    Worker `syncServerPlan()` et état `pushSyncStatus` ; voir `docs/alertes-serveur.md`).
+    Le choix du mode (`getAlertMode()`, `onAlertModeChange()`, `renderAlertModeUI()`) est dans `alerts.js` ;
+    `scheduleAlerts`, `cancelAlerts` et `releaseWakeLock` restent dans `alerts-local.js` et tiennent compte du mode.
     (`import-export.js` : exports CSV/JSON ; import CSV ; import JSON en deux écrans
     Remplacer / Fusionner ; **helpers de correspondance des types partagés** CSV et JSON :
     `normalizeTypeLabel`, `resolveTypeTarget`, `buildTypeMappingTableHTML`,
     `analyzeTypeMapping`. Règles : `docs/notes-events.md` § 4.2)
+  - `cf-worker/` : serveur d'alertes (Cloudflare Worker + Durable Object), déployé à part
+    avec `wrangler` (voir `docs/alertes-serveur.md`). Publié par Pages comme fichiers
+    statiques, jamais mis en cache par le SW ; aucun secret dedans.
   - Autres dossiers : `docs/` (cette note, `TODO.md`, `CONVENTIONS.md`, notes de chantier),
     `icons/` (sources des icônes + générateur ; `icon-192.png` et `icon-512.png`
     restent à la racine car référencés par le manifest et `sw.js`),
@@ -94,25 +116,24 @@
 
         Flux d'une alerte normale :
 
-        startPeriod() → scheduleAlerts(typeId, startTime) → setTimeout pour chaque vague
-        Au déclenchement: guard LATE_ALERT_THRESHOLD = 15000ms — si retard > 15s, abandon(visibilitychange prend le relais)
+        startPeriod() → scheduleAlerts(typeId, startTime) → pour CHAQUE alerte active dont l'ensemble de types contient le type en cours : getRunStart() (début de la séquence continue dans l'ensemble) puis computeAlertPlan() → un setTimeout par vague future
+        Chaque minuterie appelle playDueWaves() : RÈGLE UNIQUE, aussi appelée au retour visible (catchUpAlertsOnVisible). Elle prend toutes les vagues dues et non jouées de toutes les alertes ; une alerte avec UNE seule vague due, en retard d'au plus ALERT_LATE_TOLERANCE_MS (60 s) → rappel normal (tag pacing-<alertId>-w<n>) ; tous les autres cas → UN SEUL rattrapage (tag pacing-catchup) : une alerte = « Rattrapage : nom », plusieurs = « Rattrapage : N alertes » + une ligne par alerte (durée décroissante), rang = dernière vague due
+        Les vagues sont marquées dans state.sentAlerts[] (+ saveState()) AVANT l'attente du SW (pas de doublon ni de désordre si plusieurs minuteries se réveillent ensemble) ; si le SW est introuvable, le marquage est annulé (unmarkWavePlayed)
         Envoi via postMessage DISPLAY_NOW au SW → showNotification()
-        Enregistrement dans state.sentAlerts[] + saveState()
+        Le registre survit aux changements de type dans l'ensemble, purgé à la fin de la séquence
         Après dernière vague: autoReleaseWakeLockTimer relâche le Wake Lock 60s plus tard
 
-        Flux visibilitychange(retour au premier plan) :
+        Flux visibilitychange(retour au premier plan) → catchUpAlertsOnVisible() :
 
-        Re - acquérir Wake Lock si besoin
-        Calculer lastCatchupAt(timestamp du dernier catchup pour ce type)
-        Compter vagues manquées: fireAt < now && !alreadySent && fireAt > lastCatchupAt
-        Si missed > 0 → UNE notification catchup, enregistrée dans sentAlerts avec source: 'catchup'
-        Si plus de vagues futures après catchup → releaseWakeLock()
-        scheduleAlerts() reprogramme les futures — sentAlerts sauvegardé / restauré autour de cet appel
+        playDueWaves() (rattrapage éventuel, voir ci-dessus), puis scheduleAlerts() reprogramme les vagues futures ; si plus rien à attendre → releaseWakeLock()
+        Pas de rattrapage au démarrage de l'app (seulement au retour visible et par les minuteries)
+
+        Modèle d'une alerte (settings.alerts[]) : { id, typeIds: [..], enabled, threshold, interval, maxCount } ; nom calculé (libellés des types joints par « + »). Migration automatique depuis l'ancien format (typeId unique) dans normalizeAlerts().
 
         Structure sentAlerts dans pacingState:
 
-        javascript{ waveIndex, typeId, firedAt, mode: 'presence', source: 'timer' | 'catchup' }
-        // waveIndex = -1 pour les catchups
+        javascript{ alertId, runStart, waveIndex, firedAt, source: 'timer' | 'catchup' }
+        // clé d'une vague = (alertId, runStart, waveIndex) ; les anciennes entrées (format ≤ beta.4) sont inertes
 
         Wake Lock:
 
@@ -126,7 +147,14 @@
         Déverrouillage: swipe vers le haut
         Timer principal synchronisé via MutationObserver
 
-        Mode vagues croissantes: désactivé silencieusement(wave = false hardcodé), logique conservée dans le code
+        Mode vagues croissantes: supprimé (beta.5)
+
+        Trois modes des alertes (beta.10), réglage settings.alertMode ('local' par défaut | 'server' | 'mixed'), choisi dans Réglages > Alertes de périodes :
+        local : le flux ci-dessus, aucun contact avec le serveur.
+        mixed : le flux ci-dessus + syncServerPlan() (état partagé page/SW : clé 'push' d'IndexedDB : identifiant d'appareil, numéro de séquence, adresse d'abonnement, horaires confirmés) envoie au Worker Cloudflare les horaires des vagues futures non jouées ; le Wake Lock n'est tenu que tant que le serveur n'a pas confirmé (pushSyncStatus !== 'ok', scheduleAlerts() rappelée à chaque changement d'état).
+        server : scheduleAlerts() ne programme rien (ni minuterie ni Wake Lock), catchUpAlertsOnVisible() ne joue rien ; seul le serveur réveille l'appareil.
+        Flux serveur : refreshAlertPlanStore() écrit le plan (avec plan.mode) dans IndexedDB puis appelle syncServerPlan() (aussi au démarrage, au retour visible, à 'online', toutes les 2 min si en attente) → /schedule ou /cancel. Push VIDE reçu par sw.js → handlePush() : lit plan + registre dans IndexedDB, alertsSelectDue() (même règle que la page), marque les vagues (source 'sw') puis affiche les textes pré-traduits ; rien de dû → notification silencieuse fermée aussitôt (ou rien si une fenêtre est visible) ; échec → notification de repli fixe. Après l'affichage, le SW renvoie lui-même les horaires restants au serveur (resyncServerAfterPush) ; l'événement pushsubscriptionchange est géré. Écouteur notificationclick commun aux notifications locales et serveur.
+        Protocole, décisions, limites et à-faire : `docs/alertes-serveur.md`.
 
 
         3. Mode développeur
@@ -193,6 +221,10 @@
         - Fond barre de navigation en gris vert sombre
         - Titre page mesure — indique dev branch en petit gris italique
 
+        Le Worker Cloudflare (cf-worker/) n'est pas déployé par la liaison GitHub → Pages : il se déploie
+        à la main (`npx wrangler deploy` depuis cf-worker/). Un seul Worker sert dev, main (Cloudflare)
+        et main (GitHub Pages) ; origines autorisées dans cf-worker/wrangler.toml.
+
 
         6. Système de messages JSON
 
@@ -214,7 +246,7 @@
 
         welcome — affiché une seule fois au premier lancement (id jamais vu dans seenMessages)
         info — astuce ou information, affiché une seule fois (id mis en seenMessages au dismiss)
-        update — invitation à mettre à jour. Après un « Plus tard » (non bloquant) : masqué 7 jours, puis ré-affiché tant que la mise à jour est en attente (beta.31). Devient bloquant après blockAfter (voir priorité absolue ci-dessus). Nécessite un SW en attente pour s'afficher.
+        update — invitation à mettre à jour. Après un « Plus tard » (non bloquant) : masqué 7 jours, puis ré-affiché tant que la mise à jour est en attente (beta.31). Devient bloquant après blockAfter (voir priorité absolue ci-dessus). Nécessite un SW en attente pour s'afficher. Beta.25 : contrôle automatique au retour au premier plan (scheduleAutoUpdateCheck, une fois par jour calendaire, ≥ 12 h, décalage 5 s, état en mémoire, jamais par-dessus une modale) pour les apps jamais rechargées ; voir docs/demarrage.md § 8.
 
         Filtres d'éligibilité :
 
@@ -236,6 +268,10 @@
 
         Détails (structure de l'interface auto/manuel, règle des 7 jours, incident des anciennes copies du fichier et diagnostic) : docs/messages-json.md
 
+        Conditions d'utilisation : lien à la fin du texte « À propos » → overlay #legal-overlay qui affiche legal.txt
+        (fetch no-store, 3 blocs FR/EN/NL, textContent). Voir docs/legal.md. Le message welcome-v2 (inactif)
+        porte l'acceptation : docs/messages-json.md §5.
+
 
         7. Liste finale complète des events GoatCounter liés à l'installation/navigateur
         
@@ -255,7 +291,7 @@
         DailyUser-webview-TOTAL
         DailyUser-browser-{Chrome, Safari, Samsung, Firefox, Brave, Opera}  (Other exclu du détail)
         DailyUser-browser-TOTAL
-        DailyUser-alertON
+        DailyUser-alertON-{local|mixed}  (beta.28 : remplace DailyUser-alertON ; mode « server » développeur non compté)
         DailyUser-{PacingCountStandard|UZLeuven2018}  (profil prédéfini actif ; un seul des deux)
         DailyUser-custom-{N}-types  (beta.31 : profil personnalisé ; N = nombre de types actifs, 1 à 6 ; aucun libellé envoyé.
                                       Le détail DailyUser-Custom-{ids+libellés} reste désactivé : SEND_DAILY_CUSTOM_PROFILE_EVENT = false)
