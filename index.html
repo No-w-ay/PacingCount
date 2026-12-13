@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.27"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.30-beta.28"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -195,7 +195,8 @@
                     <input type="radio" name="alert-mode" value="local" onchange="onAlertModeChange('local')">
                     <span><b id="alert-mode-name-local" class="alert-mode-name"></b><span class="alert-mode-details"><span id="alert-mode-desc-local" class="alert-mode-desc"></span> <b id="alert-mode-cond-local" class="alert-mode-cond"></b><span id="alert-mode-rows-local" class="alert-mode-rows" aria-live="polite"></span></span></span>
                 </label>
-                <label class="alert-mode-option" id="alert-mode-opt-server">
+                <!-- Mode « serveur pur » masqué (dev-only) : voir le commentaire de ALERT_MODES dans js/alerts.js -->
+                <label class="alert-mode-option dev-only" id="alert-mode-opt-server">
                     <input type="radio" name="alert-mode" value="server" onchange="onAlertModeChange('server')">
                     <span><b id="alert-mode-name-server" class="alert-mode-name"></b><span class="alert-mode-details"><span id="alert-mode-desc-server" class="alert-mode-desc"></span> <b id="alert-mode-cond-server" class="alert-mode-cond"></b><span id="alert-mode-rows-server" class="alert-mode-rows" aria-live="polite"></span></span></span>
                 </label>
@@ -2230,8 +2231,7 @@
         // FIN 8d. SYSTÈME DE MESSAGES JSON
         // ============================================================
 
-        // Permission et état des notifications (requestNotificationPermission, getNotifStatusLabel,
-        // isIOSDevice, isPWAInstalled, getIosLineText, getNotifParenText) → voir js/alerts.js
+        // Permission et état des notifications (requestNotificationPermission, isIOSDevice, isPWAInstalled) → voir js/alerts.js
 
         // ALERTES LOCALES (cancelAlerts, scheduleAlerts, playDueWaves) → voir js/alerts-local.js
 
@@ -4494,9 +4494,11 @@
                 sendToGoatCounter('DailyUser-' + channel.split('-')[0] + '-TOTAL');
             }
 
-            // 2c. Alerte active réglée dans les paramètres
+            // 2c. Alerte active réglée dans les paramètres, avec son mode (beta.28 : remplace DailyUser-alertON).
+            // Le mode « server » (développeur seulement) n'est pas compté.
             if (settings && Array.isArray(settings.alerts) && settings.alerts.some(a => a.enabled)) {
-                sendToGoatCounter('DailyUser-alertON');
+                const alertMode = getAlertMode();
+                if (alertMode === 'local' || alertMode === 'mixed') sendToGoatCounter('DailyUser-alertON-' + alertMode);
             }
 
             // 2d. Taille du localStorage — un seul palier envoyé (le plus haut atteint), pour
@@ -4647,6 +4649,7 @@
         // Si une période est déjà active au démarrage (rechargement, retour sur l'app),
         // reprogramme les alertes depuis son heure de début réelle.
         // Le SW ignorera les vagues dont le moment est déjà passé.
+        closeIdleNotifications(); // notification d'attente restée affichée (voir sw.js showNothingDue)
         // Démarrage à froid : aucun événement « retour visible » ne se produit, donc le rattrapage des vagues dues
         // (app fermée ou sans réseau) est joué ici, comme dans catchUpAlertsOnVisible(), avant la reprogrammation.
         if (state.activeType !== null && state.startTime !== null) {

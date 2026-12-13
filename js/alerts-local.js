@@ -246,16 +246,18 @@ function resetInactivityTimer() {
     }
 }
 
+// Activités qui repoussent la pseudo-veille. 'input' et 'keydown' couvrent la saisie au clavier virtuel (keypress n'y est
+// pas fiable) ; la phase de capture laisse passer le défilement des zones internes (scroll ne remonte pas jusqu'au document).
+const INACTIVITY_ACTIVITIES = ['mousedown', 'mousemove', 'keydown', 'input', 'touchstart', 'scroll'];
+
 function startInactivityDetection() {
-    const activities = ['mousedown', 'mousemove', 'keypress', 'touchstart', 'scroll'];
-    activities.forEach(type => document.addEventListener(type, resetInactivityTimer, { passive: true }));
+    INACTIVITY_ACTIVITIES.forEach(type => document.addEventListener(type, resetInactivityTimer, { passive: true, capture: true }));
     resetInactivityTimer();
 }
 
 function stopInactivityDetection() {
     clearTimeout(inactivityTimer);
-    const activities = ['mousedown', 'mousemove', 'keypress', 'touchstart', 'scroll'];
-    activities.forEach(type => document.removeEventListener(type, resetInactivityTimer));
+    INACTIVITY_ACTIVITIES.forEach(type => document.removeEventListener(type, resetInactivityTimer, { capture: true }));
     // On cache la veille si elle était affichée
     document.getElementById('sleep-overlay').classList.add('hidden');
 }
@@ -265,7 +267,16 @@ function stopInactivityDetection() {
 // Le rattrapage lui-même est playDueWaves() (règle unique, voir plus haut) ; ici on la lance puis
 // on reprogramme les vagues futures. Les vagues couvertes sont marquées « jouées », pour qu'un autre
 // canal (serveur) ne les rejoue pas.
+// Ferme une notification « PacingCount » d'attente restée affichée (Android : voir showNothingDue dans sw.js).
+async function closeIdleNotifications() {
+    try {
+        const registration = await navigator.serviceWorker.ready;
+        (await registration.getNotifications({ tag: 'pacing-idle' })).forEach(n => n.close());
+    } catch (e) { /* sans importance : nettoyage de secours */ }
+}
+
 async function catchUpAlertsOnVisible() {
+    closeIdleNotifications();
     syncServerPlan(); // horaires du serveur remis à jour au retour (sans effet en mode hors ligne)
     renderAlertModeUI(); // autorisation de notifications relue (retirée ou accordée dans les réglages du système)
 

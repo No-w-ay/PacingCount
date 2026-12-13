@@ -291,7 +291,7 @@
         DailyUser-webview-TOTAL
         DailyUser-browser-{Chrome, Safari, Samsung, Firefox, Brave, Opera}  (Other exclu du détail)
         DailyUser-browser-TOTAL
-        DailyUser-alertON
+        DailyUser-alertON-{local|mixed}  (beta.28 : remplace DailyUser-alertON ; mode « server » développeur non compté)
         DailyUser-{PacingCountStandard|UZLeuven2018}  (profil prédéfini actif ; un seul des deux)
         DailyUser-custom-{N}-types  (beta.31 : profil personnalisé ; N = nombre de types actifs, 1 à 6 ; aucun libellé envoyé.
                                       Le détail DailyUser-Custom-{ids+libellés} reste désactivé : SEND_DAILY_CUSTOM_PROFILE_EVENT = false)

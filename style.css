@@ -1828,6 +1828,10 @@
          font-size: 0.82rem;
      }
      .alert-mode-option.chosen .alert-mode-details { display: block; }
+     /* Option masquée (serveur pur, .dev-only) : .alert-mode-option (flex) est déclaré plus loin que .dev-only et l'emporterait ;
+        en mode développeur elle reste une ligne flex, pas un bloc */
+     .alert-mode-option.dev-only { display: none; }
+     body.dev-mode .alert-mode-option.dev-only { display: flex; }
      .alert-mode-desc { opacity: 0.8; }
      .alert-mode-cond { color: rgba(255, 255, 255, 0.85); }
      .alert-mode-btn {

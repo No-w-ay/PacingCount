@@ -168,9 +168,6 @@ function toggleAlertModalType(id) {
 
 // Ouvre le modal pour ajouter (idx=-1) ou éditer (idx≥0) une alerte
 function openAlertModal(idx) {
-    if (idx === -1) {
-        alert(t('alertDevWarning', { notifParen: getNotifParenText(), iosLine: getIosLineText() }));
-    }
     // Modifier une alerte dont tous les types sont inactifs est refusé (le menu ne les listerait
     // pas, et l'enregistrement produirait une alerte sans type valide) — elle reste supprimable.
     if (idx !== -1) {
@@ -368,15 +365,6 @@ async function requestNotificationPermission() {
     }
 }
 
-// Retourne un texte lisible décrivant l'état actuel de la permission notif,
-// pour affichage dans alertDevWarning (clé {status}).
-function getNotifStatusLabel() {
-    if (!('Notification' in window)) return t('notifStatusUnsupported');
-    if (Notification.permission === 'granted') return t('notifStatusGranted');
-    if (Notification.permission === 'denied') return t('notifStatusDenied');
-    return t('notifStatusDefault');
-}
-
 // Détecte iOS/iPadOS (iPadOS 13+ se présente comme "MacIntel" avec support tactile)
 function isIOSDevice() {
     const ua = navigator.userAgent;
@@ -388,20 +376,6 @@ function isIOSDevice() {
 function isPWAInstalled() {
     return window.navigator.standalone === true
         || window.matchMedia('(display-mode: standalone)').matches;
-}
-
-// Construit la ligne iOS pour alertDevWarning — 1er tiret, vide si pas sur iOS (clé {iosLine})
-function getIosLineText() {
-    if (!isIOSDevice()) return '';
-    const status = isPWAInstalled() ? t('iosInstallDone') : t('iosInstallTodo');
-    return `- ${t('iosLineLabel')} : ${status}\n`;
-}
-
-// Construit la parenthèse de statut notif — masquée si iOS et pas encore installé
-// (le 1er tiret l'indique déjà, pas la peine de la répéter ici)
-function getNotifParenText() {
-    if (isIOSDevice() && !isPWAInstalled()) return '';
-    return ` (${getNotifStatusLabel()})`;
 }
 
 
@@ -564,6 +538,10 @@ function buildReminderText(config, wave) {
 // - mixed : comme local, plus synchronisation des horaires avec le serveur ; le Wake Lock n'est tenu que
 //   tant que le serveur n'a pas confirmé (voir scheduleAlerts).
 // - server : ni minuterie ni Wake Lock, la page ne joue rien ; seul le serveur réveille l'appareil.
+//   Ce mode est CONSERVÉ dans le code mais MASQUÉ dans l'interface (option .dev-only, visible seulement en mode
+//   développeur) : le mode mixte le remplace pour les utilisateurs. Non déployé avant son masquage, donc aucune migration.
+//   Si le mode enregistré est « server » et que le mode développeur est ensuite désactivé, aucun mode n'apparaît coché
+//   mais l'appareil continue de se comporter en mode serveur (limite connue, assumée : cas du seul développeur).
 // Synchronisation avec le serveur et état (pushSyncStatus) : js/alerts-server.js.
 // ============================================================
 

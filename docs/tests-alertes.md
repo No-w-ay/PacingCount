@@ -40,6 +40,7 @@ simAlert({ mode: 'local', perm: 'denied' })                // à réactiver dans
 simAlert({ mode: 'local' })                                // ✔ Fonctionnel
 
 // ----- Mode Serveur autorisé (recommandé) -----
+// (le mode « Réveil serveur pur » est masqué depuis la beta.28 : visible seulement en mode développeur)
 simAlert({ ios: true, inst: false })                       // iOS : installer l'app
 simAlert({ ios: true, notif: false })                      // iOS 16.4+ nécessaire
 simAlert({ notif: false })                                 // notifications non disponibles
@@ -79,3 +80,18 @@ Windows Chrome (rapide) : parcours 1 en mode Hors ligne, et parcours 2 en mixte 
 - Parcours 1 et 3 : OK. Parcours 2 : la notification « PacingCount » du show-then-close est restée une fois affichée (Android) ; défaut mineur gardé en observation (renforcement possible : délai avant fermeture, nettoyage au démarrage).
 - Parcours 4 (autorisation retirée dans les réglages Android) : la croix n'apparaît qu'après un clic sur « Test notif immédiate » ou un rechargement ; après réautorisation, rien ne s'affiche tant que l'app n'est pas redémarrée. **Limite acceptée** (voir `docs/alertes-serveur.md` §10–11).
 - **À refaire en beta.27, avec les logs de la console** : retirer l'autorisation dans les réglages du téléphone, cliquer sur « Test notif immédiate » → noter les lignes `[Test notif] …` (« showNotification refusée » ou « résolue, notifications visibles : N ») et, après réautorisation sans redémarrage, les mêmes lignes. Même test sur iOS si possible.
+
+## Observations de test (2026-12-13, beta.27) et corrections beta.28
+- Titres (« Rappel n/total », « Rattrapage … ») : bons sur Android.
+- Parcours 2 : la notification « PacingCount » du show-then-close est **restée affichée** (3e observation, Android). Beta.28 : fermeture après 2 s + nettoyage de secours. **À refaire** : même scénario (supprimer l'alerte hors ligne, laisser le push arriver app fermée) → aucune notification ne doit rester ; noter si un bref éclair est visible.
+- Autorisation retirée avec une alerte programmée : la notification suivante n'arrive pas, le log du service worker dit `Affichage REFUSÉ … No notification permission has been granted` et la croix apparaît dans « Mode des alertes » (comportement voulu, limite documentée). Retards réels des minuteries locales : 4 et 13 ms.
+- Pseudo-veille pendant la saisie dans le journal (clavier virtuel) : corrigée en beta.28 (`input`, `keydown`, `scroll` en capture). **À refaire** : taper une note de plusieurs lignes avec une alerte en attente (Wake Lock tenu) → l'overlay noir ne doit pas apparaître pendant la saisie ; il revient ~20 s après la dernière activité.
+
+## Test iOS à envoyer à un testeur (≈ 10 min, iPhone sous iOS 16.4 ou plus)
+1. Dans Safari, ouvre l'adresse de l'application, touche « Partager », puis « Sur l'écran d'accueil ». Ouvre ensuite l'application **depuis l'icône** (pas depuis Safari).
+2. Réglages → « Mode des alertes » : choisis « Réveil serveur autorisé (recommandé) » et touche « Autoriser » quand l'application demande les notifications. Note le texte affiché (il devrait finir par « Fonctionnel »).
+3. Réglages → « Alertes de périodes » → « Ajouter une alerte » : seuil 1 min, intervalle 1 min, 3 rappels, un type de période au choix.
+4. Onglet « Mesure » : démarre la période correspondante, **ferme complètement l'application** (glisse vers le haut), verrouille l'écran et attends 4 min.
+5. Note : les notifications reçues (heure, titre, texte), si elles ont fait du bruit, et si une notification « PacingCount » sans texte est restée affichée.
+6. Rouvre l'application et note s'il y a une notification « Rattrapage… ».
+7. Envoie la version d'iOS, la version de l'application (Réglages → À propos) et tes notes.

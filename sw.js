@@ -1,6 +1,6 @@
 //sw.js v0.3 alertes (à partir de index_v0.9.21-x)
 
-const CACHE_NAME = 'PacingCount-v0.9.30-beta.27'; // MANUELLEMENT : synchroniser le numéro qui suit PacingCount-v avec APP_VERSION dans index.html
+const CACHE_NAME = 'PacingCount-v0.9.30-beta.28'; // MANUELLEMENT : synchroniser le numéro qui suit PacingCount-v avec APP_VERSION dans index.html
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -273,13 +273,25 @@ async function handleSubscriptionChange() {
 
 // Push sans rien à jouer. Le navigateur exige d'afficher quelque chose à chaque push (userVisibleOnly).
 // Une fenêtre de l'app visible : Chrome n'exige rien, on n'affiche rien (la page gère ses alertes).
-// Sinon : notification sans son, fermée aussitôt (à valider sur appareils, iOS compris).
+// Sinon : notification sans son, fermée après un court délai (observé Android : fermée aussitôt, elle restait affichée,
+// la fermeture arrivant avant la fin de l'affichage). Nettoyage de secours : toute notification d'attente encore là est
+// fermée avant d'en afficher une autre, et par la page au démarrage / retour au premier plan (closeIdleNotifications).
+// À valider sur iOS.
+const IDLE_NOTIF_TAG = 'pacing-idle';
+const IDLE_NOTIF_CLOSE_DELAY_MS = 2000;
+
+async function closeIdleNotifications() {
+  const shown = await self.registration.getNotifications({ tag: IDLE_NOTIF_TAG });
+  shown.forEach(n => n.close());
+}
+
 async function showNothingDue() {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   if (windows.some(c => c.visibilityState === 'visible')) return;
-  await self.registration.showNotification('PacingCount', { tag: 'pacing-idle', silent: true, icon: './icon-192.png' });
-  const shown = await self.registration.getNotifications({ tag: 'pacing-idle' });
-  shown.forEach(n => n.close());
+  await closeIdleNotifications();
+  await self.registration.showNotification('PacingCount', { tag: IDLE_NOTIF_TAG, silent: true, icon: './icon-192.png' });
+  await new Promise(resolve => setTimeout(resolve, IDLE_NOTIF_CLOSE_DELAY_MS)); // le push event reste actif (waitUntil)
+  await closeIdleNotifications();
 }
 
 // Au toucher de la notification : ramène l'app au premier plan (ou l'ouvre si elle est fermée).
