@@ -2,6 +2,17 @@
 
 Cet historique présente une sélection des principales versions publiées sur `main`, de la plus récente à la plus ancienne. Chaque entrée résume ce qui a changé **depuis la version documentée précédente** : les versions intermédiaires ne sont pas détaillées. Les dates indiquées correspondent à la publication sur `main`.
 
+## 0.9.30
+
+### 0.9.30-beta.28 — 13 décembre 2026
+
+- Refonte des alertes de périodes : une alerte peut porter sur plusieurs types de périodes. Quand plusieurs alertes ont été manquées, un seul rattrapage regroupé est affiché. Les titres de notifications sont plus courts (« Rappel 1/3 ») et toucher une notification ouvre l'application. Créer ou modifier une alerte sur une période déjà longue ne déclenche plus un rattrapage démesuré.
+- Ajout du cadre « Mode des alertes » (Réglages) : « Hors ligne » (l'application doit rester au premier plan) ou « Réveil serveur autorisé » (recommandé), où un petit serveur réveille l'application pour que les alertes arrivent même application fermée. Le cadre indique si la configuration est fonctionnelle (notifications autorisées, installation sur iOS, serveur joignable).
+- Ajout du cadre légal : conditions d'utilisation et politique de confidentialité (FR, EN, NL) et licence, consultables depuis À propos (Réglages).
+- Contrôle automatique des mises à jour au retour au premier plan (au plus une fois par jour), pour les applications gardées en mémoire pendant des semaines. Rien n'est appliqué sans action de l'utilisateur.
+- Graphe d'évolution : la durée affichée et l'échelle verticale choisies sont mémorisées. Dans l'Historique, les repères d'événements restent visibles même quand la légende est masquée.
+- Source : [PR #30](https://github.com/No-w-ay/PacingCount/pull/30) et [PR #31](https://github.com/No-w-ay/PacingCount/pull/31).
+
 ## 0.9.29
 
 ### 0.9.29-beta.42 — 26 octobre 2026
