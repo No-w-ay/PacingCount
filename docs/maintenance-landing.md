@@ -6,6 +6,9 @@ Note interne de travail (le dépôt est public : rien de personnel ici). La bran
 - Outil de **communication et de promotion**, pas un document juridique : il n'a pas besoin d'être aussi précis que `legal.txt`, mais ne doit contenir ni incohérence importante avec lui, ni promesse plus forte que ce que fait l'application.
 - Pas de numéro de version à incrémenter sur cette branche.
 
+## Chantier en cours
+Blog et structure multilingue : voir `chantier-blog-et-langues.md` (décisions, passes, checklist de publication). La section « Structure » ci-dessous décrit l'état actuel ; elle sera mise à jour à la passe A.
+
 ## Structure
 - `index.html` autonome (HTML + CSS + JS en ligne). Images et captures dans le même dossier. `_headers`, `sitemap.xml`, fichiers de vérification des moteurs de recherche.
 - **Trois langues** : chaque texte existe en `data-fr`, `data-en` et `data-nl` ; la visibilité dépend de l'attribut `lang` de `<html>` (choix mémorisé dans `localStorage`, sinon langue du navigateur). Toute nouvelle phrase doit exister dans les trois langues.
