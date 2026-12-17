@@ -209,4 +209,4 @@ Refonte en beta.24 à 28 : l'ancien tableau `<table>` (fenêtre de 2 mois, flèc
 - Glisser-coche horizontal (V2 du tableau), indicateur « jour non rempli » sur le bouton 📝 (pas de clignotement : le langage visuel du projet est couleur/opacité).
 - Extension à d'autres tags (`numeric`…), suggestion « héritage de la veille » (uniquement visuelle), modes `scale` / `choice`.
 - Relire les textes EN/NL de `day_ok` et des descriptions d'info-bulle (traduits par Claude).
-- Petits nettoyages : clé `dailyEventsDateHeader` jamais utilisée (3 occurrences dans `js/translations.js`), commentaire CSS faux sur le z-index (480 est *au-dessus* d'Évolution à 450), incohérence 80 / 5000 caractères.
+- Petits nettoyages : clé `dailyEventsDateHeader` supprimée en 0.9.31-beta.1 (le commentaire CSS du z-index était déjà juste) ; reste l'incohérence 80 / 5000 caractères (R8, voir `TODO.md`).

@@ -8,6 +8,7 @@
 - **Mode manuel** : bouton « Vérifier mise à jour » dans les Réglages (`openUpdateModal()`). Il cherche un nouveau SW et affiche seulement les versions, le conseil d'export et les boutons — **jamais le texte du JSON** (le modal n'a donc pas de « partie centrale » : c'est normal). Ce comportement pourrait être revu plus tard (afficher aussi le texte).
 - Un message `update` n'est montré **que si un SW est en attente** ; sinon il est sauté sans aucun log. Le rattrapage de la beta.19 relance `checkMessages()` quand le nouveau SW passe en `installed` (jugé efficace à l'usage).
 - Le bandeau « Mise à jour disponible — relancez l'app », envisagé un temps, est abandonné.
+- **Log de console `[Messages] Modal affiché`** (depuis 0.9.31-beta.1) : la mention « — BLOQUANT » n'apparaît que pour un message bloquant ; son absence signifie « non bloquant ». `isBlocking` peut valoir `false`, `''` (`blockAfter` vide) ou `undefined` (champ absent) : trois valeurs falsy, volontairement non distinguées.
 
 ## 2. Règle de réaffichage d'un message `update` non bloquant (beta.31)
 

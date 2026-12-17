@@ -182,8 +182,8 @@ function recordInstallPromptDismiss() {
 // ============================================================
 // 1d. SPLASH D'INSTALLATION PWA (Bloc 3)
 // Construit dynamiquement au moment de l'affichage — jamais présent dans le DOM
-// sinon. Pas encore appelé automatiquement au démarrage (voir Bloc 4 — séquencement
-// avec checkMessages()) ; testable manuellement via showInstallSplash() en console.
+// sinon. Appelé au démarrage par checkAndShowInstallSplash() (séquence : splash >
+// toasts > message JSON, voir index.html) ; testable aussi via showInstallSplash() en console.
 // ============================================================
 
 const INSTALL_SPLASH_SHOW_SLOGAN = true; // passer à false pour retirer le slogan sans autre changement
@@ -326,10 +326,6 @@ function renderInstallSplashButtonScreen() {
             `;
 }
 
-// Splash 2 — instructions, toujours atteint depuis Splash 1 (bouton). "Retour" y ramène
-// (pas de dismiss enregistré, navigation interne). Tier C ajoute un second bouton
-// "J'ai pu suivre ces instructions" qui mène au Splash 3 auto-déclaré — aucune détection
-// automatique n'existant sur iOS. Plus d'export CSV ici : déplacé au Splash 3 (désencombre).
 // Construit le bloc "titre + étapes" — partagé entre le splash plein écran et la carte
 // Réglages. Le contenu ne vit qu'ici ; chaque appelant garde sa propre mise en scène
 // autour (plein écran vs carte compacte, export en ligne ou non), pour que le contenu
@@ -356,6 +352,10 @@ function buildInstallStepsHTML(tier) {
                 </div>`;
 }
 
+// Splash 2 — instructions, toujours atteint depuis Splash 1 (bouton). "Retour" y ramène
+// (pas de dismiss enregistré, navigation interne). Tier C ajoute un second bouton
+// "J'ai pu suivre ces instructions" qui mène au Splash 3 auto-déclaré — aucune détection
+// automatique n'existant sur iOS. Plus d'export CSV ici : déplacé au Splash 3 (désencombre).
 function renderInstallSplashInstructions(tier) {
     const body = document.getElementById('install-splash-body');
     if (!body) return;

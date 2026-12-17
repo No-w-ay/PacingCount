@@ -7,7 +7,7 @@
 
 Version à numéro propre (hypothèse de travail `0.9.31-beta.1`, à confirmer). Petites passes testables, une version par passe de code livrée.
 1. **Passe 0 — documentation seule** (ce plan ; ni `APP_VERSION` ni `CACHE_NAME`).
-2. **Passe 1 — nettoyages cosmétiques** (liste dans « Court terme » ; plus de 4 modifications : patch).
+2. **Passe 1 — nettoyages cosmétiques** : **faite en 0.9.31-beta.1** (à tester ; voir « Fait récemment »).
 3. **Passe 2 — rappel de sauvegarde** (voir « Court terme »). À cadrer avant de coder.
 4. **Passe 3 — aide contextuelle** : message « couvrir les 24 h » (types de périodes, profils personnalisés compris) + info (i) sur la page Mesure (voir « Ergonomie / look »). À cadrer avant de coder.
 5. **Passe 4 — écrasement de périodes** : mise en évidence à la création / modification manuelle (voir « Ergonomie / look »).
@@ -37,7 +37,6 @@ Version à numéro propre (hypothèse de travail `0.9.31-beta.1`, à confirmer).
 - **Événements GoatCounter de la première publication** : ne pas multiplier les types ; « Malade » est inactif par défaut (donc aucun `Daily-event-2` tant qu'un utilisateur ne l'active pas — pas d'interface pour l'instant).
 - **Détail des éléments invalides à l'import** (idée, avec [+] sous « N élément(s) ignoré(s) ») : à reconsidérer lors d'une évolution de la structure du fichier. Les anciens fichiers de test (MPE 3 états → présence, `malade` → `sick`) donnent des éléments invalides : **aucune conversion**, ce sont des données de test.
 - Couleur du bouton Exporter incohérente : bleu dans Historique, jaune ailleurs (modals). Pas encore de décision.
-- **Prochaine release (passe 1).** Nettoyages cosmétiques sans risque : commentaire CSS faux sur le `z-index` de l'overlay du tableau (480 est *au-dessus* d'Évolution à 450) ; clé de traduction `dailyEventsDateHeader` jamais utilisée ; indentation et ancien `addAll` commenté dans `sw.js` ; log `[Messages] Modal affiché … bloquant:` qui affiche une chaîne vide au lieu de `false` quand le message n'a pas de `blockAfter` (`isBlocking` vaut `undefined` : correctif d'une ligne, `!!(…)`, aux deux endroits où `isBlocking` est calculé ; sans effet sur le comportement).
 - **Réévaluer `STORAGE_WARN_RATIO = 0.90`** (toast à 4,5 Mo : marge de réaction courte). Voir `docs/optimisation-stockage-performance.md`.
 
 ## Chantier : séquence de démarrage (lot 1 codé, lot 2 à évaluer)
@@ -104,7 +103,6 @@ Voir `docs/notes-events.md`, § 3 et § 8. Tableau à défilement continu, panne
 
 Voir `docs/installation.md`, § 12.
 - Confirmer sur appareils réels : cadence par jour civil (tiers C/D) sur plusieurs jours, `intent://` depuis Facebook sur Android, détection depuis un autre réseau social, affichage EN/NL, Splash 3 après installation par le menu du navigateur.
-- Nettoyage cosmétique de commentaires dans `js/install.js` : en-tête de la section 1d obsolète (« pas encore appelé… Bloc 4 »), bloc « Splash 2 » placé au-dessus de `buildInstallStepsHTML()`.
 - Idée : paramètres UTM sur les liens postés sur Facebook, pour mesurer l'impact indépendamment du navigateur.
 
 ## Stockage & performance
@@ -155,6 +153,8 @@ Voir `docs/optimisation-stockage-performance.md`.
 - Mettre à jour la couleur `--beige-light: #e0c896` si besoin (valeur de départ, jamais affinée).
 
 ## Fait récemment (mémoire courte)
+
+0.9.31-beta.1 (2026-12-16) : nettoyages cosmétiques sans effet visible. Log `[Messages] Modal affiché` : la mention « — BLOQUANT » n'apparaît que si le message est bloquant ; clé `dailyEventsDateHeader` supprimée (FR/EN/NL) ; ancien `addAll` commenté de `sw.js` supprimé ; deux commentaires de `js/install.js` corrigés (en-tête de la section 1d, bloc « Splash 2 » replacé). Le commentaire CSS du `z-index` et le commentaire de fin d'`index.html` étaient déjà justes ; aucun défaut d'indentation trouvé dans `sw.js`.
 
 Beta.24 à 28 (2026-12) : pastilles d'événements de l'Historique toujours visibles (indépendantes de la légende, remontées de 3 px) ; Évolution : palier et mode Y conservés après rechargement, date de fin suivant le dernier jour ; **contrôle automatique de mise à jour** au retour au premier plan (lot 1 du chantier démarrage, `docs/demarrage.md` § 8.1) ; refonte des alertes de périodes (plusieurs types par alerte, rattrapage regroupé, cadre « Mode des alertes ») ; cadre légal. Release publiée (beta.28) : anciens points « Publier » et « Landing page » clos.
 

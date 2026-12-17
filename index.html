@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.28"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.31-beta.1"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -2052,7 +2052,7 @@
             }
 
             document.getElementById('messageModal').style.display = 'flex';
-            console.log(`[Messages] Modal affiché — type:${msg.type} id:${msg.id} bloquant:${isBlocking}`);
+            console.log(`[Messages] Modal affiché — type:${msg.type} id:${msg.id}${isBlocking ? ' — BLOQUANT' : ''}`);
         }
 
 

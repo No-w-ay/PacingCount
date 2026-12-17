@@ -27,7 +27,6 @@ const translations = {
         eventStateYes: "Oui", eventStateNo: "Non",
         dailyEventsButtonTitle: "Événements journaliers",
         dailyEventsTitle: "Saisie journalière",
-        dailyEventsDateHeader: "Date",
         dailyEventsToday: "Aujourd'hui",
         dailyEventsTodayBtn: "Ajd ⬆", // libellé court du bouton d'en-tête (même flèche que dans Résultats)
         dailyEventsBackToToday: "Retour à aujourd'hui",
@@ -352,7 +351,6 @@ const translations = {
         eventStateYes: "Yes", eventStateNo: "No",
         dailyEventsButtonTitle: "Daily events",
         dailyEventsTitle: "Daily input",
-        dailyEventsDateHeader: "Date",
         dailyEventsToday: "Today",
         dailyEventsTodayBtn: "Today ⬆",
         dailyEventsBackToToday: "Back to today",
@@ -650,7 +648,6 @@ const translations = {
         eventStateYes: "Ja", eventStateNo: "Nee",
         dailyEventsButtonTitle: "Dagelijkse gebeurtenissen",
         dailyEventsTitle: "Dagelijkse invoer",
-        dailyEventsDateHeader: "Datum",
         dailyEventsToday: "Vandaag",
         dailyEventsTodayBtn: "Vandaag ⬆",
         dailyEventsBackToToday: "Terug naar vandaag",
