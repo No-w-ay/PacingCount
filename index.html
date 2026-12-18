@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.31-beta.1"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.31-beta.2"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -204,6 +204,22 @@
                     <input type="radio" name="alert-mode" value="mixed" onchange="onAlertModeChange('mixed')">
                     <span><b id="alert-mode-name-mixed" class="alert-mode-name"></b><span class="alert-mode-details"><span id="alert-mode-desc-mixed" class="alert-mode-desc"></span> <b id="alert-mode-cond-mixed" class="alert-mode-cond"></b><span id="alert-mode-rows-mixed" class="alert-mode-rows" aria-live="polite"></span></span></span>
                 </label>
+            </div>
+        </div>
+
+        <!-- Rappel de sauvegarde (js/import-export.js, section 19b) : propose d'exporter, ne sauvegarde jamais seul -->
+        <div class="settings-group">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                <label id="label-backup-reminder" style="font-weight:bold;">Rappel de sauvegarde</label>
+                <button id="backup-reminder-toggle" class="type-toggle-btn active" style="--toggle-color: var(--green);"
+                    onclick="toggleBackupReminder()">ON</button>
+            </div>
+            <div id="backup-reminder-row" style="line-height:2.6;">
+                <span id="backup-reminder-before"></span>
+                <input type="number" id="backup-reminder-days" min="1" step="1" inputmode="numeric"
+                    style="display:inline-block; width:64px; margin:0 4px; vertical-align:middle;"
+                    onchange="onBackupReminderDaysChange()">
+                <span id="backup-reminder-after"></span>
             </div>
         </div>
 
@@ -573,6 +589,37 @@
         </div>
     </div>
 
+    <!-- Modal du rappel de sauvegarde (js/import-export.js, section 19b) : au plus une fois par jour,
+         jamais par-dessus une autre fenêtre (voir isUiBusyForUpdatePrompt) -->
+    <div id="backupReminderModal" class="modal">
+        <div class="modal-content">
+            <h3 id="backup-reminder-modal-title" style="margin-top:0;"></h3>
+            <div id="backup-reminder-modal-main">
+                <p id="backup-reminder-modal-body" style="margin:0 0 14px 0; line-height:1.6; font-size:0.95rem;"></p>
+                <div style="display:flex; gap:10px;">
+                    <button id="backup-reminder-btn-export" class="export-btn"
+                        style="margin:0; font-size:1rem; padding:12px 8px;" onclick="backupReminderExport()"></button>
+                    <button id="backup-reminder-btn-share" class="export-btn"
+                        style="margin:0; font-size:1rem; padding:12px 8px; background:var(--green);"
+                        onclick="backupReminderShare()"></button>
+                </div>
+                <p id="backup-reminder-modal-explain"
+                    style="margin:12px 0 16px 0; font-size:0.82rem; line-height:1.5; opacity:0.8;"></p>
+                <button id="backup-reminder-btn-later" onclick="closeBackupReminder()"
+                    style="width:100%; background:transparent; color:#aaa; border:1px solid #555; border-radius:6px; padding:10px 16px; font-size:0.95rem; cursor:pointer;"></button>
+                <div style="text-align:center; margin-top:12px;">
+                    <button id="backup-reminder-btn-stop" onclick="backupReminderStop()"
+                        style="background:none; border:none; color:#aaa; font-size:0.8rem; text-decoration:underline; cursor:pointer;"></button>
+                </div>
+            </div>
+            <div id="backup-reminder-modal-done" style="display:none;">
+                <p id="backup-reminder-modal-done-text" style="margin:0 0 16px 0; line-height:1.6; font-size:0.95rem;"></p>
+                <button id="backup-reminder-btn-ok" class="export-btn" style="margin:0;"
+                    onclick="closeBackupReminder()"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal de repli export manuel — navigateurs intégrés (téléchargement blob souvent bloqué) -->
     <div id="manualExportModal" class="modal">
         <div class="modal-content">
@@ -890,7 +937,13 @@
                 showStorageWarningToast();
                 window._pendingStorageWarningToast = false;
             }
-            checkMessages();
+            // Rappel de sauvegarde en dernier : la garde « interface occupée » l'écarte si un message vient
+            // d'être affiché ; il est alors repris au prochain retour au premier plan.
+            checkMessages()
+                .catch(e => console.log('[Messages] checkMessages :', e && e.message))
+                .then(() => {
+                    try { scheduleBackupReminder(); } catch (e) { console.log('[Backup] scheduleBackupReminder :', e && e.message); }
+                });
         }
 
         // Remplace localStorage.setItem dans saveState() et saveSettings()
@@ -1327,6 +1380,11 @@
         if (typeof settings.evolutionPalierId !== 'string') settings.evolutionPalierId = '3m';
         if (settings.evolutionYAxisMode !== 'zoom') settings.evolutionYAxisMode = 'full';
 
+        // Garantit les réglages du rappel de sauvegarde (js/import-export.js, section 19b) : activé, 7 jours.
+        // Champs NOUVEAUX : défauts appliqués aussi aux utilisateurs existants — décision assumée.
+        if (typeof settings.backupReminderEnabled !== 'boolean') settings.backupReminderEnabled = true;
+        if (!Number.isInteger(settings.backupReminderDays) || settings.backupReminderDays < 1) settings.backupReminderDays = BACKUP_REMINDER_DEFAULT_DAYS;
+
         // Garantit que settings.eventTags existe, et que chaque tag builtin y est présent.
         // Ajoute seulement les tags manquants (jamais d'écrasement) : couvre à la fois un nouvel
         // utilisateur et un utilisateur existant, et une future addition d'un tag builtin.
@@ -1663,13 +1721,15 @@
         let _autoUpdateTimer = null;
 
         // Vrai si un splash, un modal ou un overlay est affiché (ou la pseudo-veille) : on n'affiche alors
-        // pas de message de mise à jour par-dessus. Les modals de l'app s'ouvrent par style.display inline.
+        // pas de message de mise à jour par-dessus (ni de rappel de sauvegarde : js/import-export.js).
+        // Les modals de l'app s'ouvrent par style.display inline.
         function isUiBusyForUpdatePrompt() {
             if (document.getElementById('install-splash')) return true;
             const sleep = document.getElementById('sleep-overlay');
             if (sleep && !sleep.classList.contains('hidden')) return true;
             const ids = ['messageModal', 'updateModal', 'editModal', 'alertModal', 'importModal', 'importJsonModal',
-                'manualExportModal', 'profileModal', 'evolution-overlay', 'daily-events-overlay', 'legal-overlay'];
+                'manualExportModal', 'profileModal', 'evolution-overlay', 'daily-events-overlay', 'legal-overlay',
+                'backupReminderModal'];
             return ids.some(id => {
                 const el = document.getElementById(id);
                 return !!(el && el.style.display && el.style.display !== 'none');
@@ -2903,6 +2963,8 @@
             document.getElementById('label-alerts').innerText = t('alertsTitle');
             document.getElementById('btn-add-alert').innerText = t('alertAdd');
             renderAlertModeUI(); // mode des alertes (js/alerts.js)
+            document.getElementById('label-backup-reminder').innerText = t('titleBackupReminder');
+            renderBackupReminderSettings(); // rappel de sauvegarde (js/import-export.js)
             document.getElementById('label-csv-format').innerText = t('titleCsvFormat');
             document.getElementById('csv-format-note').innerHTML = t('csvFormatNote'); // HTML : partie en gras (texte interne, jamais saisi)
             document.getElementById('btn-export-csv-settings').innerText = t('exportCsvPartial');
@@ -4766,6 +4828,7 @@
                 // (couvre les changements sans reprogrammation : renommage d'un type, langue…)
                 refreshAlertPlanStore();
                 cancelAutoUpdateCheck(); // le contrôle de mise à jour reste dû, réarmé au retour visible
+                cancelBackupReminder();  // idem pour le rappel de sauvegarde
                 return;
             }
             console.log(`[visibilitychange] ⏱️ Début séquence retour visible`);
@@ -4773,6 +4836,8 @@
             // Contrôle automatique de mise à jour (voir scheduleAutoUpdateCheck()) : comparaison en
             // mémoire + minuteur, ne retarde rien (pas d'await) ; isolé pour ne jamais gêner la suite.
             try { scheduleAutoUpdateCheck(); } catch (e) { console.log('[Update] scheduleAutoUpdateCheck :', e && e.message); }
+            // Rappel de sauvegarde (js/import-export.js) : même principe, isolé lui aussi.
+            try { scheduleBackupReminder(); } catch (e) { console.log('[Backup] scheduleBackupReminder :', e && e.message); }
 
             // 1b. Nouveau jour détecté pendant la veille → avancer historyEndDate à aujourd'hui,
             // systématiquement (même si l'utilisateur avait navigué dans le passé) : un nouveau jour

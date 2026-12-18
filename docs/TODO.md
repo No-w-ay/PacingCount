@@ -8,7 +8,7 @@
 Version à numéro propre (hypothèse de travail `0.9.31-beta.1`, à confirmer). Petites passes testables, une version par passe de code livrée.
 1. **Passe 0 — documentation seule** (ce plan ; ni `APP_VERSION` ni `CACHE_NAME`).
 2. **Passe 1 — nettoyages cosmétiques** : **faite en 0.9.31-beta.1** (à tester ; voir « Fait récemment »).
-3. **Passe 2 — rappel de sauvegarde** (voir « Court terme »). À cadrer avant de coder.
+3. **Passe 2 — rappel de sauvegarde** : **faite en 0.9.31-beta.2** (à tester sur appareil ; voir `docs/rappel-sauvegarde.md`).
 4. **Passe 3 — aide contextuelle** : message « couvrir les 24 h » (types de périodes, profils personnalisés compris) + info (i) sur la page Mesure (voir « Ergonomie / look »). À cadrer avant de coder.
 5. **Passe 4 — écrasement de périodes** : mise en évidence à la création / modification manuelle (voir « Ergonomie / look »).
 6. **Passe 5 — légal et `welcome-v2`** : mise en page de `legal.txt` et `LICENSE`, réécriture courte de `welcome-v2` (conditions et acceptation seulement), puis activation (procédure : `docs/messages-json.md` § 5), seulement après publication de l'app et de `legal.txt` sur `main`. Relecture finale par l'auteur avant publication.
@@ -32,7 +32,6 @@ Version à numéro propre (hypothèse de travail `0.9.31-beta.1`, à confirmer).
 - **Mise en page de `LICENSE` et `legal.txt`** : améliorer et uniformiser (titre clair en tête de chaque fichier ; même structure de blocs `==== FR ====` / `==== EN ====` / `==== NL ====` ; mêmes intertitres, numérotation et conventions de rédaction ; vérifier l'affichage dans l'overlay, y compris sans repères pour `LICENSE`). **Relecture finale par l'auteur** avant publication sur `main`. Voir `docs/legal.md`. **Prochaine release (passe 5)** ; pas d'incrément de version (fichiers hors `ASSETS_TO_CACHE`).
 - **Conditions d'utilisation et confidentialité (beta.21, voir `docs/legal.md`)** : tester sur appareil (liens de « À propos », barre FR | EN | NL, ✕, hors ligne = message d'erreur seul) ; vérifier l'encodage de `legal.txt` (accents) sur Cloudflare et GitHub Pages, et le lien « brut » du README une fois `legal.txt` sur `main` ; **relecture juridique** (compétence des tribunaux, « le français fait foi » pour les néerlandophones) ; relecture du NL par un néerlandophone ; puis **activer `welcome-v2`** (procédure : `docs/messages-json.md` §5), seulement après publication de l'app et de `legal.txt`. *Décision du 2026-12-16 : la relecture juridique n'est pas une condition pour activer `welcome-v2` (prévu en passe 5 de la prochaine release) ; la relecture NL reste un point général.*
 - **Types de périodes : couvrir les 24 h** : message rappelant que l'ensemble des types doit pouvoir couvrir toutes les activités sur 24 h, y compris dans les **profils personnalisés**. À voir : où l'intégrer dans l'UI pour que ce soit logique et peu envahissant (éditeur de types / profils ? aide contextuelle, voir « Ergonomie »). **Prochaine release (passe 3)**, avec l'info (i).
-- **Rappel de sauvegarde** (export JSON) — *fusion de « Rappel automatique de sauvegarde » et de « Sauvegarde auto proposée chaque semaine »*. **Prochaine release (passe 2).** À cadrer : déclencheur (par ex. chaque semaine), intervalle, réglage on/off, mémorisation de la date du dernier export, forme du rappel (toast discret, jamais bloquant ; lien avec les toasts de stockage ; cohérent avec la bienveillance de l'app). **Contrainte** : c'est un *rappel* qui propose l'export, jamais une sauvegarde automatique (`legal.txt`, point 3 : « L'application ne fait pas de sauvegarde automatique de vos données »).
 - **Panneau d'export sur mesure** : choix de la plage temporelle et des données (périodes, notes, événements…). Pourrait accompagner une **refonte du panneau d'export CSV partiel** actuel. Piste à évaluer : permettre aussi de **supprimer** des données choisies (même sélecteur) ; sujet sensible, à cadrer avec garde-fous (export de secours proposé avant, confirmation chiffrée).
 - **Événements GoatCounter de la première publication** : ne pas multiplier les types ; « Malade » est inactif par défaut (donc aucun `Daily-event-2` tant qu'un utilisateur ne l'active pas — pas d'interface pour l'instant).
 - **Détail des éléments invalides à l'import** (idée, avec [+] sous « N élément(s) ignoré(s) ») : à reconsidérer lors d'une évolution de la structure du fichier. Les anciens fichiers de test (MPE 3 états → présence, `malade` → `sick`) donnent des éléments invalides : **aucune conversion**, ce sont des données de test.
@@ -99,6 +98,13 @@ Voir `docs/notes-events.md`, § 3 et § 8. Tableau à défilement continu, panne
 - Textes EN/NL du tag `day_ok` et des info-bulles à relire.
 - Journal d'événements avec temporalité (début/fin d'état, ex. une MPE du 23 au 26 mars) : voir « Long terme ».
 
+## Rappel de sauvegarde (0.9.31-beta.2, à confirmer par l'usage)
+
+Voir `docs/rappel-sauvegarde.md`.
+- **À tester sur appareil** (Android Chrome, puis Windows ; iOS ponctuel) : la liste du § 4 de la note, dont le partage (feuille de partage, annulation) et la garde « interface occupée ».
+- **Texte du message de mise à jour de la release** : mentionner le rappel (activé par défaut, il apparaîtra chez les utilisateurs qui n'ont jamais exporté).
+- Idées en réserve : ne pas afficher si l'écran a été touché pendant les 5 s ; partage aussi depuis le bouton Exporter de l'Historique ; déclencheur à l'ouverture de l'Historique ; cadence plus espacée après plusieurs refus.
+
 ## Installation PWA et navigateurs intégrés (terminé, à confirmer par l'usage)
 
 Voir `docs/installation.md`, § 12.
@@ -153,6 +159,8 @@ Voir `docs/optimisation-stockage-performance.md`.
 - Mettre à jour la couleur `--beige-light: #e0c896` si besoin (valeur de départ, jamais affinée).
 
 ## Fait récemment (mémoire courte)
+
+0.9.31-beta.2 (2026-12-17) : **rappel de sauvegarde** (Réglages : « Me rappeler de sauvegarder après X jours » + ON/OFF ; modal avec Exporter et Partager, au plus une fois par jour, au démarrage et au retour au premier plan, jamais par-dessus une autre fenêtre) et **partage du fichier JSON** par la feuille de partage du système ; deux événements GoatCounter (`export-json`, `share-json`). Détails, pièges et tests : `docs/rappel-sauvegarde.md`.
 
 0.9.31-beta.1 (2026-12-16) : nettoyages cosmétiques sans effet visible. Log `[Messages] Modal affiché` : la mention « — BLOQUANT » n'apparaît que si le message est bloquant ; clé `dailyEventsDateHeader` supprimée (FR/EN/NL) ; ancien `addAll` commenté de `sw.js` supprimé ; deux commentaires de `js/install.js` corrigés (en-tête de la section 1d, bloc « Splash 2 » replacé). Le commentaire CSS du `z-index` et le commentaire de fin d'`index.html` étaient déjà justes ; aucun défaut d'indentation trouvé dans `sw.js`.
 

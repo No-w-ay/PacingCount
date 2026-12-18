@@ -34,6 +34,7 @@
 - Encodage du `.txt` : à contrôler (accents) sur chaque hébergeur (Cloudflare, GitHub Pages) et pour le lien « brut » du README.
 - Le bouton retour d'Android ne ferme pas l'overlay (comme les autres overlays : pas de `pushState`).
 - Après une mise à jour sans changement de `CACHE_NAME`, les installations gardent l'ancien `aboutDisclaimer` (`translations.js` est en cache) alors que `legal.txt` est immédiat : bumper la version quand la phrase d'« À propos » change.
+- **Partage du JSON** (0.9.31-beta.2) : le fichier passe par la feuille de partage du système, destination choisie par l'utilisateur ; l'application n'envoie rien elle-même. L'événement GoatCounter `share-json` est un simple compteur d'usage (point 4). Le rappel de sauvegarde ne sauvegarde rien seul (point 3 : « L'application ne fait pas de sauvegarde automatique »).
 
 ## 5. État et suite
 - Fait : texte final FR/EN/NL, overlay, liens, `welcome-v2` préparé (inactif).

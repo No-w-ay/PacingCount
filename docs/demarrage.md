@@ -106,3 +106,6 @@ Objectif : sécuriser les mises à jour suivantes en permettant à une app jamai
 6. **Option B** : indicateur persistant sur le bouton « Vérifier mise à jour » quand un SW est en attente. **Option C** : rechargement doux après plus de 24 h d'arrière-plan. À évaluer selon les résultats du lot 1.
 7. Éventuel garde-fou si `serviceWorker.ready` ne se résout jamais (`getNewVersionFromSW()`).
 8. Matrice de scénarios (§ 6, point 2), puis orchestrateur (C7) seulement si les corrections ponctuelles ne suffisent pas.
+
+### 8.3 Ajout hors lots — rappel de sauvegarde (0.9.31-beta.2)
+Un modal de rappel de sauvegarde (`docs/rappel-sauvegarde.md`) prend la **dernière place** de la séquence : il est armé à la fin de `showStartupToasts()` (après `checkMessages()`, qu'il attend, erreur comprise) et à chaque retour visible, avec le même décalage de 5 s et la même garde `isUiBusyForUpdatePrompt()` que le contrôle automatique de mise à jour (le nouveau modal y est listé). Empêché, il n'est pas marqué comme montré et revient au prochain retour au premier plan. Ne modifie ni l'ordre des étapes ni `checkMessages()`.

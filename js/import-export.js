@@ -111,6 +111,11 @@ function buildJSONExport() {
     };
 }
 
+// Nom du fichier de l'export JSON (téléchargement et partage).
+function getJSONExportFileName() {
+    return `pacing_export_${new Date().toISOString().slice(0, 10)}.json`;
+}
+
 function exportJSON() {
     console.log("[exportJSON] Début de l'export");
     try {
@@ -121,7 +126,7 @@ function exportJSON() {
 
         a.style.display = 'none';
         a.href = url;
-        a.download = `pacing_export_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = getJSONExportFileName();
 
         document.body.appendChild(a);
         a.click();
@@ -130,11 +135,256 @@ function exportJSON() {
             URL.revokeObjectURL(url);
         }, 100);
 
+        recordJSONExport();
         if (navigator.onLine) sendToGoatCounter('export-json');
         console.log("[exportJSON] Export terminé");
     } catch (err) {
         console.error("[exportJSON] Erreur :", err);
     }
+}
+
+// ============================================================
+// 19b. RAPPEL DE SAUVEGARDE ET PARTAGE DU FICHIER JSON (0.9.31-beta.2)
+// Le rappel PROPOSE d'exporter ; l'application ne sauvegarde jamais toute seule (legal.txt, point 3).
+//   - Réglages : settings.backupReminderEnabled (booléen, activé par défaut) et
+//     settings.backupReminderDays (entier >= 1, 7 par défaut). Non exportés (propres à l'appareil).
+//   - Deux repères en localStorage (hors export) : BACKUP_LAST_EXPORT_KEY (instant du dernier export
+//     JSON réussi, par Exporter OU Partager, quel que soit le bouton d'origine) et
+//     BACKUP_REMINDER_SHOWN_KEY (instant du dernier affichage du modal : au plus un par jour calendaire).
+//   - Le rappel est dû si : réglage actif, au moins une donnée, pas déjà montré aujourd'hui, et le
+//     délai (jours calendaires depuis le dernier export, sinon depuis la plus ancienne donnée) atteint
+//     X jours. Le jour n'est marqué que quand le modal est réellement affiché : s'il est empêché,
+//     il reste dû et revient au prochain retour au premier plan ; « Plus tard » veut dire demain.
+//   - Déclencheurs : fin de la séquence de démarrage (showStartupToasts) et chaque retour visible
+//     (scheduleBackupReminder() : une comparaison, au plus un minuteur de ~5 s). Au moment d'afficher,
+//     la garde isUiBusyForUpdatePrompt() (index.html) refuse tout affichage par-dessus une autre fenêtre.
+//   - Partage : feuille de partage du système (Web Share, fichier). Exige un clic de l'utilisateur et
+//     un appareil qui accepte le fichier : sinon le bouton Partager n'est pas proposé.
+// Test en console : localStorage.setItem('lastExportJSONAt', String(Date.now() - 8 * 86400000));
+//                   localStorage.removeItem('backupReminderShownAt'); scheduleBackupReminder();
+// ============================================================
+const BACKUP_REMINDER_DEFAULT_DAYS = 7;
+const BACKUP_REMINDER_DELAY_MS = 5000;               // décalage après le retour au premier plan
+const BACKUP_LAST_EXPORT_KEY = 'lastExportJSONAt';
+const BACKUP_REMINDER_SHOWN_KEY = 'backupReminderShownAt';
+let _backupReminderTimer = null;
+let _jsonShareBusy = false;
+
+function readStoredTimestamp(key) {
+    try {
+        const n = parseInt(localStorage.getItem(key), 10);
+        return Number.isFinite(n) && n > 0 ? n : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function writeStoredTimestamp(key) {
+    try {
+        localStorage.setItem(key, String(Date.now()));
+    } catch (e) {
+        console.log(`[Backup] ${key} non mémorisé :`, e && e.message); // sans gravité : le rappel reviendra
+    }
+}
+
+// Appelée après un export JSON réussi (téléchargement déclenché, ou partage abouti).
+function recordJSONExport() {
+    writeStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
+}
+
+// Vrai si l'appareil accepte de partager un fichier JSON (feuille de partage du système).
+function canShareJSONFile() {
+    try {
+        if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || typeof File !== 'function') return false;
+        return !!navigator.canShare({ files: [new File(['{}'], 'test.json', { type: 'application/json' })] });
+    } catch (e) {
+        return false;
+    }
+}
+
+// Partage le fichier JSON. À appeler directement depuis un clic (geste utilisateur exigé : rien
+// d'asynchrone avant navigator.share). Retourne true si l'export a abouti, false s'il a été annulé
+// (l'appelant garde alors son modal ouvert). Si le partage est impossible, repli sur l'export classique.
+async function shareJSON() {
+    if (_jsonShareBusy) return false; // un partage est déjà en cours : pas de second appel
+    _jsonShareBusy = true;
+    console.log('[shareJSON] Début du partage');
+    try {
+        const file = new File([JSON.stringify(buildJSONExport())], getJSONExportFileName(), { type: 'application/json' });
+        if (typeof navigator.canShare !== 'function' || !navigator.canShare({ files: [file] })) {
+            console.log('[shareJSON] Partage de fichier indisponible — export classique');
+            exportJSON();
+            return true;
+        }
+        await navigator.share({ files: [file], title: 'PacingCount' });
+        recordJSONExport();
+        if (navigator.onLine) sendToGoatCounter('share-json');
+        console.log('[shareJSON] Partage terminé');
+        return true;
+    } catch (err) {
+        if (err && err.name === 'AbortError') {
+            console.log('[shareJSON] Partage annulé');
+            return false;
+        }
+        console.error('[shareJSON] Erreur — export classique :', err);
+        exportJSON();
+        return true;
+    } finally {
+        _jsonShareBusy = false;
+    }
+}
+
+// Jours calendaires entiers entre deux instants (heure locale). Math.round absorbe les jours de
+// 23 h / 25 h des changements d'heure ; aucun calcul du type « jour + 24 h ».
+function calendarDaysBetween(fromMs, toMs) {
+    const a = new Date(fromMs);
+    const b = new Date(toMs);
+    const da = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    const db = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((db - da) / 86400000);
+}
+
+function getBackupReminderDays() {
+    const n = parseInt(settings.backupReminderDays, 10);
+    return Number.isFinite(n) && n >= 1 ? n : BACKUP_REMINDER_DEFAULT_DAYS;
+}
+
+// Y a-t-il quelque chose à sauvegarder ? (période, période active, note ou événement journalier)
+function hasBackupData() {
+    return state.history.length > 0 || state.activeType !== null || Object.keys(dailyData).length > 0;
+}
+
+// Point de départ du délai : dernier export JSON, sinon début de la plus ancienne donnée.
+function getBackupReferenceTime() {
+    const last = readStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
+    if (last) return last;
+    let oldest = null;
+    state.history.forEach(p => { if (oldest === null || p.start < oldest) oldest = p.start; });
+    if (state.activeType !== null && state.startTime !== null && (oldest === null || state.startTime < oldest)) oldest = state.startTime;
+    if (oldest === null) {
+        Object.keys(dailyData).forEach(k => {
+            const ms = new Date(k + 'T00:00:00').getTime(); // clés AAAA-MM-JJ
+            if (Number.isFinite(ms) && (oldest === null || ms < oldest)) oldest = ms;
+        });
+    }
+    return oldest;
+}
+
+// Nombre de jours écoulés si le rappel est dû, sinon null.
+function getBackupReminderAge() {
+    if (!settings.backupReminderEnabled) return null;
+    const shown = readStoredTimestamp(BACKUP_REMINDER_SHOWN_KEY);
+    if (shown && new Date(shown).toDateString() === new Date().toDateString()) return null; // déjà montré aujourd'hui
+    if (!hasBackupData()) return null;
+    const ref = getBackupReferenceTime();
+    if (ref === null) return null;
+    const days = calendarDaysBetween(ref, Date.now());
+    return days >= getBackupReminderDays() ? days : null;
+}
+
+// Appelée au démarrage (fin de séquence) et à chaque retour visible : une comparaison, au plus un minuteur.
+function scheduleBackupReminder() {
+    if (_backupReminderTimer) return; // déjà armé
+    if (getBackupReminderAge() === null) return;
+    _backupReminderTimer = setTimeout(runBackupReminder, BACKUP_REMINDER_DELAY_MS);
+}
+
+// Appelée quand la page quitte le premier plan : le rappel reste dû, réarmé au retour visible.
+function cancelBackupReminder() {
+    if (_backupReminderTimer) { clearTimeout(_backupReminderTimer); _backupReminderTimer = null; }
+}
+
+function runBackupReminder() {
+    _backupReminderTimer = null;
+    if (document.visibilityState !== 'visible') return;
+    const days = getBackupReminderAge();
+    if (days === null) return; // plus dû (export entre-temps, réglage coupé)
+    if (isUiBusyForUpdatePrompt()) {
+        console.log('[Backup] Rappel dû, interface occupée — au prochain retour au premier plan');
+        return;
+    }
+    showBackupReminder(days);
+}
+
+function showBackupReminder(days) {
+    const modal = document.getElementById('backupReminderModal');
+    if (!modal) return;
+    const neverExported = !readStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
+    const canShare = canShareJSONFile();
+    const ageText = neverExported
+        ? t('backupReminderBodyNever')
+        : (days === 1 ? t('backupReminderBodyOne') : t('backupReminderBodyMany', { n: days }));
+
+    document.getElementById('backup-reminder-modal-title').innerText = t('backupReminderModalTitle');
+    document.getElementById('backup-reminder-modal-body').innerText = `${ageText} ${t('backupReminderQuick')}`;
+    document.getElementById('backup-reminder-btn-export').innerText = t('backupReminderExport');
+    const shareBtn = document.getElementById('backup-reminder-btn-share');
+    shareBtn.innerText = t('backupReminderShare');
+    shareBtn.style.display = canShare ? '' : 'none';
+    document.getElementById('backup-reminder-modal-explain').innerText =
+        t(canShare ? 'backupReminderExplainShare' : 'backupReminderExplainNoShare');
+    document.getElementById('backup-reminder-btn-later').innerText = t('backupReminderLater');
+    document.getElementById('backup-reminder-btn-stop').innerText = t('backupReminderStop');
+    document.getElementById('backup-reminder-btn-ok').innerText = t('backupReminderOk');
+    document.getElementById('backup-reminder-modal-main').style.display = 'block';
+    document.getElementById('backup-reminder-modal-done').style.display = 'none';
+
+    modal.style.display = 'flex';
+    writeStoredTimestamp(BACKUP_REMINDER_SHOWN_KEY); // le jour n'est marqué que maintenant : le modal est affiché
+    console.log(`[Backup] Rappel affiché — ${neverExported ? 'jamais exporté' : 'dernier export il y a ' + days + ' j'}, partage ${canShare ? 'proposé' : 'indisponible'}`);
+}
+
+function closeBackupReminder() {
+    const modal = document.getElementById('backupReminderModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function backupReminderExport() {
+    exportJSON();
+    closeBackupReminder();
+}
+
+async function backupReminderShare() {
+    if (await shareJSON()) closeBackupReminder(); // annulé : le modal reste ouvert
+}
+
+function backupReminderStop() {
+    settings.backupReminderEnabled = false;
+    safeSave('pacingSettings', JSON.stringify(settings));
+    renderBackupReminderSettings();
+    document.getElementById('backup-reminder-modal-done-text').innerText = t('backupReminderStopped');
+    document.getElementById('backup-reminder-modal-main').style.display = 'none';
+    document.getElementById('backup-reminder-modal-done').style.display = 'block';
+}
+
+// --- Réglages : ligne « Me rappeler de sauvegarder après X jours » + ON/OFF ---
+function renderBackupReminderSettings() {
+    const btn = document.getElementById('backup-reminder-toggle');
+    if (!btn) return;
+    const on = !!settings.backupReminderEnabled;
+    btn.classList.toggle('active', on);
+    btn.innerText = on ? 'ON' : 'OFF';
+    document.getElementById('backup-reminder-before').innerText = t('backupReminderBefore');
+    document.getElementById('backup-reminder-after').innerText = t('backupReminderAfter');
+    const input = document.getElementById('backup-reminder-days');
+    input.value = getBackupReminderDays();
+    input.disabled = !on;
+    document.getElementById('backup-reminder-row').style.opacity = on ? '' : '0.5';
+}
+
+function toggleBackupReminder() {
+    settings.backupReminderEnabled = !settings.backupReminderEnabled;
+    safeSave('pacingSettings', JSON.stringify(settings));
+    renderBackupReminderSettings();
+}
+
+function onBackupReminderDaysChange() {
+    const n = parseInt(document.getElementById('backup-reminder-days').value, 10);
+    if (Number.isFinite(n) && n >= 1) {
+        settings.backupReminderDays = n;
+        safeSave('pacingSettings', JSON.stringify(settings));
+    }
+    renderBackupReminderSettings(); // valeur illisible ou < 1 : retour à la valeur précédente
 }
 
 // ============================================================

@@ -16,6 +16,7 @@
 - **Éléments de simple référence géométrique** : `pointer-events: none`.
 - **Largeur selon le texte et la police** : la mesurer plutôt que la deviner (copies hors écran `visibility: hidden` avec les **vraies classes**, retirées dans un `finally`, repli si la mesure donne 0 car un parent est `display: none`). Remesurer au changement de langue et à l'ouverture.
 - **Opacité d'une cellule** (weekend) : l'appliquer à un `<span>` du texte, pas à la cellule, sinon cadres et ombres sont atténués aussi.
+- **Tout nouveau modal ou overlay plein écran** s'ajoute à la liste de `isUiBusyForUpdatePrompt()` (`index.html`) : c'est elle qui empêche un message de mise à jour ou le rappel de sauvegarde de s'afficher par-dessus.
 
 ## Chart.js
 - **Fermetures figées** : un callback défini à la création du chart (`ticks.color`, `ticks.callback`, `afterBuildTicks`, `afterDraw`…) ne voit que le 1er rendu. Lire `this.options…` (callback `function`, pas arrow) ou une variable `window.*` réassignée à chaque rendu.
@@ -71,6 +72,7 @@
 - Une période importée passe toujours par la chaîne `applySteamroller` → `snapAdjacentBorders` → `mergeAdjacentPeriods` → `reconstructHistory`, et un compte de périodes « après import » se fait sur les fragments coupés à minuit (`splitPeriodIntoDayFragments()`), pas sur le nombre de lignes du fichier.
 - Les libellés venant d'un fichier passent par `sanitizeImportedLabel()` ; tout libellé placé dans le HTML du modal passe par `escapeHtml()`.
 - Chaque modification de `js/import-export.js` se contrôle avec le harnais (`docs/tests-import-export.md` § 6), qui exécute les vraies fonctions.
+- **Tout chemin d'export JSON** (téléchargement ou partage) appelle `recordJSONExport()` une fois l'export réussi ; sinon le rappel de sauvegarde se trompe sur la date du dernier export (`docs/rappel-sauvegarde.md`).
 
 ## Saisie et défilement
 - **Limite de longueur d'un champ** : `maxlength` seul ne suffit pas (blocage silencieux sur ordinateur, contourné par certains claviers mobiles) → troncature dans le gestionnaire `input` (curseur conservé, paires de substitution/emoji intactes) + `beforeinput` pour le retour visuel.

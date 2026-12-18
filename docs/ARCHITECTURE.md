@@ -29,7 +29,11 @@
     (`import-export.js` : exports CSV/JSON ; import CSV ; import JSON en deux écrans
     Remplacer / Fusionner ; **helpers de correspondance des types partagés** CSV et JSON :
     `normalizeTypeLabel`, `resolveTypeTarget`, `buildTypeMappingTableHTML`,
-    `analyzeTypeMapping`. Règles : `docs/notes-events.md` § 4.2)
+    `analyzeTypeMapping`. Règles : `docs/notes-events.md` § 4.2 ; **rappel de sauvegarde et partage du
+    JSON** (section 19b, 0.9.31-beta.2) : réglages `settings.backupReminderEnabled` / `backupReminderDays`,
+    clés localStorage `lastExportJSONAt` et `backupReminderShownAt` (hors export), `scheduleBackupReminder()`
+    appelée à la fin de `showStartupToasts()` et à chaque retour visible, modal `#backupReminderModal` ;
+    voir `docs/rappel-sauvegarde.md`)
   - `cf-worker/` : serveur d'alertes (Cloudflare Worker + Durable Object), déployé à part
     avec `wrangler` (voir `docs/alertes-serveur.md`). Publié par Pages comme fichiers
     statiques, jamais mis en cache par le SW ; aucun secret dedans.
@@ -301,8 +305,9 @@
                               au hasard, probabilités 1/4, 1/2, 1/4 ; tags builtin actifs ; voir docs/notes-events.md, § 3.3)
         Daily-note           (beta.28 : note de la veille non vide ; un seul envoi)
 
-        export-json | export-csv | import-json-replace | import-json-merge | import-csv-replace | import-csv-merge
-                             (beta.41 : après une exportation / importation réussie, en ligne seulement)
+        export-json | share-json | export-csv | import-json-replace | import-json-merge | import-csv-replace | import-csv-merge
+                             (beta.41 : après une exportation / importation réussie, en ligne seulement ;
+                              share-json : 0.9.31-beta.2, après un partage abouti du fichier JSON)
 
 
         8. Arbre d'installation : Splashes et cadre dans onglet Réglages
