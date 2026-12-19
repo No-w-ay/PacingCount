@@ -72,7 +72,9 @@
 - Une période importée passe toujours par la chaîne `applySteamroller` → `snapAdjacentBorders` → `mergeAdjacentPeriods` → `reconstructHistory`, et un compte de périodes « après import » se fait sur les fragments coupés à minuit (`splitPeriodIntoDayFragments()`), pas sur le nombre de lignes du fichier.
 - Les libellés venant d'un fichier passent par `sanitizeImportedLabel()` ; tout libellé placé dans le HTML du modal passe par `escapeHtml()`.
 - Chaque modification de `js/import-export.js` se contrôle avec le harnais (`docs/tests-import-export.md` § 6), qui exécute les vraies fonctions.
-- **Tout chemin d'export JSON** (téléchargement ou partage) appelle `recordJSONExport()` une fois l'export réussi ; sinon le rappel de sauvegarde se trompe sur la date du dernier export (`docs/rappel-sauvegarde.md`).
+- **Web Share de fichiers** : Chrome refuse `application/json` (`NotAllowedError`), `canShare()` ne le détecte pas : partager en `text/plain` et ne jamais retomber silencieusement sur un autre chemin (`docs/sauvegarde-export-import.md` A.2).
+- **Interrupteur ON/OFF** : tout nouvel interrupteur utilise la classe `.switch` (+ `.on`, `.switch-knob`, `style.css`), qui reproduit la pastille des alertes et du mode développeur (ceux-ci gardent leurs styles en ligne ; à regrouper seulement si on les retouche). Le bouton « ON / OFF » (`.type-toggle-btn`) est réservé aux types de périodes.
+- **Tout chemin d'export JSON** (téléchargement ou partage) appelle `recordJSONExport()` une fois l'export réussi ; sinon le rappel de sauvegarde se trompe sur la date du dernier export (`docs/sauvegarde-export-import.md`).
 
 ## Saisie et défilement
 - **Limite de longueur d'un champ** : `maxlength` seul ne suffit pas (blocage silencieux sur ordinateur, contourné par certains claviers mobiles) → troncature dans le gestionnaire `input` (curseur conservé, paires de substitution/emoji intactes) + `beforeinput` pour le retour visuel.

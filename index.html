@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.31-beta.2"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.31-beta.3"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -211,13 +211,15 @@
         <div class="settings-group">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
                 <label id="label-backup-reminder" style="font-weight:bold;">Rappel de sauvegarde</label>
-                <button id="backup-reminder-toggle" class="type-toggle-btn active" style="--toggle-color: var(--green);"
-                    onclick="toggleBackupReminder()">ON</button>
+                <div id="backup-reminder-toggle" class="switch on" role="switch" aria-checked="true"
+                    onclick="toggleBackupReminder()">
+                    <div class="switch-knob"></div>
+                </div>
             </div>
-            <div id="backup-reminder-row" style="line-height:2.6;">
+            <div id="backup-reminder-row" style="font-size:0.9rem; line-height:2.2;">
                 <span id="backup-reminder-before"></span>
                 <input type="number" id="backup-reminder-days" min="1" step="1" inputmode="numeric"
-                    style="display:inline-block; width:64px; margin:0 4px; vertical-align:middle;"
+                    style="display:inline-block; width:52px; margin:0 4px; vertical-align:middle;"
                     onchange="onBackupReminderDaysChange()">
                 <span id="backup-reminder-after"></span>
             </div>
@@ -598,13 +600,16 @@
                 <p id="backup-reminder-modal-body" style="margin:0 0 14px 0; line-height:1.6; font-size:0.95rem;"></p>
                 <div style="display:flex; gap:10px;">
                     <button id="backup-reminder-btn-export" class="export-btn"
-                        style="margin:0; font-size:1rem; padding:12px 8px;" onclick="backupReminderExport()"></button>
+                        style="margin:0; font-size:1rem; padding:12px 8px; background:var(--orange);"
+                        onclick="backupReminderExport()"></button>
                     <button id="backup-reminder-btn-share" class="export-btn"
-                        style="margin:0; font-size:1rem; padding:12px 8px; background:var(--green);"
+                        style="margin:0; font-size:1rem; padding:12px 8px; background:var(--blue);"
                         onclick="backupReminderShare()"></button>
                 </div>
                 <p id="backup-reminder-modal-explain"
                     style="margin:12px 0 16px 0; font-size:0.82rem; line-height:1.5; opacity:0.8;"></p>
+                <p id="backup-reminder-share-error"
+                    style="display:none; margin:-4px 0 16px 0; font-size:0.85rem; line-height:1.5; color:var(--orange);"></p>
                 <button id="backup-reminder-btn-later" onclick="closeBackupReminder()"
                     style="width:100%; background:transparent; color:#aaa; border:1px solid #555; border-radius:6px; padding:10px 16px; font-size:0.95rem; cursor:pointer;"></button>
                 <div style="text-align:center; margin-top:12px;">

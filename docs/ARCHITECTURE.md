@@ -33,7 +33,7 @@
     JSON** (section 19b, 0.9.31-beta.2) : réglages `settings.backupReminderEnabled` / `backupReminderDays`,
     clés localStorage `lastExportJSONAt` et `backupReminderShownAt` (hors export), `scheduleBackupReminder()`
     appelée à la fin de `showStartupToasts()` et à chaque retour visible, modal `#backupReminderModal` ;
-    voir `docs/rappel-sauvegarde.md`)
+    voir `docs/sauvegarde-export-import.md`)
   - `cf-worker/` : serveur d'alertes (Cloudflare Worker + Durable Object), déployé à part
     avec `wrangler` (voir `docs/alertes-serveur.md`). Publié par Pages comme fichiers
     statiques, jamais mis en cache par le SW ; aucun secret dedans.
@@ -305,9 +305,10 @@
                               au hasard, probabilités 1/4, 1/2, 1/4 ; tags builtin actifs ; voir docs/notes-events.md, § 3.3)
         Daily-note           (beta.28 : note de la veille non vide ; un seul envoi)
 
-        export-json | share-json | export-csv | import-json-replace | import-json-merge | import-csv-replace | import-csv-merge
+        export-json | share-json | share-json-failed | export-csv | import-json-replace | import-json-merge | import-csv-replace | import-csv-merge
                              (beta.41 : après une exportation / importation réussie, en ligne seulement ;
-                              share-json : 0.9.31-beta.2, après un partage abouti du fichier JSON)
+                              share-json : 0.9.31-beta.2, après un partage abouti du fichier JSON ;
+                              share-json-failed : 0.9.31-beta.3, partage impossible)
 
 
         8. Arbre d'installation : Splashes et cadre dans onglet Réglages

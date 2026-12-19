@@ -8,7 +8,7 @@
 Version à numéro propre (hypothèse de travail `0.9.31-beta.1`, à confirmer). Petites passes testables, une version par passe de code livrée.
 1. **Passe 0 — documentation seule** (ce plan ; ni `APP_VERSION` ni `CACHE_NAME`).
 2. **Passe 1 — nettoyages cosmétiques** : **faite en 0.9.31-beta.1** (à tester ; voir « Fait récemment »).
-3. **Passe 2 — rappel de sauvegarde** : **faite en 0.9.31-beta.2** (à tester sur appareil ; voir `docs/rappel-sauvegarde.md`).
+3. **Passe 2 — rappel de sauvegarde** : **faite en 0.9.31-beta.2** (à tester sur appareil ; corrigé en beta.3 ; voir `docs/sauvegarde-export-import.md`).
 4. **Passe 3 — aide contextuelle** : message « couvrir les 24 h » (types de périodes, profils personnalisés compris) + info (i) sur la page Mesure (voir « Ergonomie / look »). À cadrer avant de coder.
 5. **Passe 4 — écrasement de périodes** : mise en évidence à la création / modification manuelle (voir « Ergonomie / look »).
 6. **Passe 5 — légal et `welcome-v2`** : mise en page de `legal.txt` et `LICENSE`, réécriture courte de `welcome-v2` (conditions et acceptation seulement), puis activation (procédure : `docs/messages-json.md` § 5), seulement après publication de l'app et de `legal.txt` sur `main`. Relecture finale par l'auteur avant publication.
@@ -100,8 +100,8 @@ Voir `docs/notes-events.md`, § 3 et § 8. Tableau à défilement continu, panne
 
 ## Rappel de sauvegarde (0.9.31-beta.2, à confirmer par l'usage)
 
-Voir `docs/rappel-sauvegarde.md`.
-- **À tester sur appareil** (Android Chrome, puis Windows ; iOS ponctuel) : la liste du § 4 de la note, dont le partage (feuille de partage, annulation) et la garde « interface occupée ».
+Voir `docs/sauvegarde-export-import.md`.
+- **À tester sur appareil** (Android Chrome, puis Windows ; iOS ponctuel) : la liste du § 4 de la note, dont le partage **en `.json.txt`** (vrai tap : feuille de partage, annulation, échec avec message, réimport du fichier) et la garde « interface occupée ». iOS : partage non testé (ne bloque pas la release).
 - **Texte du message de mise à jour de la release** : mentionner le rappel (activé par défaut, il apparaîtra chez les utilisateurs qui n'ont jamais exporté).
 - Idées en réserve : ne pas afficher si l'écran a été touché pendant les 5 s ; partage aussi depuis le bouton Exporter de l'Historique ; déclencheur à l'ouverture de l'Historique ; cadence plus espacée après plusieurs refus.
 
@@ -160,7 +160,9 @@ Voir `docs/optimisation-stockage-performance.md`.
 
 ## Fait récemment (mémoire courte)
 
-0.9.31-beta.2 (2026-12-17) : **rappel de sauvegarde** (Réglages : « Me rappeler de sauvegarder après X jours » + ON/OFF ; modal avec Exporter et Partager, au plus une fois par jour, au démarrage et au retour au premier plan, jamais par-dessus une autre fenêtre) et **partage du fichier JSON** par la feuille de partage du système ; deux événements GoatCounter (`export-json`, `share-json`). Détails, pièges et tests : `docs/rappel-sauvegarde.md`.
+0.9.31-beta.3 (2026-12-18) : **partage du JSON corrigé** (Chrome refuse `application/json` en Web Share, `canShare()` ne le voit pas : le fichier est maintenant partagé en `text/plain`, `….json.txt` ; plus de repli silencieux, message dans le modal ; événement `share-json-failed`), interrupteur du rappel à pastille (classe `.switch`), bouton « Exporter (.json) » orange, ligne de réglage raccourcie, note renommée `docs/sauvegarde-export-import.md` (A. export, B. rappel, C. import).
+
+0.9.31-beta.2 (2026-12-17) : **rappel de sauvegarde** (Réglages : « Me rappeler de sauvegarder après X jours » + ON/OFF ; modal avec Exporter et Partager, au plus une fois par jour, au démarrage et au retour au premier plan, jamais par-dessus une autre fenêtre) et **partage du fichier JSON** par la feuille de partage du système ; deux événements GoatCounter (`export-json`, `share-json`). Détails, pièges et tests : `docs/sauvegarde-export-import.md`.
 
 0.9.31-beta.1 (2026-12-16) : nettoyages cosmétiques sans effet visible. Log `[Messages] Modal affiché` : la mention « — BLOQUANT » n'apparaît que si le message est bloquant ; clé `dailyEventsDateHeader` supprimée (FR/EN/NL) ; ancien `addAll` commenté de `sw.js` supprimé ; deux commentaires de `js/install.js` corrigés (en-tête de la section 1d, bloc « Splash 2 » replacé). Le commentaire CSS du `z-index` et le commentaire de fin d'`index.html` étaient déjà justes ; aucun défaut d'indentation trouvé dans `sw.js`.
 

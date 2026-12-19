@@ -111,9 +111,14 @@ function buildJSONExport() {
     };
 }
 
-// Nom du fichier de l'export JSON (téléchargement et partage).
+// Nom du fichier de l'export JSON (téléchargement).
 function getJSONExportFileName() {
     return `pacing_export_${new Date().toISOString().slice(0, 10)}.json`;
+}
+
+// Nom du fichier partagé : « .json.txt », voir shareJSON().
+function getJSONShareFileName() {
+    return getJSONExportFileName() + '.txt';
 }
 
 function exportJSON() {
@@ -192,43 +197,47 @@ function recordJSONExport() {
     writeStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
 }
 
-// Vrai si l'appareil accepte de partager un fichier JSON (feuille de partage du système).
+// Vrai si l'appareil sait partager un fichier (feuille de partage du système). Indicatif seulement :
+// canShare() ne voit pas tous les refus (ex. Chrome et application/json), d'où le message de shareJSON().
 function canShareJSONFile() {
     try {
         if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || typeof File !== 'function') return false;
-        return !!navigator.canShare({ files: [new File(['{}'], 'test.json', { type: 'application/json' })] });
+        return !!navigator.canShare({ files: [new File(['{}'], 'test.json.txt', { type: 'text/plain' })] });
     } catch (e) {
         return false;
     }
 }
 
 // Partage le fichier JSON. À appeler directement depuis un clic (geste utilisateur exigé : rien
-// d'asynchrone avant navigator.share). Retourne true si l'export a abouti, false s'il a été annulé
-// (l'appelant garde alors son modal ouvert). Si le partage est impossible, repli sur l'export classique.
+// d'asynchrone avant navigator.share). Retourne 'done' (partage abouti), 'cancelled' (feuille fermée,
+// ou second clic ignoré) ou 'failed' (partage impossible : l'appelant affiche un message, JAMAIS de
+// repli silencieux vers un téléchargement). Le fichier est de type text/plain (« .json.txt ») :
+// Chrome (Android et Windows) refuse application/json avec NotAllowedError « Permission denied »,
+// sans que canShare() le signale. Le contenu reste du JSON ; l'import reconnaît le format par le contenu.
 async function shareJSON() {
-    if (_jsonShareBusy) return false; // un partage est déjà en cours : pas de second appel
+    if (_jsonShareBusy) return 'cancelled'; // un partage est déjà en cours : pas de second appel
     _jsonShareBusy = true;
     console.log('[shareJSON] Début du partage');
     try {
-        const file = new File([JSON.stringify(buildJSONExport())], getJSONExportFileName(), { type: 'application/json' });
+        const file = new File([JSON.stringify(buildJSONExport())], getJSONShareFileName(), { type: 'text/plain' });
         if (typeof navigator.canShare !== 'function' || !navigator.canShare({ files: [file] })) {
-            console.log('[shareJSON] Partage de fichier indisponible — export classique');
-            exportJSON();
-            return true;
+            console.log('[shareJSON] Partage de fichier indisponible');
+            if (navigator.onLine) sendToGoatCounter('share-json-failed');
+            return 'failed';
         }
         await navigator.share({ files: [file], title: 'PacingCount' });
         recordJSONExport();
         if (navigator.onLine) sendToGoatCounter('share-json');
         console.log('[shareJSON] Partage terminé');
-        return true;
+        return 'done';
     } catch (err) {
         if (err && err.name === 'AbortError') {
             console.log('[shareJSON] Partage annulé');
-            return false;
+            return 'cancelled';
         }
-        console.error('[shareJSON] Erreur — export classique :', err);
-        exportJSON();
-        return true;
+        console.error('[shareJSON] Partage impossible :', err);
+        if (navigator.onLine) sendToGoatCounter('share-json-failed');
+        return 'failed';
     } finally {
         _jsonShareBusy = false;
     }
@@ -317,10 +326,11 @@ function showBackupReminder(days) {
 
     document.getElementById('backup-reminder-modal-title').innerText = t('backupReminderModalTitle');
     document.getElementById('backup-reminder-modal-body').innerText = `${ageText} ${t('backupReminderQuick')}`;
-    document.getElementById('backup-reminder-btn-export').innerText = t('backupReminderExport');
+    document.getElementById('backup-reminder-btn-export').innerText = t('exportJson');
     const shareBtn = document.getElementById('backup-reminder-btn-share');
     shareBtn.innerText = t('backupReminderShare');
     shareBtn.style.display = canShare ? '' : 'none';
+    document.getElementById('backup-reminder-share-error').style.display = 'none';
     document.getElementById('backup-reminder-modal-explain').innerText =
         t(canShare ? 'backupReminderExplainShare' : 'backupReminderExplainNoShare');
     document.getElementById('backup-reminder-btn-later').innerText = t('backupReminderLater');
@@ -345,7 +355,15 @@ function backupReminderExport() {
 }
 
 async function backupReminderShare() {
-    if (await shareJSON()) closeBackupReminder(); // annulé : le modal reste ouvert
+    const errEl = document.getElementById('backup-reminder-share-error');
+    if (errEl) errEl.style.display = 'none';
+    const status = await shareJSON();
+    if (status === 'done') {
+        closeBackupReminder();
+    } else if (status === 'failed' && errEl) { // le modal reste ouvert, avec un message : pas de repli silencieux
+        errEl.innerText = t('backupReminderShareFailed', { btn: t('exportJson') });
+        errEl.style.display = 'block';
+    } // 'cancelled' : le modal reste ouvert, sans message
 }
 
 function backupReminderStop() {
@@ -362,8 +380,8 @@ function renderBackupReminderSettings() {
     const btn = document.getElementById('backup-reminder-toggle');
     if (!btn) return;
     const on = !!settings.backupReminderEnabled;
-    btn.classList.toggle('active', on);
-    btn.innerText = on ? 'ON' : 'OFF';
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', String(on));
     document.getElementById('backup-reminder-before').innerText = t('backupReminderBefore');
     document.getElementById('backup-reminder-after').innerText = t('backupReminderAfter');
     const input = document.getElementById('backup-reminder-days');
