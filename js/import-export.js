@@ -197,6 +197,16 @@ function recordJSONExport() {
     writeStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
 }
 
+// Compte ce que contiendrait un export JSON maintenant (mêmes règles que l'aperçu de l'import :
+// summarizeImportData ; période active comptée comme dans buildJSONExport).
+function getBackupSummary() {
+    const periods = state.history.slice();
+    if (state.activeType !== null && state.startTime !== null) {
+        periods.push({ typeId: state.activeType, start: state.startTime, end: Date.now() });
+    }
+    return summarizeImportData(periods, dailyData);
+}
+
 // Vrai si l'appareil sait partager un fichier (feuille de partage du système). Indicatif seulement :
 // canShare() ne voit pas tous les refus (ex. Chrome et application/json), d'où le message de shareJSON().
 function canShareJSONFile() {
@@ -225,7 +235,13 @@ async function shareJSON() {
             if (navigator.onLine) sendToGoatCounter('share-json-failed');
             return 'failed';
         }
-        await navigator.share({ files: [file], title: 'PacingCount' });
+        // Objet / corps préremplis (ce que l'application de destination en fait dépend d'elle :
+        // Outlook sous Windows ignore l'objet).
+        await navigator.share({
+            files: [file],
+            title: t('backupShareTitle', { date: new Date().toLocaleDateString(getLocale()) }),
+            text: t('backupShareText', { file: file.name, tab: t('timeline'), action: t('importAny') })
+        });
         recordJSONExport();
         if (navigator.onLine) sendToGoatCounter('share-json');
         console.log('[shareJSON] Partage terminé');
@@ -315,33 +331,50 @@ function runBackupReminder() {
     showBackupReminder(days);
 }
 
-function showBackupReminder(days) {
+// `days` : jours depuis le dernier export (rappel). `manual` : ouvert depuis les Réglages
+// (« Sauvegarder maintenant ») : pas de « demain » ni de « Ne plus me rappeler », et le jour n'est
+// pas marqué (ce n'est pas un rappel ; c'est la date du dernier export qui le rend non dû).
+function showBackupReminder(days, manual) {
     const modal = document.getElementById('backupReminderModal');
     if (!modal) return;
-    const neverExported = !readStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
+    const last = readStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
+    const neverExported = !last;
+    if (days === null || days === undefined) days = last ? calendarDaysBetween(last, Date.now()) : null;
     const canShare = canShareJSONFile();
-    const ageText = neverExported
-        ? t('backupReminderBodyNever')
-        : (days === 1 ? t('backupReminderBodyOne') : t('backupReminderBodyMany', { n: days }));
+    let ageText;
+    if (neverExported) ageText = t('backupReminderBodyNever');
+    else if (days <= 0) ageText = t('backupReminderBodyToday');
+    else if (days === 1) ageText = t('backupReminderBodyOne');
+    else ageText = t('backupReminderBodyMany', { n: days });
+    const s = getBackupSummary();
 
     document.getElementById('backup-reminder-modal-title').innerText = t('backupReminderModalTitle');
-    document.getElementById('backup-reminder-modal-body').innerText = `${ageText} ${t('backupReminderQuick')}`;
-    document.getElementById('backup-reminder-btn-export').innerText = t('exportJson');
-    const shareBtn = document.getElementById('backup-reminder-btn-share');
-    shareBtn.innerText = t('backupReminderShare');
-    shareBtn.style.display = canShare ? '' : 'none';
+    document.getElementById('backup-reminder-modal-body').innerText = ageText;
+    document.getElementById('backup-reminder-modal-counts').innerText =
+        t('backupReminderContains', { counts: t('importJsonCounts', { p: s.periods, n: s.notes, e: s.events }) });
+    const shareBlock = document.getElementById('backup-reminder-share-block');
+    shareBlock.style.display = canShare ? '' : 'none';
+    document.getElementById('backup-reminder-btn-share').innerText = t('backupReminderShare');
+    document.getElementById('backup-reminder-share-desc').innerText = t('backupReminderShareDesc');
     document.getElementById('backup-reminder-share-error').style.display = 'none';
-    document.getElementById('backup-reminder-modal-explain').innerText =
-        t(canShare ? 'backupReminderExplainShare' : 'backupReminderExplainNoShare');
-    document.getElementById('backup-reminder-btn-later').innerText = t('backupReminderLater');
+    document.getElementById('backup-reminder-btn-export').innerText = t('exportJson');
+    document.getElementById('backup-reminder-export-desc').innerText =
+        t(canShare ? 'backupReminderExportDesc' : 'backupReminderExplainNoShare');
+    document.getElementById('backup-reminder-btn-later').innerText = t(manual ? 'btnClose' : 'backupReminderLater');
+    document.getElementById('backup-reminder-stop-wrap').style.display = manual ? 'none' : '';
     document.getElementById('backup-reminder-btn-stop').innerText = t('backupReminderStop');
     document.getElementById('backup-reminder-btn-ok').innerText = t('backupReminderOk');
     document.getElementById('backup-reminder-modal-main').style.display = 'block';
     document.getElementById('backup-reminder-modal-done').style.display = 'none';
 
     modal.style.display = 'flex';
-    writeStoredTimestamp(BACKUP_REMINDER_SHOWN_KEY); // le jour n'est marqué que maintenant : le modal est affiché
-    console.log(`[Backup] Rappel affiché — ${neverExported ? 'jamais exporté' : 'dernier export il y a ' + days + ' j'}, partage ${canShare ? 'proposé' : 'indisponible'}`);
+    if (!manual) writeStoredTimestamp(BACKUP_REMINDER_SHOWN_KEY); // le jour n'est marqué que maintenant : le modal est affiché
+    console.log(`[Backup] ${manual ? 'Sauvegarde manuelle' : 'Rappel affiché'} — ${neverExported ? 'jamais exporté' : 'dernier export il y a ' + days + ' j'}, partage ${canShare ? 'proposé' : 'indisponible'}`);
+}
+
+// Bouton « Sauvegarder maintenant » des Réglages.
+function openBackupNow() {
+    showBackupReminder(null, true);
 }
 
 function closeBackupReminder() {
@@ -383,9 +416,11 @@ function renderBackupReminderSettings() {
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-checked', String(on));
     document.getElementById('backup-reminder-before').innerText = t('backupReminderBefore');
-    document.getElementById('backup-reminder-after').innerText = t('backupReminderAfter');
+    const nDays = getBackupReminderDays();
+    document.getElementById('backup-reminder-after').innerText = t(nDays === 1 ? 'backupReminderAfterOne' : 'backupReminderAfter');
+    document.getElementById('backup-now-btn').innerText = t('backupNow');
     const input = document.getElementById('backup-reminder-days');
-    input.value = getBackupReminderDays();
+    input.value = nDays;
     input.disabled = !on;
     document.getElementById('backup-reminder-row').style.opacity = on ? '' : '0.5';
 }
