@@ -207,6 +207,13 @@ function getBackupSummary() {
     return summarizeImportData(periods, dailyData);
 }
 
+// Texte des comptes (« 957 période(s) · 12 note(s) · 22 événement(s) »), calculé à l'appel :
+// modal de sauvegarde et message du partage (compté au moment du partage, comme le fichier).
+function getBackupCountsText() {
+    const s = getBackupSummary();
+    return t('importJsonCounts', { p: s.periods, n: s.notes, e: s.events });
+}
+
 // Vrai si l'appareil sait partager un fichier (feuille de partage du système). Indicatif seulement :
 // canShare() ne voit pas tous les refus (ex. Chrome et application/json), d'où le message de shareJSON().
 function canShareJSONFile() {
@@ -240,7 +247,7 @@ async function shareJSON() {
         await navigator.share({
             files: [file],
             title: t('backupShareTitle', { date: new Date().toLocaleDateString(getLocale()) }),
-            text: t('backupShareText', { file: file.name, tab: t('timeline'), action: t('importAny') })
+            text: t('backupShareText', { file: file.name, counts: getBackupCountsText(), tab: t('timeline'), action: t('importAny') })
         });
         recordJSONExport();
         if (navigator.onLine) sendToGoatCounter('share-json');
@@ -331,8 +338,8 @@ function runBackupReminder() {
     showBackupReminder(days);
 }
 
-// `days` : jours depuis le dernier export (rappel). `manual` : ouvert depuis les Réglages
-// (« Sauvegarder maintenant ») : pas de « demain » ni de « Ne plus me rappeler », et le jour n'est
+// `days` : jours depuis le dernier export (rappel). `manual` : ouvert depuis l'Historique
+// (bouton « Sauvegarder ») : pas de « demain » ni de « Ne plus me rappeler », et le jour n'est
 // pas marqué (ce n'est pas un rappel ; c'est la date du dernier export qui le rend non dû).
 function showBackupReminder(days, manual) {
     const modal = document.getElementById('backupReminderModal');
@@ -346,12 +353,11 @@ function showBackupReminder(days, manual) {
     else if (days <= 0) ageText = t('backupReminderBodyToday');
     else if (days === 1) ageText = t('backupReminderBodyOne');
     else ageText = t('backupReminderBodyMany', { n: days });
-    const s = getBackupSummary();
 
     document.getElementById('backup-reminder-modal-title').innerText = t('backupReminderModalTitle');
     document.getElementById('backup-reminder-modal-body').innerText = ageText;
     document.getElementById('backup-reminder-modal-counts').innerText =
-        t('backupReminderContains', { counts: t('importJsonCounts', { p: s.periods, n: s.notes, e: s.events }) });
+        t('backupReminderContains', { counts: getBackupCountsText() });
     const shareBlock = document.getElementById('backup-reminder-share-block');
     shareBlock.style.display = canShare ? '' : 'none';
     document.getElementById('backup-reminder-btn-share').innerText = t('backupReminderShare');
@@ -372,8 +378,8 @@ function showBackupReminder(days, manual) {
     console.log(`[Backup] ${manual ? 'Sauvegarde manuelle' : 'Rappel affiché'} — ${neverExported ? 'jamais exporté' : 'dernier export il y a ' + days + ' j'}, partage ${canShare ? 'proposé' : 'indisponible'}`);
 }
 
-// Bouton « Sauvegarder maintenant » des Réglages.
-function openBackupNow() {
+// Bouton « Sauvegarder » de l'Historique : ouvre le modal de sauvegarde en mode manuel.
+function openBackupModal() {
     showBackupReminder(null, true);
 }
 
@@ -418,7 +424,6 @@ function renderBackupReminderSettings() {
     document.getElementById('backup-reminder-before').innerText = t('backupReminderBefore');
     const nDays = getBackupReminderDays();
     document.getElementById('backup-reminder-after').innerText = t(nDays === 1 ? 'backupReminderAfterOne' : 'backupReminderAfter');
-    document.getElementById('backup-now-btn').innerText = t('backupNow');
     const input = document.getElementById('backup-reminder-days');
     input.value = nDays;
     input.disabled = !on;
@@ -1608,7 +1613,7 @@ function renderImportJsonConfirm(mode) {
     }
     html += `<button class="export-btn" style="background:${replace ? 'var(--red)' : 'var(--blue)'}; margin:12px 0 0 0;" onclick="processImportJson('${mode}')">${t(replace ? 'importJsonReplaceBtn' : 'importMergeBtn')}</button>`;
     html += `<p style="${warnStyle} margin-top:8px;">${t('importJsonIrreversible')}</p>`;
-    html += `<button class="export-btn" style="background:var(--orange); margin:4px 0 0 0;" onclick="exportBackupFromImportModal(this)">${t('btnExportBeforeUpdate')}</button>`;
+    html += `<button class="export-btn btn-save" style="margin:4px 0 0 0;" onclick="exportBackupFromImportModal(this)">${t('btnExportBeforeUpdate')}</button>`;
     html += `<div style="display:flex; gap:8px; margin-top:12px;">
                     <button class="export-btn" style="background:#333; margin:0; flex:1;" onclick="renderImportJsonChoose()">${t('importJsonBack')}</button>
                     <button class="export-btn" style="background:#444; margin:0; flex:1;" onclick="closeImportJsonModal()">${t('btnCancel')}</button>

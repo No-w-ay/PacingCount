@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.31-beta.4"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.31-beta.5"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -223,9 +223,6 @@
                     onchange="onBackupReminderDaysChange()">
                 <span id="backup-reminder-after"></span>
             </div>
-            <button id="backup-now-btn" class="export-btn"
-                style="margin:8px 0 0 0; padding:8px; font-size:0.95rem; background:transparent; border:1px solid var(--blue); color:#fff;"
-                onclick="openBackupNow()"></button>
         </div>
 
         <!-- Export CSV partiel — export/import CSV conservés pour ceux qui tiennent à
@@ -240,7 +237,7 @@
                     partiel (.csv)</button>
                 <button class="export-btn" id="btn-import-csv-settings"
                     onclick="document.getElementById('csv-file').click()"
-                    style="flex: 1; padding: 8px; margin: 0; font-size: 0.95rem;">Importer (.json/.csv)</button>
+                    style="flex: 1; padding: 8px; margin: 0; font-size: 0.95rem;">Importer</button>
             </div>
         </div>
 
@@ -384,15 +381,15 @@
         <!-- Partie collapsible : lignes 4+5 — animées à l'ouverture/fermeture -->
         <div id="footer-collapsible" style="overflow: hidden; transition: max-height 0.3s ease; max-height: 200px;">
 
-            <!-- Ligne 4 : boutons Export / Import -->
+            <!-- Ligne 4 : boutons Sauvegarder (ouvre le modal de sauvegarde) / Importer -->
             <div style="display: flex; gap: 8px; margin-bottom: 6px;">
-                <button class="export-btn" onclick="exportJSON()" id="btn-export"
-                    style="background: var(--orange); flex: 1; padding: 8px; margin: 0; font-size: 1rem;">
-                    Exporter (.json)
+                <button class="export-btn btn-save" onclick="openBackupModal()" id="btn-save"
+                    style="flex: 1; padding: 8px; margin: 0; font-size: 1rem;">
+                    Sauvegarder
                 </button>
                 <button class="export-btn" onclick="document.getElementById('csv-file').click()"
-                    style="flex: 1.2; padding: 8px; margin: 0; font-size: 1rem;" id="btn-import">
-                    Importer (.json/.csv)
+                    style="flex: 1; padding: 8px; margin: 0; font-size: 1rem;" id="btn-import">
+                    Importer
                 </button>
                 <input type="file" id="csv-file"
                     accept=".json, .csv, application/json, text/csv, text/plain, application/vnd.ms-excel"
@@ -603,22 +600,23 @@
                 <p id="backup-reminder-modal-body" style="margin:0 0 6px 0; line-height:1.6; font-size:0.95rem;"></p>
                 <p id="backup-reminder-modal-counts"
                     style="margin:0 0 16px 0; font-size:0.85rem; line-height:1.5; opacity:0.7;"></p>
-                <!-- Partager en premier : c'est la copie hors de l'appareil (perte, panne) -->
-                <div id="backup-reminder-share-block" style="margin-bottom:16px;">
-                    <button id="backup-reminder-btn-share" class="export-btn"
-                        style="margin:0; font-size:1rem; padding:12px 8px; background:var(--blue);"
-                        onclick="backupReminderShare()"></button>
-                    <p id="backup-reminder-share-desc"
-                        style="margin:6px 0 0 0; font-size:0.82rem; line-height:1.5; opacity:0.8;"></p>
-                    <p id="backup-reminder-share-error"
-                        style="display:none; margin:8px 0 0 0; font-size:0.85rem; line-height:1.5; color:var(--orange);"></p>
-                </div>
-                <div style="margin-bottom:18px;">
-                    <button id="backup-reminder-btn-export" class="export-btn"
-                        style="margin:0; font-size:1rem; padding:12px 8px; background:var(--orange);"
+                <!-- Exporter en premier (enregistrement local), puis Partager (copie hors de l'appareil).
+                     Les textes d'aide ont la même taille que la phrase d'âge ci-dessus. -->
+                <div style="margin-bottom:16px;">
+                    <button id="backup-reminder-btn-export" class="export-btn btn-save"
+                        style="margin:0; font-size:1rem; padding:12px 8px;"
                         onclick="backupReminderExport()"></button>
                     <p id="backup-reminder-export-desc"
-                        style="margin:6px 0 0 0; font-size:0.82rem; line-height:1.5; opacity:0.8;"></p>
+                        style="margin:6px 0 0 0; font-size:0.95rem; line-height:1.6;"></p>
+                </div>
+                <div id="backup-reminder-share-block" style="margin-bottom:18px;">
+                    <button id="backup-reminder-btn-share" class="export-btn btn-share"
+                        style="margin:0; font-size:1rem; padding:12px 8px;"
+                        onclick="backupReminderShare()"></button>
+                    <p id="backup-reminder-share-desc"
+                        style="margin:6px 0 0 0; font-size:0.95rem; line-height:1.6;"></p>
+                    <p id="backup-reminder-share-error"
+                        style="display:none; margin:8px 0 0 0; font-size:0.85rem; line-height:1.5; color:var(--orange);"></p>
                 </div>
                 <button id="backup-reminder-btn-later" onclick="closeBackupReminder()"
                     style="width:100%; background:transparent; color:#ddd; border:1px solid #888; border-radius:6px; padding:10px 16px; font-size:0.95rem; cursor:pointer;"></button>
@@ -883,7 +881,7 @@
         </div>
         <div style="margin-bottom:10px; line-height:1.5;">${t('storageNearFullDetail')}</div>
         <button onclick="exportJSON(); document.getElementById('storage-warning-toast').remove();"
-            style="background:var(--orange); color:white; border:none; border-radius:6px;
+            style="background:var(--btn-save); color:white; border:none; border-radius:6px;
                    padding:8px 14px; font-size:0.85rem; cursor:pointer; width:100%; margin-bottom:8px;">
             💾 ${t('btnExportBeforeStorage')}
         </button>
@@ -911,7 +909,7 @@
             <strong>${t('storageFullBold')}</strong><br>${t('storageFullDetail')}
         </div>
         <button onclick="exportJSON(); document.getElementById('storage-full-toast').remove();"
-            style="background:var(--red); color:white; border:none; border-radius:6px;
+            style="background:var(--btn-save); color:white; border:none; border-radius:6px;
                    padding:8px 14px; font-size:0.85rem; cursor:pointer; width:100%; margin-bottom:8px;">
             💾 ${t('btnExportBeforeStorage')}
         </button>
@@ -1801,13 +1799,13 @@
             // Styles partagés
             const btnBase = `background:transparent; border-radius:6px; padding:10px 16px;
                      font-size:0.95rem; cursor:pointer; flex:1;`;
-            const btnUpdate = `${btnBase} color:var(--blue); border:1px solid var(--blue);`;
+            const btnUpdate = `${btnBase} background:var(--blue); color:#fff; border:1px solid var(--blue);`;
             const btnLater = `${btnBase} color:#aaa; border:1px solid #555;`;
 
-            // Nouveau style pour le bouton d'export (assorti au message d'avertissement)
-            const btnExport = `background:rgba(255,180,0,0.1); border-radius:6px; padding:10px 16px;
+            // Bouton d'export : mauve plein (couleur « Sauvegarder / Exporter »)
+            const btnExport = `background:var(--btn-save); border-radius:6px; padding:10px 16px;
                                font-size:0.95rem; cursor:pointer; width:100%; margin-bottom:12px;
-                               color:#ffcc55; border:1px solid rgba(255,180,0,0.5);`;
+                               color:#fff; border:1px solid var(--btn-save);`;
 
             // Ajout du bouton d'export dans le layout des actions
             const actionsCas1 = `
@@ -2099,9 +2097,10 @@
             const btnBase = `background:transparent; border-radius:6px; padding:10px 16px; font-size:0.95rem; cursor:pointer; flex:1;`;
             const btnPrimary = `${btnBase} color:var(--blue); border:1px solid var(--blue);`;
             const btnLater = `${btnBase} color:#aaa; border:1px solid #555;`;
-            const btnExport = `background:rgba(255,180,0,0.1); border-radius:6px; padding:10px 16px;
+            const btnUpdateNow = `${btnBase} background:var(--blue); color:#fff; border:1px solid var(--blue);`;
+            const btnExport = `background:var(--btn-save); border-radius:6px; padding:10px 16px;
                                 font-size:0.95rem; cursor:pointer; width:100%; margin-bottom:12px;
-                                color:#ffcc55; border:1px solid rgba(255,180,0,0.5);`;
+                                color:#fff; border:1px solid var(--btn-save);`;
 
             const actions = document.getElementById('message-modal-actions');
             const isBlocking = msg.type === 'update' && msg.blockAfter && new Date() >= new Date(msg.blockAfter);
@@ -2114,7 +2113,7 @@
                     // Non bloquant : bouton "Plus tard"
                     html += `<button onclick="dismissMessage('${msg.id}', false)" style="${btnLater}">${t('btnLater')}</button>`;
                 }
-                html += `<button onclick="applyUpdate()" style="${btnPrimary}">${t('btnUpdateNow')}</button>`;
+                html += `<button onclick="applyUpdate()" style="${btnUpdateNow}">${t('btnUpdateNow')}</button>`;
                 html += `</div>`;
                 actions.innerHTML = html;
             } else {
@@ -2952,7 +2951,7 @@
             if (navLegendEl) navLegendEl.title = t('legendToggleTitle');
 
             // Footer historique
-            document.getElementById('btn-export').innerText = t('exportJson');
+            document.getElementById('btn-save').innerText = t('backupSave');
             document.getElementById('btn-import').innerText = t('importAny');
             document.getElementById('btn-add-period').innerText = t('addManual');
 

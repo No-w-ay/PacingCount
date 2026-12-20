@@ -74,6 +74,8 @@
 - Chaque modification de `js/import-export.js` se contrôle avec le harnais (`docs/tests-import-export.md` § 6), qui exécute les vraies fonctions.
 - **Web Share de fichiers** : Chrome refuse `application/json` (`NotAllowedError`), `canShare()` ne le détecte pas : partager en `text/plain` et ne jamais retomber silencieusement sur un autre chemin (`docs/sauvegarde-export-import.md` A.2).
 - **Interrupteur ON/OFF** : tout nouvel interrupteur utilise la classe `.switch` (+ `.on`, `.switch-knob`, `style.css`), qui reproduit la pastille des alertes et du mode développeur (ceux-ci gardent leurs styles en ligne ; à regrouper seulement si on les retouche). Le bouton « ON / OFF » (`.type-toggle-btn`) est réservé aux types de périodes.
+- **Couleurs des boutons** : mauve `--btn-save` = Sauvegarder / Exporter, violet `--btn-share` = Partager, bleu = action principale, vert = ajouter, gris = repli, orange = attention (export partiel), rouge = destructif. Variables **séparées des couleurs de type** (`TYPE_COLORS`, `--purple`, `--teal`) : ne jamais les mélanger (`docs/sauvegarde-export-import.md` § E).
+- **Sauvegarder → modal ; Exporter → téléchargement direct** (`exportJSON()`, réservé au modal et aux messages urgents : toasts de stockage, mise à jour, palier C d'installation, filet avant import). Les boutons s'appellent « Importer » (sans extension).
 - **Tout chemin d'export JSON** (téléchargement ou partage) appelle `recordJSONExport()` une fois l'export réussi ; sinon le rappel de sauvegarde se trompe sur la date du dernier export (`docs/sauvegarde-export-import.md`).
 
 ## Saisie et défilement

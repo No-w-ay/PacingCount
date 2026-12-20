@@ -8,7 +8,7 @@
 Version à numéro propre (hypothèse de travail `0.9.31-beta.1`, à confirmer). Petites passes testables, une version par passe de code livrée.
 1. **Passe 0 — documentation seule** (ce plan ; ni `APP_VERSION` ni `CACHE_NAME`).
 2. **Passe 1 — nettoyages cosmétiques** : **faite en 0.9.31-beta.1** (à tester ; voir « Fait récemment »).
-3. **Passe 2 — rappel de sauvegarde** : **faite en 0.9.31-beta.2** (à tester sur appareil ; corrigée en beta.3 ; modal refondu en beta.4 ; voir `docs/sauvegarde-export-import.md`).
+3. **Passe 2 — rappel de sauvegarde** : **faite en 0.9.31-beta.2** (à tester sur appareil ; corrigée en beta.3 ; modal refondu en beta.4 ; palette des boutons et bouton « Sauvegarder » en beta.5 ; voir `docs/sauvegarde-export-import.md`).
 4. **Passe 3 — aide contextuelle** : message « couvrir les 24 h » (types de périodes, profils personnalisés compris) + info (i) sur la page Mesure (voir « Ergonomie / look »). À cadrer avant de coder.
 5. **Passe 4 — écrasement de périodes** : mise en évidence à la création / modification manuelle (voir « Ergonomie / look »).
 6. **Passe 5 — légal et `welcome-v2`** : mise en page de `legal.txt` et `LICENSE`, réécriture courte de `welcome-v2` (conditions et acceptation seulement), puis activation (procédure : `docs/messages-json.md` § 5), seulement après publication de l'app et de `legal.txt` sur `main`. Relecture finale par l'auteur avant publication.
@@ -98,12 +98,13 @@ Voir `docs/notes-events.md`, § 3 et § 8. Tableau à défilement continu, panne
 - Textes EN/NL du tag `day_ok` et des info-bulles à relire.
 - Journal d'événements avec temporalité (début/fin d'état, ex. une MPE du 23 au 26 mars) : voir « Long terme ».
 
-## Rappel de sauvegarde (0.9.31-beta.2 à beta.4, à confirmer par l'usage)
+## Rappel de sauvegarde (0.9.31-beta.2 à beta.5, à confirmer par l'usage)
 
 Voir `docs/sauvegarde-export-import.md`.
 - **À tester sur appareil** (Android Chrome, puis Windows ; iOS ponctuel) : la liste du § 4 de la note, dont le partage **en `.json.txt`** (vrai tap : feuille de partage, annulation, échec avec message, réimport du fichier) et la garde « interface occupée ». iOS : partage non testé (ne bloque pas la release).
 - **Texte du message de mise à jour de la release** : mentionner le rappel (activé par défaut, il apparaîtra chez les utilisateurs qui n'ont jamais exporté).
-- **Second déploiement (décidé le 2026-12-19, chemin a)** : modal unifié, c'est-à-dire le même modal derrière le bouton Exporter de l'Historique et les autres endroits qui proposent une sauvegarde (hors CSV partiel), après validation du partage sur appareil.
+- **Modal unifié** (chemin a) : **fait en beta.5** pour l'Historique (bouton « Sauvegarder » → modal). Les messages urgents gardent l'export direct « Exporter » (décision du 2026-12-20, `docs/sauvegarde-export-import.md` § E).
+- **Passe lisibilité des boutons (à part, à faire)** : texte blanc sur vert (2,9:1) et sur orange (2,3:1) insuffisant ; idée : texte sombre. Bleu plein : 4,2:1 (limite). Valeur du teal sombre gardée en mémoire (`hsl(174,60%,33%)`, § E.3).
 - **Sauvegarde automatique** : piste étudiée, **non retenue pour l'instant** (note § D) ; mesurer l'usage (`export-json`, `share-json`) avant de rouvrir.
 - À observer : l'objet du message de partage (vide sous Outlook Windows), délai d'envoi de K-9.
 - Idées en réserve : ne pas afficher si l'écran a été touché pendant les 5 s ; déclencheur à l'ouverture de l'Historique ; cadence plus espacée après plusieurs refus.
@@ -162,6 +163,8 @@ Voir `docs/optimisation-stockage-performance.md`.
 - Mettre à jour la couleur `--beige-light: #e0c896` si besoin (valeur de départ, jamais affinée).
 
 ## Fait récemment (mémoire courte)
+
+0.9.31-beta.5 (2026-12-20) : **palette des boutons de l'interface** (mauve = Sauvegarder / Exporter, violet = Partager, variables `--btn-save` / `--btn-share` séparées des couleurs de type ; règle dans `docs/sauvegarde-export-import.md` § E) ; bouton **« Sauvegarder »** de l'Historique (ouvre le modal ; « Sauvegarder maintenant » des Réglages supprimé), « Importer » sans extension et de même largeur, modal avec Exporter avant Partager et textes d'aide plus lisibles, « Mettre à jour » en bleu plein, corps du message de partage avec le contenu du fichier.
 
 0.9.31-beta.4 (2026-12-19) : **modal de sauvegarde refondu** (titre « Sauvegarder vos données », aperçu du contenu réutilisant `summarizeImportData()`, boutons empilés Partager puis Exporter avec une ligne chacun, « Me rappeler demain »), bouton **« Sauvegarder maintenant »** dans les Réglages (mode manuel du modal, sans marquer le jour), « 1 jour » au singulier, **objet et corps du message de partage** préremplis. Note : sauvegarde automatique étudiée et non retenue (§ D de `docs/sauvegarde-export-import.md`).
 

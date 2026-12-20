@@ -412,8 +412,7 @@ function renderInstallSplashConfirmationBody(variant) {
         exportBox = `
                     <div class="install-splash-export-box">
                         <p>${t('installTierCExportText', { n: state.history.length })}</p>
-                        <button class="export-btn"
-                            style="background:rgba(255,180,0,0.1); color:#ffcc55; border:1px solid rgba(255,180,0,0.5);"
+                        <button class="export-btn btn-save"
                             onclick="exportJSON()">${t('installTierCExportBtn')}</button>
                     </div>`;
     }
@@ -905,8 +904,7 @@ function renderSettingsInstallInstructions(tier) {
         const exportBox = shouldSuggestExportBeforeInstall() ? `
                     <div class="install-splash-export-box">
                         <p>${t('installTierCExportText', { n: state.history.length })}</p>
-                        <button class="export-btn"
-                            style="background:rgba(255,180,0,0.1); color:#ffcc55; border:1px solid rgba(255,180,0,0.5);"
+                        <button class="export-btn btn-save"
                             onclick="exportJSON()">${t('installTierCExportBtn')}</button>
                     </div>` : '';
         content = `

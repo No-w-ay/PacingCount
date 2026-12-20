@@ -32,7 +32,7 @@
     `analyzeTypeMapping`. Règles : `docs/notes-events.md` § 4.2 ; **rappel de sauvegarde et partage du
     JSON** (section 19b, 0.9.31-beta.2) : réglages `settings.backupReminderEnabled` / `backupReminderDays`,
     clés localStorage `lastExportJSONAt` et `backupReminderShownAt` (hors export), `scheduleBackupReminder()`
-    appelée à la fin de `showStartupToasts()` et à chaque retour visible, modal `#backupReminderModal` (mode manuel : `openBackupNow()`, bouton des Réglages ; aperçu du contenu : `getBackupSummary()`) ;
+    appelée à la fin de `showStartupToasts()` et à chaque retour visible, modal `#backupReminderModal` (mode manuel : `openBackupModal()`, bouton « Sauvegarder » de l'Historique ; aperçu du contenu : `getBackupSummary()`) ;
     voir `docs/sauvegarde-export-import.md`)
   - `cf-worker/` : serveur d'alertes (Cloudflare Worker + Durable Object), déployé à part
     avec `wrangler` (voir `docs/alertes-serveur.md`). Publié par Pages comme fichiers

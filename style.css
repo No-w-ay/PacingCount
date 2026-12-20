@@ -15,6 +15,11 @@
          /* hsl(36, 100%, 50%); #2196F3; */
          --red: #f44336;
          --purple: hsl(291, 64%, 42%);
+         /* Couleurs des boutons de sauvegarde (palette de l'interface, séparée des couleurs de type :
+            ne pas utiliser --purple/--teal pour un bouton). Mauve = Sauvegarder / Exporter,
+            violet = Partager. */
+         --btn-save: hsl(291, 64%, 42%);
+         --btn-share: hsl(265, 60%, 50%);
          /* Équivalent de #9C27B0 */
          --teal: hsl(174, 60%, 41%);
          /* Nouvelle couleur pour un éventuel 7e type */
@@ -347,6 +352,14 @@
          font-weight: bold;
          cursor: pointer;
          flex: 1;
+     }
+
+     .btn-save {
+         background: var(--btn-save);
+     }
+
+     .btn-share {
+         background: var(--btn-share);
      }
 
      .history-container {
