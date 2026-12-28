@@ -137,6 +137,9 @@ Depuis un état connu (réimporter `1_A…` en Remplacer avant). Fichiers du jeu
 
 ## 6. Rejouer le harnais
 
+> Depuis beta.6, un **test de bout en bout** complète le harnais (export, partage `.json.txt`, import dans une vraie page Chromium) : voir `docs/sauvegarde-export-import.md` (B.4). Il ne remplace pas les 70 scénarios ci-dessous.
+
+
 Dossier `harness/` (hors dépôt) : `lib.js` (chargeur), `gen-fixtures.js` (génère `fixtures/` et `manuel/`), `run-scenarios.js` (70 scénarios → `table.md`, `results.json`), `run-parcours.js` (enchaîne l'ancien parcours M1 à M8 et Opt 1 à 5 → `parcours.json`, 27 états ; le parcours court S1 à S7 en est un sous-ensemble, plus le fichier BD), `run-passe6.js` (25 vérifications : périodes futures, écrans, correspondance), `show-modal3.js` (texte des deux écrans en FR/EN/NL).
 
 ```

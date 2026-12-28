@@ -53,7 +53,7 @@ function exportCSV() {
 
         a.style.display = 'none';
         a.href = url;
-        a.download = `pacing_export_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `pacing_export_${getLocalISODate()}.csv`;
 
         document.body.appendChild(a);
         a.click();
@@ -113,7 +113,15 @@ function buildJSONExport() {
 
 // Nom du fichier de l'export JSON (téléchargement).
 function getJSONExportFileName() {
-    return `pacing_export_${new Date().toISOString().slice(0, 10)}.json`;
+    return `pacing_export_${getLocalISODate()}.json`;
+}
+
+// Date locale du jour au format AAAA-MM-JJ, sans « / » (valide comme nom de fichier). Sert aux noms des
+// fichiers d'export (JSON et CSV) et au titre du partage : tout est en date locale, jamais en UTC
+// (toISOString() donnerait la veille entre minuit et 1 h / 2 h du matin).
+function getLocalISODate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 // Nom du fichier partagé : « .json.txt », voir shareJSON().
@@ -150,6 +158,10 @@ function exportJSON() {
 
 // ============================================================
 // 19b. RAPPEL DE SAUVEGARDE ET PARTAGE DU FICHIER JSON (0.9.31-beta.2)
+// NOMS : malgré son nom historique (backupReminder*, #backupReminderModal, backup-reminder-*), le modal est le
+// modal « Sauvegarder » général : ouvert par le rappel (showBackupReminder) ou par le bouton « Sauvegarder »
+// de l'Historique (openBackupModal, mode manuel). BACKUP_LAST_EXPORT_KEY est écrit par un export ET par un
+// partage abouti (« dernier export ou partage »).
 // Le rappel PROPOSE d'exporter ; l'application ne sauvegarde jamais toute seule (legal.txt, point 3).
 //   - Réglages : settings.backupReminderEnabled (booléen, activé par défaut) et
 //     settings.backupReminderDays (entier >= 1, 7 par défaut). Non exportés (propres à l'appareil).
@@ -246,7 +258,8 @@ async function shareJSON() {
         // Outlook sous Windows ignore l'objet).
         await navigator.share({
             files: [file],
-            title: t('backupShareTitle', { date: new Date().toLocaleDateString(getLocale()) }),
+            // Date ISO locale (AAAA-MM-JJ), sans « / » : certaines applis (Google Drive) reprennent le titre comme nom de fichier.
+            title: t('backupShareTitle', { date: getLocalISODate() }),
             text: t('backupShareText', { file: file.name, counts: getBackupCountsText(), tab: t('timeline'), action: t('importAny') })
         });
         recordJSONExport();
@@ -345,11 +358,11 @@ function showBackupReminder(days, manual) {
     const modal = document.getElementById('backupReminderModal');
     if (!modal) return;
     const last = readStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
-    const neverExported = !last;
+    const neverExported = !last; // date inconnue : aucun export ni partage enregistré (pas forcément « jamais sauvegardé »)
     if (days === null || days === undefined) days = last ? calendarDaysBetween(last, Date.now()) : null;
     const canShare = canShareJSONFile();
     let ageText;
-    if (neverExported) ageText = t('backupReminderBodyNever');
+    if (neverExported) ageText = t('backupReminderBodyUnknown');
     else if (days <= 0) ageText = t('backupReminderBodyToday');
     else if (days === 1) ageText = t('backupReminderBodyOne');
     else ageText = t('backupReminderBodyMany', { n: days });
@@ -463,7 +476,7 @@ function onBackupReminderDaysChange() {
 // ============================================================
 
 // ============================================================
-// 19b. REPLI EXPORT MANUEL (navigateurs intégrés — Facebook, Reddit, WhatsApp, etc.)
+// 19c. REPLI EXPORT MANUEL (navigateurs intégrés — Facebook, Reddit, WhatsApp, etc.)
 // Le presse-papier est lui-même documenté comme bloqué dans ce contexte (bug connu,
 // certains navigateurs intégrés Android) — donc bouton "Copier" en tentative best-effort seulement,
 // la vraie garantie reste le texte affiché en clair, sélectionnable manuellement,
@@ -471,7 +484,7 @@ function onBackupReminderDaysChange() {
 // ============================================================
 
 function showManualExportModal(csv) {
-    const filename = `pacing_export_${new Date().toISOString().slice(0, 10)}.csv`;
+    const filename = `pacing_export_${getLocalISODate()}.csv`;
     document.getElementById('manual-export-instructions').innerHTML =
         t('manualExportInstructions', { filename });
     const textarea = document.getElementById('manual-export-textarea');
@@ -1613,6 +1626,7 @@ function renderImportJsonConfirm(mode) {
     }
     html += `<button class="export-btn" style="background:${replace ? 'var(--red)' : 'var(--blue)'}; margin:12px 0 0 0;" onclick="processImportJson('${mode}')">${t(replace ? 'importJsonReplaceBtn' : 'importMergeBtn')}</button>`;
     html += `<p style="${warnStyle} margin-top:8px;">${t('importJsonIrreversible')}</p>`;
+    // Libellé partagé avec les modals de mise à jour : « Exporter mes données (.json) » (la clé dit « avant mise à jour »)
     html += `<button class="export-btn btn-save" style="margin:4px 0 0 0;" onclick="exportBackupFromImportModal(this)">${t('btnExportBeforeUpdate')}</button>`;
     html += `<div style="display:flex; gap:8px; margin-top:12px;">
                     <button class="export-btn" style="background:#333; margin:0; flex:1;" onclick="renderImportJsonChoose()">${t('importJsonBack')}</button>

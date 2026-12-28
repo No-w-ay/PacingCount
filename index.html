@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.31-beta.5"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.31-beta.6"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -235,6 +235,7 @@
                 <button class="export-btn" id="btn-export-csv-settings" onclick="exportCSV()"
                     style="background: var(--orange); flex: 1; padding: 8px; margin: 0; font-size: 0.95rem;">Export
                     partiel (.csv)</button>
+                <!-- « Importer » (JSON ou CSV) malgré l'id historique « csv » -->
                 <button class="export-btn" id="btn-import-csv-settings"
                     onclick="document.getElementById('csv-file').click()"
                     style="flex: 1; padding: 8px; margin: 0; font-size: 0.95rem;">Importer</button>
@@ -391,6 +392,8 @@
                     style="flex: 1; padding: 8px; margin: 0; font-size: 1rem;" id="btn-import">
                     Importer
                 </button>
+                <!-- Sélecteur d'import commun : id historique « csv-file », mais il accepte .json ET .csv (importFile() détecte
+                     le format par le contenu du fichier, pas par l'extension). -->
                 <input type="file" id="csv-file"
                     accept=".json, .csv, application/json, text/csv, text/plain, application/vnd.ms-excel"
                     style="display:none;" onchange="importFile(event)">
@@ -591,8 +594,9 @@
         </div>
     </div>
 
-    <!-- Modal du rappel de sauvegarde (js/import-export.js, section 19b) : au plus une fois par jour,
-         jamais par-dessus une autre fenêtre (voir isUiBusyForUpdatePrompt) -->
+    <!-- Modal « Sauvegarder » (js/import-export.js, section 19b). Nom historique « rappel » : il s'ouvre par le rappel
+         (au plus une fois par jour, jamais par-dessus une autre fenêtre : voir isUiBusyForUpdatePrompt) OU par le
+         bouton « Sauvegarder » de l'Historique (mode manuel) -->
     <div id="backupReminderModal" class="modal">
         <div class="modal-content">
             <h3 id="backup-reminder-modal-title" style="margin-top:0;"></h3>
@@ -1733,7 +1737,8 @@
         let _autoUpdateLastTime = Date.now();               // instant du dernier contrôle (ou du chargement)
         let _autoUpdateTimer = null;
 
-        // Vrai si un splash, un modal ou un overlay est affiché (ou la pseudo-veille) : on n'affiche alors
+        // NOM HISTORIQUE : garde générale « interface occupée », pas seulement pour la mise à jour (utilisée aussi par le rappel
+        // de sauvegarde). Vrai si un splash, un modal ou un overlay est affiché (ou la pseudo-veille) : on n'affiche alors
         // pas de message de mise à jour par-dessus (ni de rappel de sauvegarde : js/import-export.js).
         // Les modals de l'app s'ouvrent par style.display inline.
         function isUiBusyForUpdatePrompt() {

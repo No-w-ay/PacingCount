@@ -94,6 +94,29 @@
 - Vérifier chaque affirmation dans le diff du code : le nom d'un commit ou d'un message `messages.json` ne suffit pas (une fonction déjà ancienne peut y être présentée comme nouvelle).
 - Rester court et orienté utilisateur : 2 à 5 puces, sans remarque interne ni détail technique inutile. Pas de données personnelles (dépôt public).
 
+## Noms trompeurs (identifiant dans le code ≠ libellé affiché)
+
+Ne pas se fier à un identifiant sans vérifier. Pas de renommage (risque de casse, historique Git) : ces noms sont commentés au point de définition.
+
+| Dans le code | Ce que c'est vraiment |
+|---|---|
+| classe `.export-btn` | style générique de grand bouton plein (bleu par défaut) : Importer, Annuler, OK… et pas seulement les exports |
+| `#backupReminderModal`, `showBackupReminder()`, `backup-reminder-*`, clés `backupReminder*` | modal « Sauvegarder » général : ouvert par le rappel **ou** par le bouton « Sauvegarder » de l'Historique (`openBackupModal()`) |
+| clé `backupReminderLater` | « Me rappeler demain » (ancien « Plus tard ») |
+| clé `backupReminderBodyUnknown` | « Date de dernière sauvegarde inconnue… » (ancien `…Never`, « jamais sauvegardé ») |
+| `lastExportJSONAt`, `recordJSONExport()` | écrits par un export **et** un partage abouti : « dernier export ou partage » |
+| `exportJSON()` / `shareJSON()` | téléchargement direct / feuille de partage (fichier `.json.txt`) |
+| clé `exportJson` / `backupSave` | « Exporter (.json) » / « Sauvegarder » (bouton de l'Historique) |
+| `importAny`, `#csv-file`, `btn-import-csv-settings`, `importFile()` | « Importer » : JSON **ou** CSV, détecté par le **contenu** (pas l'extension) |
+| clé `btnExportBeforeUpdate` | « Exporter mes données (.json) » : aussi sur le bouton de sécurité de l'import |
+| `isUiBusyForUpdatePrompt()` | garde générale « interface occupée » (aussi pour le rappel de sauvegarde) |
+| `timeline`, `#timeline-footer`, `showPage('timeline')` | onglet « Historique » (`measure` = Mesure, `results` = Résultats, `settings` = Réglages) |
+| `--blue` | couleur du type 1 **et** des boutons principaux |
+| `--purple`, `--teal` | couleurs du 6e / 7e type ; les boutons utilisent `--btn-save` (mauve) et `--btn-share` (violet), valeurs indépendantes |
+| `settings.alertMode` : `local` / `mixed` / `server` | « Hors ligne » / « Réveil serveur autorisé » / « Réveil serveur pur » (mode masqué, développeur) |
+| section « 19b » / « 19c » de `js/import-export.js` | 19b = rappel et partage ; 19c = repli d'export manuel (navigateurs intégrés) |
+| événements GoatCounter `export-json`, `share-json`, `share-json-failed` | noms fixes (historique des statistiques) : ne pas les renommer |
+
 ## Tests automatisés (jsdom / Node)
 Harnais d'import/export (hors dépôt, 70 scénarios + parcours manuel court S1–S7) : voir `docs/tests-import-export.md`.
 Méthode utilisée pendant les chantiers événements : extraire le `<script>` par regex, `node --check`, compter les balises `<script>`/`</script>`, et lancer des harnais Node/jsdom qui extraient les **vraies fonctions** du fichier (jamais une copie) avec des globals factices. Les harnais précédents sont relancés à chaque passe. Limites : ni rendu visuel, ni confort tactile, ni moteur de rendu mobile → le test sur appareil reste indispensable.
@@ -103,5 +126,6 @@ Méthode utilisée pendant les chantiers événements : extraire le `<script>` p
 - Charger `js/daily-data.js` seul dans un contexte `vm` (globals factices `window`, `document`, `settings`, `dailyData`) permet de tester ses fonctions pures sans jsdom (ex. `getDailyGoatCounterPaths()` avec un `rand` injecté, `TZ=Europe/Brussels` pour les changements d'heure).
 - `assert.deepStrictEqual` entre objets de deux contextes (jsdom / `vm`) échoue à cause des prototypes de **realms** différents : comparer via `JSON.stringify`.
 - jsdom n'a pas `scrollTo` : le code garde un repli.
+- Export / partage / import de bout en bout : **Chromium + Playwright** sur la vraie app, avec un `navigator.share` simulé comme Chrome (refuse `application/json` malgré `canShare()`). Voir `docs/sauvegarde-export-import.md` (B.4).
 - **Chromium headless** pour le rendu et le tactile : `@sparticuz/chromium` + `puppeteer-core` (scripts `.mjs`, `npm` autorisé), vrais gestes via CDP `Input.dispatchTouchEvent` (un `scrollTop` programmatique ne reproduit pas l'élan). Masquer le splash d'installation (`[id*="splash" i]`), qui recouvre l'overlay. Pour tester le ping GoatCounter : stubber `window.goatcounter` et `Math.random` avec `evaluateOnNewDocument`, supprimer `lastDailyPingSent`, recharger. Les largeurs mesurées en headless diffèrent de celles d'un appareil (polices) : confirmer sur Android.
 - jsdom ne charge pas les `<script src>` externes ni `matchMedia` : stubber `window.Chart` (au moins `.scales.x.getPixelForValue`) ou encadrer par `try/catch`.

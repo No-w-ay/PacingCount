@@ -3,6 +3,16 @@
 // Chaque langue contient les textes fixes de l'interface.
 // Les labels des types (boutons) sont dans settings.types, pas ici.
 // Nouvelles clés ajoutées pour le modal d'import avec tableau de correspondance.
+//
+// CLÉS DONT LE NOM NE CORRESPOND PLUS EXACTEMENT AU TEXTE AFFICHÉ (ne pas se fier au nom seul ;
+// pas de renommage : voir le glossaire de docs/CONVENTIONS.md) :
+//   backupReminder*      textes du modal « Sauvegarder » général (ouvert par le rappel OU par le bouton de l'Historique)
+//   backupReminderLater  « Me rappeler demain » (nom historique : « Plus tard »)
+//   backupSave           bouton « Sauvegarder » de l'Historique (ouvre le modal) ; exportJson = « Exporter (.json) »
+//   importAny            « Importer » : JSON ou CSV, détecté par le contenu du fichier
+//   btnExportBeforeUpdate  « Exporter mes données (.json) » : aussi sur le bouton de sécurité de l'import
+//   timeline             onglet « Historique » (measure = Mesure, results = Résultats)
+//   alertModeNameLocal / Mixed / Server   « Hors ligne » / « Réveil serveur autorisé » / « Réveil serveur pur »
 // ============================================================
 
 const translations = {
@@ -81,7 +91,7 @@ const translations = {
         backupReminderAfter: "jours",
         backupReminderAfterOne: "jour",
         backupReminderModalTitle: "Sauvegarder vos données",
-        backupReminderBodyNever: "Vous n'avez pas encore sauvegardé vos données.",
+        backupReminderBodyUnknown: "Date de dernière sauvegarde inconnue. Voulez-vous sauvegarder maintenant ?",
         backupReminderBodyOne: "Votre dernière sauvegarde date d'hier.",
         backupReminderBodyToday: "Votre dernière sauvegarde date d'aujourd'hui.",
         backupReminderBodyMany: "Votre dernière sauvegarde date de {n} jours.",
@@ -96,7 +106,7 @@ const translations = {
         backupReminderContains: "Le fichier contiendra :\n{counts}",
         backupReminderShareDesc: "Envoie le fichier par e-mail, cloud, messagerie… Une sauvegarde hors de cet appareil (utile en cas de perte ou de panne).",
         backupReminderExportDesc: "Enregistre le fichier sur cet appareil uniquement.",
-        backupShareTitle: "PacingCount — sauvegarde du {date}",
+        backupShareTitle: "PacingCount - sauvegarde {date}",
         backupShareText: "Fichier de sauvegarde de données PacingCount :\n{file}\n\nContenu : {counts}\n\nPour restaurer le fichier dans PacingCount : {tab} › {action}.",
         exportCsvPartial: "Export partiel (.csv)",
         csvFormatNote: "<b>Ce format ne contient que les périodes</b>, pas les notes ni les événements journaliers (MPE). Pour une sauvegarde complète, utilisez « Sauvegarder » dans l'onglet Historique.",
@@ -426,7 +436,7 @@ const translations = {
         backupReminderAfter: "days",
         backupReminderAfterOne: "day",
         backupReminderModalTitle: "Back up your data",
-        backupReminderBodyNever: "You haven't backed up your data yet.",
+        backupReminderBodyUnknown: "Date of last backup unknown. Do you want to back up now?",
         backupReminderBodyOne: "Your last backup was yesterday.",
         backupReminderBodyToday: "Your last backup was today.",
         backupReminderBodyMany: "Your last backup was {n} days ago.",
@@ -441,7 +451,7 @@ const translations = {
         backupReminderContains: "The file will contain:\n{counts}",
         backupReminderShareDesc: "Sends the file by email, cloud, messaging… A backup outside this device (useful if it is lost or breaks).",
         backupReminderExportDesc: "Saves the file on this device only.",
-        backupShareTitle: "PacingCount — backup of {date}",
+        backupShareTitle: "PacingCount - backup {date}",
         backupShareText: "PacingCount data backup file:\n{file}\n\nContents: {counts}\n\nTo restore the file in PacingCount: {tab} › {action}.",
         exportCsvPartial: "Partial export (.csv)",
         csvFormatNote: "<b>This format contains only periods</b>, no notes or daily events (PEM). For a complete backup, use “Back up” in the History tab.",
@@ -745,7 +755,7 @@ const translations = {
         backupReminderAfter: "dagen",
         backupReminderAfterOne: "dag",
         backupReminderModalTitle: "Maak een back-up van je gegevens",
-        backupReminderBodyNever: "Je hebt nog geen back-up van je gegevens gemaakt.",
+        backupReminderBodyUnknown: "Datum van laatste back-up onbekend. Wil je nu een back-up maken?",
         backupReminderBodyOne: "Je laatste back-up was gisteren.",
         backupReminderBodyToday: "Je laatste back-up was vandaag.",
         backupReminderBodyMany: "Je laatste back-up was {n} dagen geleden.",
@@ -760,7 +770,7 @@ const translations = {
         backupReminderContains: "Het bestand bevat:\n{counts}",
         backupReminderShareDesc: "Stuurt het bestand via e-mail, cloud, berichten… Een back-up buiten dit toestel (nuttig bij verlies of defect).",
         backupReminderExportDesc: "Slaat het bestand alleen op dit toestel op.",
-        backupShareTitle: "PacingCount — back-up van {date}",
+        backupShareTitle: "PacingCount - back-up {date}",
         backupShareText: "Back-upbestand van PacingCount-gegevens:\n{file}\n\nInhoud: {counts}\n\nOm het bestand in PacingCount te herstellen: {tab} › {action}.",
         exportCsvPartial: "Gedeeltelijke export (.csv)",
         csvFormatNote: "<b>Dit formaat bevat alleen periodes</b>, geen notities of dagelijkse gebeurtenissen (PEM). Gebruik voor een volledige back-up « Back-up maken » in het tabblad Historiek.",

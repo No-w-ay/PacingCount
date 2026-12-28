@@ -3,6 +3,7 @@
          --card-bg: #1e1e1e;
          --text-color: #e0e0e0;
 
+         /* --blue sert à la fois au type 1 et aux boutons principaux (Importer, Mettre à jour…) */
          --blue: hsl(207, 90%, 45%);
          /* hsl(207, 90%, 54%); #2196F3; */
          --green: hsl(122, 32%, 51%);
@@ -340,6 +341,9 @@
          color-scheme: dark;
      }
 
+     /* NOM TROMPEUR : .export-btn est le style générique d'un grand bouton plein (bleu par défaut), utilisé
+        par Importer, Annuler, Fermer, OK… et pas seulement par les exports. Couleur : voir .btn-save / .btn-share
+        ou un style en ligne. */
      .export-btn {
          background: var(--blue);
          color: white;

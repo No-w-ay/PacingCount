@@ -3,19 +3,20 @@
 > Liste unique et à jour. Mise à jour : 2026-12-16 (0.9.30-beta.28). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`, `docs/demarrage.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
 > Le dépôt est public : n'y écrire rien de personnel.
 
-## Prochaine release : 0.9.31-beta.1 (plan validé le 2026-12-16, rien de codé)
+## Prochaine release : 0.9.31 (en cours, beta.6 ; plan validé le 2026-12-16)
 
-Version à numéro propre (hypothèse de travail `0.9.31-beta.1`, à confirmer). Petites passes testables, une version par passe de code livrée.
+Numérotation `0.9.31-beta.N` conservée jusqu'à la publication : le merge sur `main` se fait quand l'auteur juge l'état assez mûr (décision du 2026-12-28). Petites passes testables, une version par passe de code livrée.
 1. **Passe 0 — documentation seule** (ce plan ; ni `APP_VERSION` ni `CACHE_NAME`).
 2. **Passe 1 — nettoyages cosmétiques** : **faite en 0.9.31-beta.1** (à tester ; voir « Fait récemment »).
-3. **Passe 2 — rappel de sauvegarde** : **faite en 0.9.31-beta.2** (à tester sur appareil ; corrigée en beta.3 ; modal refondu en beta.4 ; palette des boutons et bouton « Sauvegarder » en beta.5 ; voir `docs/sauvegarde-export-import.md`).
-4. **Passe 3 — aide contextuelle** : message « couvrir les 24 h » (types de périodes, profils personnalisés compris) + info (i) sur la page Mesure (voir « Ergonomie / look »). À cadrer avant de coder.
-5. **Passe 4 — écrasement de périodes** : mise en évidence à la création / modification manuelle (voir « Ergonomie / look »).
-6. **Passe 5 — légal et `welcome-v2`** : mise en page de `legal.txt` et `LICENSE`, réécriture courte de `welcome-v2` (conditions et acceptation seulement), puis activation (procédure : `docs/messages-json.md` § 5), seulement après publication de l'app et de `legal.txt` sur `main`. Relecture finale par l'auteur avant publication.
+3. **Passe 2 — rappel de sauvegarde** : **faite en 0.9.31-beta.2** (à tester sur appareil ; corrigée en beta.3 ; modal refondu en beta.4 ; palette des boutons et bouton « Sauvegarder » en beta.5 ; texte « date inconnue », titre du partage et message de mise à jour en beta.6 ; voir `docs/sauvegarde-export-import.md`).
+4. **Passe 3 — aide contextuelle** (**reportée à une release 0.9.31.x ultérieure**, décision du 2026-12-28) : message « couvrir les 24 h » (types de périodes, profils personnalisés compris) + info (i) sur la page Mesure (voir « Ergonomie / look »). À cadrer avant de coder.
+5. **Passe 4 — écrasement de périodes** (**reportée**, idem) : mise en évidence à la création / modification manuelle (voir « Ergonomie / look »).
+6. **Passe 5 — légal et `welcome-v2`** (**reportée**, idem ; `welcome-v2` reste inactif) : mise en page de `legal.txt` et `LICENSE`, réécriture courte de `welcome-v2` (conditions et acceptation seulement), puis activation (procédure : `docs/messages-json.md` § 5), seulement après publication de l'app et de `legal.txt` sur `main`. Relecture finale par l'auteur avant publication.
 
 - **Règles de version** : changement de la phrase d'« À propos » (`aboutDisclaimer`, dans `js/translations.js`, mis en cache) → incrémenter ; seule mise en page de `legal.txt` / `LICENSE` (hors `ASSETS_TO_CACHE`) → rien à incrémenter.
 - **Décisions du 2026-12-16** : la relecture juridique n'est **pas** une condition pour activer `welcome-v2` ; le test iOS des alertes **ne bloque pas** la release ; la relecture EN/NL reste un point général, peut rester ouverte ; mode « serveur pur » conservé tel quel (mode développeur) ; toast conditionnel après l'enregistrement d'une alerte : plus tard, si besoin.
-- **À cadrer, non décidé** : faire découvrir « Réveil serveur autorisé » aux anciens utilisateurs restés en « Hors ligne » (voir « Alertes de périodes », dernier sous-point).
+- **Reporté (2026-12-28)** : invitation « Réveil serveur autorisé » pour les anciens utilisateurs restés en « Hors ligne » : à confirmer selon les statistiques d'usage ; si on la fait, jamais le même jour que le rappel de sauvegarde (voir « Alertes de périodes », dernier sous-point).
+- **Avant la publication sur `main`** : (1) tests appareil restants : vraie mise à jour depuis la version publiée (modals de mise à jour, ordre au démarrage), restes de beta.4 (« Me rappeler demain », « 1 jour », mode manuel) ; (2) message de mise à jour (`messages.json`) : texte rédigé en beta.6, **libellé de version et id `update-<APP_VERSION>` à resynchroniser à chaque nouvelle passe** ; (3) entrée de `docs/CHANGELOG.md` (une par release sur `main`) ; (4) relecture EN/NL des nouveaux textes ; (5) rejouer le test de bout en bout et le harnais sur la version finale.
 - **Reporté** : durcissement de sécurité (Eruda, avertissement mode dev, phrase de confiance, R9, CSP), `STORAGE_WARN_RATIO`, police Lora, import / export (R6 à R11), séquence de démarrage lot 2, stockage et performance.
 
 ## En investigation
@@ -104,7 +105,7 @@ Voir `docs/sauvegarde-export-import.md`.
 - **À tester sur appareil** (Android Chrome, puis Windows ; iOS ponctuel) : la liste du § 4 de la note, dont le partage **en `.json.txt`** (vrai tap : feuille de partage, annulation, échec avec message, réimport du fichier) et la garde « interface occupée ». iOS : partage non testé (ne bloque pas la release).
 - **Texte du message de mise à jour de la release** : mentionner le rappel (activé par défaut, il apparaîtra chez les utilisateurs qui n'ont jamais exporté).
 - **Modal unifié** (chemin a) : **fait en beta.5** pour l'Historique (bouton « Sauvegarder » → modal). Les messages urgents gardent l'export direct « Exporter » (décision du 2026-12-20, `docs/sauvegarde-export-import.md` § E).
-- **Passe lisibilité des boutons (à part, à faire)** : texte blanc sur vert (2,9:1) et sur orange (2,3:1) insuffisant ; idée : texte sombre. Bleu plein : 4,2:1 (limite). Valeur du teal sombre gardée en mémoire (`hsl(174,60%,33%)`, § E.3).
+- **Lisibilité des boutons : décidé le 2026-12-28 de ne rien changer** (texte blanc conservé, bleu et rouge conservés ; contrastes mesurés et raisons dans `docs/sauvegarde-export-import.md` § E.1 et E.3). Valeur du teal sombre gardée en mémoire (`hsl(174,60%,33%)`, § E.3).
 - **Sauvegarde automatique** : piste étudiée, **non retenue pour l'instant** (note § D) ; mesurer l'usage (`export-json`, `share-json`) avant de rouvrir.
 - À observer : l'objet du message de partage (vide sous Outlook Windows), délai d'envoi de K-9.
 - Idées en réserve : ne pas afficher si l'écran a été touché pendant les 5 s ; déclencheur à l'ouverture de l'Historique ; cadence plus espacée après plusieurs refus.
@@ -163,6 +164,8 @@ Voir `docs/optimisation-stockage-performance.md`.
 - Mettre à jour la couleur `--beige-light: #e0c896` si besoin (valeur de départ, jamais affinée).
 
 ## Fait récemment (mémoire courte)
+
+0.9.31-beta.6 (2026-12-28) : texte du modal quand la date du dernier export est inconnue (« Date de dernière sauvegarde inconnue. Voulez-vous sauvegarder maintenant ? », clé `backupReminderBodyUnknown`) ; titre du partage « PacingCount - sauvegarde AAAA-MM-JJ » (date ISO locale, valide comme nom de fichier : Google Drive le reprend) ; **noms des fichiers d'export (JSON et CSV) en date locale** au lieu de UTC ; message de mise à jour FR/EN/NL (bloc 0.9.31 sur les sauvegardes + bloc 0.9.30, bloc 0.9.29 retiré) ; commentaires dans le code sur les noms trompeurs, section « 19b » en double renumérotée (19c = repli d'export manuel) et glossaire dans `docs/CONVENTIONS.md` ; observations de partage documentées (Outlook et WhatsApp : corps seul ; Gmail et K-9 : objet et corps ; Drive : titre = nom de fichier) ; test de bout en bout export / partage / import (48 vérifications).
 
 0.9.31-beta.5 (2026-12-20) : **palette des boutons de l'interface** (mauve = Sauvegarder / Exporter, violet = Partager, variables `--btn-save` / `--btn-share` séparées des couleurs de type ; règle dans `docs/sauvegarde-export-import.md` § E) ; bouton **« Sauvegarder »** de l'Historique (ouvre le modal ; « Sauvegarder maintenant » des Réglages supprimé), « Importer » sans extension et de même largeur, modal avec Exporter avant Partager et textes d'aide plus lisibles, « Mettre à jour » en bleu plein, corps du message de partage avec le contenu du fichier.
 
