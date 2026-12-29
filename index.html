@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.30-beta.28"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.31-beta.6"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -207,6 +207,24 @@
             </div>
         </div>
 
+        <!-- Rappel de sauvegarde (js/import-export.js, section 19b) : propose d'exporter, ne sauvegarde jamais seul -->
+        <div class="settings-group">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                <label id="label-backup-reminder" style="font-weight:bold;">Rappel de sauvegarde</label>
+                <div id="backup-reminder-toggle" class="switch on" role="switch" aria-checked="true"
+                    onclick="toggleBackupReminder()">
+                    <div class="switch-knob"></div>
+                </div>
+            </div>
+            <div id="backup-reminder-row" style="font-size:0.9rem; line-height:2.2;">
+                <span id="backup-reminder-before"></span>
+                <input type="number" id="backup-reminder-days" min="1" step="1" inputmode="numeric"
+                    style="display:inline-block; width:52px; margin:0 4px; vertical-align:middle;"
+                    onchange="onBackupReminderDaysChange()">
+                <span id="backup-reminder-after"></span>
+            </div>
+        </div>
+
         <!-- Export CSV partiel — export/import CSV conservés pour ceux qui tiennent à
              ce format partiel. Réutilise le sélecteur de fichier #csv-file du footer Historique. -->
         <div class="settings-group">
@@ -217,9 +235,10 @@
                 <button class="export-btn" id="btn-export-csv-settings" onclick="exportCSV()"
                     style="background: var(--orange); flex: 1; padding: 8px; margin: 0; font-size: 0.95rem;">Export
                     partiel (.csv)</button>
+                <!-- « Importer » (JSON ou CSV) malgré l'id historique « csv » -->
                 <button class="export-btn" id="btn-import-csv-settings"
                     onclick="document.getElementById('csv-file').click()"
-                    style="flex: 1; padding: 8px; margin: 0; font-size: 0.95rem;">Importer (.json/.csv)</button>
+                    style="flex: 1; padding: 8px; margin: 0; font-size: 0.95rem;">Importer</button>
             </div>
         </div>
 
@@ -363,16 +382,18 @@
         <!-- Partie collapsible : lignes 4+5 — animées à l'ouverture/fermeture -->
         <div id="footer-collapsible" style="overflow: hidden; transition: max-height 0.3s ease; max-height: 200px;">
 
-            <!-- Ligne 4 : boutons Export / Import -->
+            <!-- Ligne 4 : boutons Sauvegarder (ouvre le modal de sauvegarde) / Importer -->
             <div style="display: flex; gap: 8px; margin-bottom: 6px;">
-                <button class="export-btn" onclick="exportJSON()" id="btn-export"
-                    style="background: var(--orange); flex: 1; padding: 8px; margin: 0; font-size: 1rem;">
-                    Exporter (.json)
+                <button class="export-btn btn-save" onclick="openBackupModal()" id="btn-save"
+                    style="flex: 1; padding: 8px; margin: 0; font-size: 1rem;">
+                    Sauvegarder
                 </button>
                 <button class="export-btn" onclick="document.getElementById('csv-file').click()"
-                    style="flex: 1.2; padding: 8px; margin: 0; font-size: 1rem;" id="btn-import">
-                    Importer (.json/.csv)
+                    style="flex: 1; padding: 8px; margin: 0; font-size: 1rem;" id="btn-import">
+                    Importer
                 </button>
+                <!-- Sélecteur d'import commun : id historique « csv-file », mais il accepte .json ET .csv (importFile() détecte
+                     le format par le contenu du fichier, pas par l'extension). -->
                 <input type="file" id="csv-file"
                     accept=".json, .csv, application/json, text/csv, text/plain, application/vnd.ms-excel"
                     style="display:none;" onchange="importFile(event)">
@@ -570,6 +591,49 @@
             <h3 id="update-modal-title" style="margin-top:0;">Mise à jour</h3>
             <div id="update-modal-body" style="margin-bottom:20px; line-height:1.7; font-size:0.95rem;"></div>
             <div id="update-modal-actions"></div>
+        </div>
+    </div>
+
+    <!-- Modal « Sauvegarder » (js/import-export.js, section 19b). Nom historique « rappel » : il s'ouvre par le rappel
+         (au plus une fois par jour, jamais par-dessus une autre fenêtre : voir isUiBusyForUpdatePrompt) OU par le
+         bouton « Sauvegarder » de l'Historique (mode manuel) -->
+    <div id="backupReminderModal" class="modal">
+        <div class="modal-content">
+            <h3 id="backup-reminder-modal-title" style="margin-top:0;"></h3>
+            <div id="backup-reminder-modal-main">
+                <p id="backup-reminder-modal-body" style="margin:0 0 6px 0; line-height:1.6; font-size:0.95rem;"></p>
+                <p id="backup-reminder-modal-counts"
+                    style="margin:0 0 16px 0; font-size:0.85rem; line-height:1.5; opacity:0.7;"></p>
+                <!-- Exporter en premier (enregistrement local), puis Partager (copie hors de l'appareil).
+                     Les textes d'aide ont la même taille que la phrase d'âge ci-dessus. -->
+                <div style="margin-bottom:16px;">
+                    <button id="backup-reminder-btn-export" class="export-btn btn-save"
+                        style="margin:0; font-size:1rem; padding:12px 8px;"
+                        onclick="backupReminderExport()"></button>
+                    <p id="backup-reminder-export-desc"
+                        style="margin:6px 0 0 0; font-size:0.95rem; line-height:1.6;"></p>
+                </div>
+                <div id="backup-reminder-share-block" style="margin-bottom:18px;">
+                    <button id="backup-reminder-btn-share" class="export-btn btn-share"
+                        style="margin:0; font-size:1rem; padding:12px 8px;"
+                        onclick="backupReminderShare()"></button>
+                    <p id="backup-reminder-share-desc"
+                        style="margin:6px 0 0 0; font-size:0.95rem; line-height:1.6;"></p>
+                    <p id="backup-reminder-share-error"
+                        style="display:none; margin:8px 0 0 0; font-size:0.85rem; line-height:1.5; color:var(--orange);"></p>
+                </div>
+                <button id="backup-reminder-btn-later" onclick="closeBackupReminder()"
+                    style="width:100%; background:transparent; color:#ddd; border:1px solid #888; border-radius:6px; padding:10px 16px; font-size:0.95rem; cursor:pointer;"></button>
+                <div id="backup-reminder-stop-wrap" style="text-align:center; margin-top:12px;">
+                    <button id="backup-reminder-btn-stop" onclick="backupReminderStop()"
+                        style="background:none; border:none; color:#aaa; font-size:0.8rem; text-decoration:underline; cursor:pointer;"></button>
+                </div>
+            </div>
+            <div id="backup-reminder-modal-done" style="display:none;">
+                <p id="backup-reminder-modal-done-text" style="margin:0 0 16px 0; line-height:1.6; font-size:0.95rem;"></p>
+                <button id="backup-reminder-btn-ok" class="export-btn" style="margin:0;"
+                    onclick="closeBackupReminder()"></button>
+            </div>
         </div>
     </div>
 
@@ -821,7 +885,7 @@
         </div>
         <div style="margin-bottom:10px; line-height:1.5;">${t('storageNearFullDetail')}</div>
         <button onclick="exportJSON(); document.getElementById('storage-warning-toast').remove();"
-            style="background:var(--orange); color:white; border:none; border-radius:6px;
+            style="background:var(--btn-save); color:white; border:none; border-radius:6px;
                    padding:8px 14px; font-size:0.85rem; cursor:pointer; width:100%; margin-bottom:8px;">
             💾 ${t('btnExportBeforeStorage')}
         </button>
@@ -849,7 +913,7 @@
             <strong>${t('storageFullBold')}</strong><br>${t('storageFullDetail')}
         </div>
         <button onclick="exportJSON(); document.getElementById('storage-full-toast').remove();"
-            style="background:var(--red); color:white; border:none; border-radius:6px;
+            style="background:var(--btn-save); color:white; border:none; border-radius:6px;
                    padding:8px 14px; font-size:0.85rem; cursor:pointer; width:100%; margin-bottom:8px;">
             💾 ${t('btnExportBeforeStorage')}
         </button>
@@ -890,7 +954,13 @@
                 showStorageWarningToast();
                 window._pendingStorageWarningToast = false;
             }
-            checkMessages();
+            // Rappel de sauvegarde en dernier : la garde « interface occupée » l'écarte si un message vient
+            // d'être affiché ; il est alors repris au prochain retour au premier plan.
+            checkMessages()
+                .catch(e => console.log('[Messages] checkMessages :', e && e.message))
+                .then(() => {
+                    try { scheduleBackupReminder(); } catch (e) { console.log('[Backup] scheduleBackupReminder :', e && e.message); }
+                });
         }
 
         // Remplace localStorage.setItem dans saveState() et saveSettings()
@@ -1327,6 +1397,11 @@
         if (typeof settings.evolutionPalierId !== 'string') settings.evolutionPalierId = '3m';
         if (settings.evolutionYAxisMode !== 'zoom') settings.evolutionYAxisMode = 'full';
 
+        // Garantit les réglages du rappel de sauvegarde (js/import-export.js, section 19b) : activé, 7 jours.
+        // Champs NOUVEAUX : défauts appliqués aussi aux utilisateurs existants — décision assumée.
+        if (typeof settings.backupReminderEnabled !== 'boolean') settings.backupReminderEnabled = true;
+        if (!Number.isInteger(settings.backupReminderDays) || settings.backupReminderDays < 1) settings.backupReminderDays = BACKUP_REMINDER_DEFAULT_DAYS;
+
         // Garantit que settings.eventTags existe, et que chaque tag builtin y est présent.
         // Ajoute seulement les tags manquants (jamais d'écrasement) : couvre à la fois un nouvel
         // utilisateur et un utilisateur existant, et une future addition d'un tag builtin.
@@ -1662,14 +1737,17 @@
         let _autoUpdateLastTime = Date.now();               // instant du dernier contrôle (ou du chargement)
         let _autoUpdateTimer = null;
 
-        // Vrai si un splash, un modal ou un overlay est affiché (ou la pseudo-veille) : on n'affiche alors
-        // pas de message de mise à jour par-dessus. Les modals de l'app s'ouvrent par style.display inline.
+        // NOM HISTORIQUE : garde générale « interface occupée », pas seulement pour la mise à jour (utilisée aussi par le rappel
+        // de sauvegarde). Vrai si un splash, un modal ou un overlay est affiché (ou la pseudo-veille) : on n'affiche alors
+        // pas de message de mise à jour par-dessus (ni de rappel de sauvegarde : js/import-export.js).
+        // Les modals de l'app s'ouvrent par style.display inline.
         function isUiBusyForUpdatePrompt() {
             if (document.getElementById('install-splash')) return true;
             const sleep = document.getElementById('sleep-overlay');
             if (sleep && !sleep.classList.contains('hidden')) return true;
             const ids = ['messageModal', 'updateModal', 'editModal', 'alertModal', 'importModal', 'importJsonModal',
-                'manualExportModal', 'profileModal', 'evolution-overlay', 'daily-events-overlay', 'legal-overlay'];
+                'manualExportModal', 'profileModal', 'evolution-overlay', 'daily-events-overlay', 'legal-overlay',
+                'backupReminderModal'];
             return ids.some(id => {
                 const el = document.getElementById(id);
                 return !!(el && el.style.display && el.style.display !== 'none');
@@ -1726,13 +1804,13 @@
             // Styles partagés
             const btnBase = `background:transparent; border-radius:6px; padding:10px 16px;
                      font-size:0.95rem; cursor:pointer; flex:1;`;
-            const btnUpdate = `${btnBase} color:var(--blue); border:1px solid var(--blue);`;
+            const btnUpdate = `${btnBase} background:var(--blue); color:#fff; border:1px solid var(--blue);`;
             const btnLater = `${btnBase} color:#aaa; border:1px solid #555;`;
 
-            // Nouveau style pour le bouton d'export (assorti au message d'avertissement)
-            const btnExport = `background:rgba(255,180,0,0.1); border-radius:6px; padding:10px 16px;
+            // Bouton d'export : mauve plein (couleur « Sauvegarder / Exporter »)
+            const btnExport = `background:var(--btn-save); border-radius:6px; padding:10px 16px;
                                font-size:0.95rem; cursor:pointer; width:100%; margin-bottom:12px;
-                               color:#ffcc55; border:1px solid rgba(255,180,0,0.5);`;
+                               color:#fff; border:1px solid var(--btn-save);`;
 
             // Ajout du bouton d'export dans le layout des actions
             const actionsCas1 = `
@@ -2024,9 +2102,10 @@
             const btnBase = `background:transparent; border-radius:6px; padding:10px 16px; font-size:0.95rem; cursor:pointer; flex:1;`;
             const btnPrimary = `${btnBase} color:var(--blue); border:1px solid var(--blue);`;
             const btnLater = `${btnBase} color:#aaa; border:1px solid #555;`;
-            const btnExport = `background:rgba(255,180,0,0.1); border-radius:6px; padding:10px 16px;
+            const btnUpdateNow = `${btnBase} background:var(--blue); color:#fff; border:1px solid var(--blue);`;
+            const btnExport = `background:var(--btn-save); border-radius:6px; padding:10px 16px;
                                 font-size:0.95rem; cursor:pointer; width:100%; margin-bottom:12px;
-                                color:#ffcc55; border:1px solid rgba(255,180,0,0.5);`;
+                                color:#fff; border:1px solid var(--btn-save);`;
 
             const actions = document.getElementById('message-modal-actions');
             const isBlocking = msg.type === 'update' && msg.blockAfter && new Date() >= new Date(msg.blockAfter);
@@ -2039,7 +2118,7 @@
                     // Non bloquant : bouton "Plus tard"
                     html += `<button onclick="dismissMessage('${msg.id}', false)" style="${btnLater}">${t('btnLater')}</button>`;
                 }
-                html += `<button onclick="applyUpdate()" style="${btnPrimary}">${t('btnUpdateNow')}</button>`;
+                html += `<button onclick="applyUpdate()" style="${btnUpdateNow}">${t('btnUpdateNow')}</button>`;
                 html += `</div>`;
                 actions.innerHTML = html;
             } else {
@@ -2052,7 +2131,7 @@
             }
 
             document.getElementById('messageModal').style.display = 'flex';
-            console.log(`[Messages] Modal affiché — type:${msg.type} id:${msg.id} bloquant:${isBlocking}`);
+            console.log(`[Messages] Modal affiché — type:${msg.type} id:${msg.id}${isBlocking ? ' — BLOQUANT' : ''}`);
         }
 
 
@@ -2877,7 +2956,7 @@
             if (navLegendEl) navLegendEl.title = t('legendToggleTitle');
 
             // Footer historique
-            document.getElementById('btn-export').innerText = t('exportJson');
+            document.getElementById('btn-save').innerText = t('backupSave');
             document.getElementById('btn-import').innerText = t('importAny');
             document.getElementById('btn-add-period').innerText = t('addManual');
 
@@ -2903,6 +2982,8 @@
             document.getElementById('label-alerts').innerText = t('alertsTitle');
             document.getElementById('btn-add-alert').innerText = t('alertAdd');
             renderAlertModeUI(); // mode des alertes (js/alerts.js)
+            document.getElementById('label-backup-reminder').innerText = t('titleBackupReminder');
+            renderBackupReminderSettings(); // rappel de sauvegarde (js/import-export.js)
             document.getElementById('label-csv-format').innerText = t('titleCsvFormat');
             document.getElementById('csv-format-note').innerHTML = t('csvFormatNote'); // HTML : partie en gras (texte interne, jamais saisi)
             document.getElementById('btn-export-csv-settings').innerText = t('exportCsvPartial');
@@ -4766,6 +4847,7 @@
                 // (couvre les changements sans reprogrammation : renommage d'un type, langue…)
                 refreshAlertPlanStore();
                 cancelAutoUpdateCheck(); // le contrôle de mise à jour reste dû, réarmé au retour visible
+                cancelBackupReminder();  // idem pour le rappel de sauvegarde
                 return;
             }
             console.log(`[visibilitychange] ⏱️ Début séquence retour visible`);
@@ -4773,6 +4855,8 @@
             // Contrôle automatique de mise à jour (voir scheduleAutoUpdateCheck()) : comparaison en
             // mémoire + minuteur, ne retarde rien (pas d'await) ; isolé pour ne jamais gêner la suite.
             try { scheduleAutoUpdateCheck(); } catch (e) { console.log('[Update] scheduleAutoUpdateCheck :', e && e.message); }
+            // Rappel de sauvegarde (js/import-export.js) : même principe, isolé lui aussi.
+            try { scheduleBackupReminder(); } catch (e) { console.log('[Backup] scheduleBackupReminder :', e && e.message); }
 
             // 1b. Nouveau jour détecté pendant la veille → avancer historyEndDate à aujourd'hui,
             // systématiquement (même si l'utilisateur avait navigué dans le passé) : un nouveau jour

@@ -137,9 +137,7 @@ Facebook n'apparaît pas comme « navigateur » dans GoatCounter : il classe sel
 
 **Idées non réalisées** : UTM sur les liens Facebook (§ 9) ; accompagnement pas-à-pas des notifications (voir `TODO.md`, chantier alertes) ; réconcilier « tu / vous ».
 
-**Nettoyages cosmétiques sans risque** (commentaires obsolètes dans `js/install.js`) :
-- l'en-tête de la section 1d dit « Pas encore appelé automatiquement au démarrage (Bloc 4) » alors que `checkAndShowInstallSplash()` l'appelle ;
-- le bloc de commentaire « Splash 2 — instructions… » est placé au-dessus de `buildInstallStepsHTML()` au lieu de `renderInstallSplashInstructions()`.
+**Nettoyages cosmétiques** : commentaires obsolètes de `js/install.js` (en-tête de la section 1d, bloc « Splash 2 ») corrigés en 0.9.31-beta.1.
 
 ## 13. Pour modifier ce chantier
 

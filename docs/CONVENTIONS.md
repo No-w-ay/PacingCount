@@ -16,6 +16,7 @@
 - **Éléments de simple référence géométrique** : `pointer-events: none`.
 - **Largeur selon le texte et la police** : la mesurer plutôt que la deviner (copies hors écran `visibility: hidden` avec les **vraies classes**, retirées dans un `finally`, repli si la mesure donne 0 car un parent est `display: none`). Remesurer au changement de langue et à l'ouverture.
 - **Opacité d'une cellule** (weekend) : l'appliquer à un `<span>` du texte, pas à la cellule, sinon cadres et ombres sont atténués aussi.
+- **Tout nouveau modal ou overlay plein écran** s'ajoute à la liste de `isUiBusyForUpdatePrompt()` (`index.html`) : c'est elle qui empêche un message de mise à jour ou le rappel de sauvegarde de s'afficher par-dessus.
 
 ## Chart.js
 - **Fermetures figées** : un callback défini à la création du chart (`ticks.color`, `ticks.callback`, `afterBuildTicks`, `afterDraw`…) ne voit que le 1er rendu. Lire `this.options…` (callback `function`, pas arrow) ou une variable `window.*` réassignée à chaque rendu.
@@ -71,6 +72,11 @@
 - Une période importée passe toujours par la chaîne `applySteamroller` → `snapAdjacentBorders` → `mergeAdjacentPeriods` → `reconstructHistory`, et un compte de périodes « après import » se fait sur les fragments coupés à minuit (`splitPeriodIntoDayFragments()`), pas sur le nombre de lignes du fichier.
 - Les libellés venant d'un fichier passent par `sanitizeImportedLabel()` ; tout libellé placé dans le HTML du modal passe par `escapeHtml()`.
 - Chaque modification de `js/import-export.js` se contrôle avec le harnais (`docs/tests-import-export.md` § 6), qui exécute les vraies fonctions.
+- **Web Share de fichiers** : Chrome refuse `application/json` (`NotAllowedError`), `canShare()` ne le détecte pas : partager en `text/plain` et ne jamais retomber silencieusement sur un autre chemin (`docs/sauvegarde-export-import.md` A.2).
+- **Interrupteur ON/OFF** : tout nouvel interrupteur utilise la classe `.switch` (+ `.on`, `.switch-knob`, `style.css`), qui reproduit la pastille des alertes et du mode développeur (ceux-ci gardent leurs styles en ligne ; à regrouper seulement si on les retouche). Le bouton « ON / OFF » (`.type-toggle-btn`) est réservé aux types de périodes.
+- **Couleurs des boutons** : mauve `--btn-save` = Sauvegarder / Exporter, violet `--btn-share` = Partager, bleu = action principale, vert = ajouter, gris = repli, orange = attention (export partiel), rouge = destructif. Variables **séparées des couleurs de type** (`TYPE_COLORS`, `--purple`, `--teal`) : ne jamais les mélanger (`docs/sauvegarde-export-import.md` § E).
+- **Sauvegarder → modal ; Exporter → téléchargement direct** (`exportJSON()`, réservé au modal et aux messages urgents : toasts de stockage, mise à jour, palier C d'installation, filet avant import). Les boutons s'appellent « Importer » (sans extension).
+- **Tout chemin d'export JSON** (téléchargement ou partage) appelle `recordJSONExport()` une fois l'export réussi ; sinon le rappel de sauvegarde se trompe sur la date du dernier export (`docs/sauvegarde-export-import.md`).
 
 ## Saisie et défilement
 - **Limite de longueur d'un champ** : `maxlength` seul ne suffit pas (blocage silencieux sur ordinateur, contourné par certains claviers mobiles) → troncature dans le gestionnaire `input` (curseur conservé, paires de substitution/emoji intactes) + `beforeinput` pour le retour visuel.
@@ -88,6 +94,29 @@
 - Vérifier chaque affirmation dans le diff du code : le nom d'un commit ou d'un message `messages.json` ne suffit pas (une fonction déjà ancienne peut y être présentée comme nouvelle).
 - Rester court et orienté utilisateur : 2 à 5 puces, sans remarque interne ni détail technique inutile. Pas de données personnelles (dépôt public).
 
+## Noms trompeurs (identifiant dans le code ≠ libellé affiché)
+
+Ne pas se fier à un identifiant sans vérifier. Pas de renommage (risque de casse, historique Git) : ces noms sont commentés au point de définition.
+
+| Dans le code | Ce que c'est vraiment |
+|---|---|
+| classe `.export-btn` | style générique de grand bouton plein (bleu par défaut) : Importer, Annuler, OK… et pas seulement les exports |
+| `#backupReminderModal`, `showBackupReminder()`, `backup-reminder-*`, clés `backupReminder*` | modal « Sauvegarder » général : ouvert par le rappel **ou** par le bouton « Sauvegarder » de l'Historique (`openBackupModal()`) |
+| clé `backupReminderLater` | « Me rappeler demain » (ancien « Plus tard ») |
+| clé `backupReminderBodyUnknown` | « Date de dernière sauvegarde inconnue… » (ancien `…Never`, « jamais sauvegardé ») |
+| `lastExportJSONAt`, `recordJSONExport()` | écrits par un export **et** un partage abouti : « dernier export ou partage » |
+| `exportJSON()` / `shareJSON()` | téléchargement direct / feuille de partage (fichier `.json.txt`) |
+| clé `exportJson` / `backupSave` | « Exporter (.json) » / « Sauvegarder » (bouton de l'Historique) |
+| `importAny`, `#csv-file`, `btn-import-csv-settings`, `importFile()` | « Importer » : JSON **ou** CSV, détecté par le **contenu** (pas l'extension) |
+| clé `btnExportBeforeUpdate` | « Exporter mes données (.json) » : aussi sur le bouton de sécurité de l'import |
+| `isUiBusyForUpdatePrompt()` | garde générale « interface occupée » (aussi pour le rappel de sauvegarde) |
+| `timeline`, `#timeline-footer`, `showPage('timeline')` | onglet « Historique » (`measure` = Mesure, `results` = Résultats, `settings` = Réglages) |
+| `--blue` | couleur du type 1 **et** des boutons principaux |
+| `--purple`, `--teal` | couleurs du 6e / 7e type ; les boutons utilisent `--btn-save` (mauve) et `--btn-share` (violet), valeurs indépendantes |
+| `settings.alertMode` : `local` / `mixed` / `server` | « Hors ligne » / « Réveil serveur autorisé » / « Réveil serveur pur » (mode masqué, développeur) |
+| section « 19b » / « 19c » de `js/import-export.js` | 19b = rappel et partage ; 19c = repli d'export manuel (navigateurs intégrés) |
+| événements GoatCounter `export-json`, `share-json`, `share-json-failed` | noms fixes (historique des statistiques) : ne pas les renommer |
+
 ## Tests automatisés (jsdom / Node)
 Harnais d'import/export (hors dépôt, 70 scénarios + parcours manuel court S1–S7) : voir `docs/tests-import-export.md`.
 Méthode utilisée pendant les chantiers événements : extraire le `<script>` par regex, `node --check`, compter les balises `<script>`/`</script>`, et lancer des harnais Node/jsdom qui extraient les **vraies fonctions** du fichier (jamais une copie) avec des globals factices. Les harnais précédents sont relancés à chaque passe. Limites : ni rendu visuel, ni confort tactile, ni moteur de rendu mobile → le test sur appareil reste indispensable.
@@ -97,5 +126,6 @@ Méthode utilisée pendant les chantiers événements : extraire le `<script>` p
 - Charger `js/daily-data.js` seul dans un contexte `vm` (globals factices `window`, `document`, `settings`, `dailyData`) permet de tester ses fonctions pures sans jsdom (ex. `getDailyGoatCounterPaths()` avec un `rand` injecté, `TZ=Europe/Brussels` pour les changements d'heure).
 - `assert.deepStrictEqual` entre objets de deux contextes (jsdom / `vm`) échoue à cause des prototypes de **realms** différents : comparer via `JSON.stringify`.
 - jsdom n'a pas `scrollTo` : le code garde un repli.
+- Export / partage / import de bout en bout : **Chromium + Playwright** sur la vraie app, avec un `navigator.share` simulé comme Chrome (refuse `application/json` malgré `canShare()`). Voir `docs/sauvegarde-export-import.md` (B.4).
 - **Chromium headless** pour le rendu et le tactile : `@sparticuz/chromium` + `puppeteer-core` (scripts `.mjs`, `npm` autorisé), vrais gestes via CDP `Input.dispatchTouchEvent` (un `scrollTop` programmatique ne reproduit pas l'élan). Masquer le splash d'installation (`[id*="splash" i]`), qui recouvre l'overlay. Pour tester le ping GoatCounter : stubber `window.goatcounter` et `Math.random` avec `evaluateOnNewDocument`, supprimer `lastDailyPingSent`, recharger. Les largeurs mesurées en headless diffèrent de celles d'un appareil (polices) : confirmer sur Android.
 - jsdom ne charge pas les `<script src>` externes ni `matchMedia` : stubber `window.Chart` (au moins `.scales.x.getPixelForValue`) ou encadrer par `try/catch`.

@@ -8,6 +8,7 @@
 - **Mode manuel** : bouton « Vérifier mise à jour » dans les Réglages (`openUpdateModal()`). Il cherche un nouveau SW et affiche seulement les versions, le conseil d'export et les boutons — **jamais le texte du JSON** (le modal n'a donc pas de « partie centrale » : c'est normal). Ce comportement pourrait être revu plus tard (afficher aussi le texte).
 - Un message `update` n'est montré **que si un SW est en attente** ; sinon il est sauté sans aucun log. Le rattrapage de la beta.19 relance `checkMessages()` quand le nouveau SW passe en `installed` (jugé efficace à l'usage).
 - Le bandeau « Mise à jour disponible — relancez l'app », envisagé un temps, est abandonné.
+- **Log de console `[Messages] Modal affiché`** (depuis 0.9.31-beta.1) : la mention « — BLOQUANT » n'apparaît que pour un message bloquant ; son absence signifie « non bloquant ». `isBlocking` peut valoir `false`, `''` (`blockAfter` vide) ou `undefined` (champ absent) : trois valeurs falsy, volontairement non distinguées.
 
 ## 2. Règle de réaffichage d'un message `update` non bloquant (beta.31)
 
@@ -53,3 +54,4 @@ Une **couche de cache non identifiée, hors du code de l'app**, a gardé une cop
 - **Activation** (seulement **après** la publication de la version de l'app qui contient les liens dans « À propos », et de `legal.txt`) : vider `validUntil` de `welcome-v2` **et** mettre en même temps `validUntil` de `welcome-v1` dans le passé (sinon un nouvel utilisateur verrait les deux messages, un par lancement).
 - Un `welcome` est affiché une seule fois à **tous** (anciens utilisateurs compris, puisque l'id est nouveau). Ne jamais réutiliser l'id.
 - Le texte est long : la fenêtre défile (`.modal-content` : `max-height: 90vh`).
+- **Décision du 2026-12-16** : `welcome-v2` sera **réduit** (conditions d'utilisation, résumé de confidentialité, acceptation). Le « démarrage rapide » et les « fonctionnalités incontournables » deviennent un texte d'aide consultable à volonté via l'info (i) de la page Mesure, stocké dans `js/translations.js` (hors ligne). Le texte actuel de `welcome-v2` est donc **à réécrire (FR/EN/NL) avant son activation** ; ce n'est pas encore fait. La relecture juridique n'est pas une condition d'activation. Piste écartée : un seul texte pour les deux usages (trop long pour un écran de bienvenue montré à tous une fois).

@@ -3,6 +3,16 @@
 // Chaque langue contient les textes fixes de l'interface.
 // Les labels des types (boutons) sont dans settings.types, pas ici.
 // Nouvelles clés ajoutées pour le modal d'import avec tableau de correspondance.
+//
+// CLÉS DONT LE NOM NE CORRESPOND PLUS EXACTEMENT AU TEXTE AFFICHÉ (ne pas se fier au nom seul ;
+// pas de renommage : voir le glossaire de docs/CONVENTIONS.md) :
+//   backupReminder*      textes du modal « Sauvegarder » général (ouvert par le rappel OU par le bouton de l'Historique)
+//   backupReminderLater  « Me rappeler demain » (nom historique : « Plus tard »)
+//   backupSave           bouton « Sauvegarder » de l'Historique (ouvre le modal) ; exportJson = « Exporter (.json) »
+//   importAny            « Importer » : JSON ou CSV, détecté par le contenu du fichier
+//   btnExportBeforeUpdate  « Exporter mes données (.json) » : aussi sur le bouton de sécurité de l'import
+//   timeline             onglet « Historique » (measure = Mesure, results = Résultats)
+//   alertModeNameLocal / Mixed / Server   « Hors ligne » / « Réveil serveur autorisé » / « Réveil serveur pur »
 // ============================================================
 
 const translations = {
@@ -27,7 +37,6 @@ const translations = {
         eventStateYes: "Oui", eventStateNo: "Non",
         dailyEventsButtonTitle: "Événements journaliers",
         dailyEventsTitle: "Saisie journalière",
-        dailyEventsDateHeader: "Date",
         dailyEventsToday: "Aujourd'hui",
         dailyEventsTodayBtn: "Ajd ⬆", // libellé court du bouton d'en-tête (même flèche que dans Résultats)
         dailyEventsBackToToday: "Retour à aujourd'hui",
@@ -37,7 +46,7 @@ const translations = {
         // Export JSON (sauvegarde complète) et bloc Réglages "Format CSV"
         exportJson: "Exporter (.json)",
         // Import JSON (Passe 2)
-        importAny: "Importer (.json/.csv)",
+        importAny: "Importer",
         importJsonTitle: "Importer une sauvegarde",
         importJsonFileLabel: "Fichier :",
         importJsonAppTitle: "Application (actuel avant import)",
@@ -77,8 +86,30 @@ const translations = {
         importJsonWriteError: "L'import a échoué (stockage plein ?). Vos données précédentes ont été restaurées.",
         importJsonSuccess: "Import terminé : {p} période(s), {n} note(s) et {e} événement(s) importé(s).",
         titleCsvFormat: "Export CSV partiel",
+        titleBackupReminder: "Rappel de sauvegarde",
+        backupReminderBefore: "Rappeler après",
+        backupReminderAfter: "jours",
+        backupReminderAfterOne: "jour",
+        backupReminderModalTitle: "Sauvegarder vos données",
+        backupReminderBodyUnknown: "Date de dernière sauvegarde inconnue. Voulez-vous sauvegarder maintenant ?",
+        backupReminderBodyOne: "Votre dernière sauvegarde date d'hier.",
+        backupReminderBodyToday: "Votre dernière sauvegarde date d'aujourd'hui.",
+        backupReminderBodyMany: "Votre dernière sauvegarde date de {n} jours.",
+        backupReminderShare: "Partager (.json.txt)",
+        backupReminderExplainNoShare: "Le fichier sera enregistré sur cet appareil. Pensez à le copier ailleurs (e-mail, cloud…) pour être à l'abri d'une perte ou d'une panne.",
+        backupReminderShareFailed: "Le partage n'a pas fonctionné sur cet appareil. Utilisez « {btn} ».",
+        backupReminderLater: "Me rappeler demain",
+        backupReminderStop: "Ne plus me rappeler",
+        backupReminderStopped: "Rappel désactivé. Vous pouvez le réactiver à tout moment dans les Réglages.",
+        backupReminderOk: "OK",
+        backupSave: "Sauvegarder",
+        backupReminderContains: "Le fichier contiendra :\n{counts}",
+        backupReminderShareDesc: "Envoie le fichier par e-mail, cloud, messagerie… Une sauvegarde hors de cet appareil (utile en cas de perte ou de panne).",
+        backupReminderExportDesc: "Enregistre le fichier sur cet appareil uniquement.",
+        backupShareTitle: "PacingCount - sauvegarde {date}",
+        backupShareText: "Fichier de sauvegarde de données PacingCount :\n{file}\n\nContenu : {counts}\n\nPour restaurer le fichier dans PacingCount : {tab} › {action}.",
         exportCsvPartial: "Export partiel (.csv)",
-        csvFormatNote: "<b>Ce format ne contient que les périodes</b>, pas les notes ni les événements journaliers (MPE). Pour une sauvegarde complète, utilisez « Exporter (.json) » dans l'onglet Historique.",
+        csvFormatNote: "<b>Ce format ne contient que les périodes</b>, pas les notes ni les événements journaliers (MPE). Pour une sauvegarde complète, utilisez « Sauvegarder » dans l'onglet Historique.",
         alertTypeInactiveToggle: "Le type « {label} » est inactif. Il doit être réactivé avant de pouvoir rendre cette alerte active.",
         alertTypeInactiveEdit: "Le type « {label} » est inactif. Il doit être réactivé avant de pouvoir modifier cette alerte.",
         // Alertes de périodes
@@ -352,7 +383,6 @@ const translations = {
         eventStateYes: "Yes", eventStateNo: "No",
         dailyEventsButtonTitle: "Daily events",
         dailyEventsTitle: "Daily input",
-        dailyEventsDateHeader: "Date",
         dailyEventsToday: "Today",
         dailyEventsTodayBtn: "Today ⬆",
         dailyEventsBackToToday: "Back to today",
@@ -361,7 +391,7 @@ const translations = {
         dailyEventsNoteSaved: "Saved",
         exportJson: "Export (.json)",
         // Import JSON (Passe 2)
-        importAny: "Import (.json/.csv)",
+        importAny: "Import",
         importJsonTitle: "Import a backup",
         importJsonFileLabel: "File:",
         importJsonAppTitle: "App (current, before import)",
@@ -401,8 +431,30 @@ const translations = {
         importJsonWriteError: "The import failed (storage full?). Your previous data has been restored.",
         importJsonSuccess: "Import complete: {p} period(s), {n} note(s) and {e} event(s) imported.",
         titleCsvFormat: "Partial CSV export",
+        titleBackupReminder: "Backup reminder",
+        backupReminderBefore: "Remind after",
+        backupReminderAfter: "days",
+        backupReminderAfterOne: "day",
+        backupReminderModalTitle: "Back up your data",
+        backupReminderBodyUnknown: "Date of last backup unknown. Do you want to back up now?",
+        backupReminderBodyOne: "Your last backup was yesterday.",
+        backupReminderBodyToday: "Your last backup was today.",
+        backupReminderBodyMany: "Your last backup was {n} days ago.",
+        backupReminderShare: "Share (.json.txt)",
+        backupReminderExplainNoShare: "The file will be saved on this device. Consider copying it elsewhere (email, cloud…) to be safe if the device is lost or breaks.",
+        backupReminderShareFailed: "Sharing didn't work on this device. Use “{btn}”.",
+        backupReminderLater: "Remind me tomorrow",
+        backupReminderStop: "Don't remind me again",
+        backupReminderStopped: "Reminder turned off. You can turn it back on anytime in Settings.",
+        backupReminderOk: "OK",
+        backupSave: "Back up",
+        backupReminderContains: "The file will contain:\n{counts}",
+        backupReminderShareDesc: "Sends the file by email, cloud, messaging… A backup outside this device (useful if it is lost or breaks).",
+        backupReminderExportDesc: "Saves the file on this device only.",
+        backupShareTitle: "PacingCount - backup {date}",
+        backupShareText: "PacingCount data backup file:\n{file}\n\nContents: {counts}\n\nTo restore the file in PacingCount: {tab} › {action}.",
         exportCsvPartial: "Partial export (.csv)",
-        csvFormatNote: "<b>This format contains only periods</b>, no notes or daily events (PEM). For a complete backup, use “Export (.json)” in the History tab.",
+        csvFormatNote: "<b>This format contains only periods</b>, no notes or daily events (PEM). For a complete backup, use “Back up” in the History tab.",
         alertTypeInactiveToggle: "The type “{label}” is inactive. It must be reactivated before this alert can be made active.",
         alertTypeInactiveEdit: "The type “{label}” is inactive. It must be reactivated before this alert can be edited.",
         storageNearFull: "Storage almost full (≥90%)",
@@ -650,7 +702,6 @@ const translations = {
         eventStateYes: "Ja", eventStateNo: "Nee",
         dailyEventsButtonTitle: "Dagelijkse gebeurtenissen",
         dailyEventsTitle: "Dagelijkse invoer",
-        dailyEventsDateHeader: "Datum",
         dailyEventsToday: "Vandaag",
         dailyEventsTodayBtn: "Vandaag ⬆",
         dailyEventsBackToToday: "Terug naar vandaag",
@@ -659,7 +710,7 @@ const translations = {
         dailyEventsNoteSaved: "Opgeslagen",
         exportJson: "Exporteren (.json)",
         // Import JSON (Passe 2)
-        importAny: "Importeren (.json/.csv)",
+        importAny: "Importeren",
         importJsonTitle: "Een back-up importeren",
         importJsonFileLabel: "Bestand:",
         importJsonAppTitle: "App (huidig, vóór import)",
@@ -699,8 +750,30 @@ const translations = {
         importJsonWriteError: "De import is mislukt (opslag vol?). Je vorige gegevens zijn hersteld.",
         importJsonSuccess: "Import voltooid: {p} periode(s), {n} notitie(s) en {e} gebeurtenis(sen) geïmporteerd.",
         titleCsvFormat: "Gedeeltelijke CSV-export",
+        titleBackupReminder: "Herinnering voor back-up",
+        backupReminderBefore: "Herinner na",
+        backupReminderAfter: "dagen",
+        backupReminderAfterOne: "dag",
+        backupReminderModalTitle: "Maak een back-up van je gegevens",
+        backupReminderBodyUnknown: "Datum van laatste back-up onbekend. Wil je nu een back-up maken?",
+        backupReminderBodyOne: "Je laatste back-up was gisteren.",
+        backupReminderBodyToday: "Je laatste back-up was vandaag.",
+        backupReminderBodyMany: "Je laatste back-up was {n} dagen geleden.",
+        backupReminderShare: "Delen (.json.txt)",
+        backupReminderExplainNoShare: "Het bestand wordt op dit toestel opgeslagen. Kopieer het ergens anders naartoe (e-mail, cloud…) om veilig te zijn bij verlies of defect.",
+        backupReminderShareFailed: "Delen is op dit toestel niet gelukt. Gebruik “{btn}”.",
+        backupReminderLater: "Herinner me morgen",
+        backupReminderStop: "Niet meer herinneren",
+        backupReminderStopped: "Herinnering uitgeschakeld. Je kunt deze op elk moment weer inschakelen in de Instellingen.",
+        backupReminderOk: "OK",
+        backupSave: "Back-up maken",
+        backupReminderContains: "Het bestand bevat:\n{counts}",
+        backupReminderShareDesc: "Stuurt het bestand via e-mail, cloud, berichten… Een back-up buiten dit toestel (nuttig bij verlies of defect).",
+        backupReminderExportDesc: "Slaat het bestand alleen op dit toestel op.",
+        backupShareTitle: "PacingCount - back-up {date}",
+        backupShareText: "Back-upbestand van PacingCount-gegevens:\n{file}\n\nInhoud: {counts}\n\nOm het bestand in PacingCount te herstellen: {tab} › {action}.",
         exportCsvPartial: "Gedeeltelijke export (.csv)",
-        csvFormatNote: "<b>Dit formaat bevat alleen periodes</b>, geen notities of dagelijkse gebeurtenissen (PEM). Gebruik voor een volledige back-up « Exporteren (.json) » in het tabblad Historiek.",
+        csvFormatNote: "<b>Dit formaat bevat alleen periodes</b>, geen notities of dagelijkse gebeurtenissen (PEM). Gebruik voor een volledige back-up « Back-up maken » in het tabblad Historiek.",
         alertTypeInactiveToggle: "Het type “{label}” is inactief. Het moet opnieuw worden geactiveerd voordat deze alert actief kan worden gemaakt.",
         alertTypeInactiveEdit: "Het type “{label}” is inactief. Het moet opnieuw worden geactiveerd voordat deze alert kan worden bewerkt.",
         storageNearFull: "Opslag bijna vol (≥90%)",

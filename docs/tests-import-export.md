@@ -44,9 +44,9 @@ Une étape est jugée **🔴 critique** si elle peut **faire perdre ou altérer 
 Parcours **raccourci en beta.41** : 7 étapes, 5 imports appliqués, 2 exports, 1 fichier refusé, 2 ouvertures de modal sans appliquer (au lieu de 11 étapes et 9-10 imports). Regroupements : le fichier `2_BD_fusion_profil_UZ.json` = contenu de B (3 éléments invalides, événements, notes) + profil UZ Leuven de D (fusion identique à B seul, vérifiée au harnais) ; les étapes s'enchaînent sans réinitialisation ; le réimport de l'export sert de restauration. Retirés car couverts par le harnais : deuxième fusion de B (idempotence), CSV en Remplacer sur appareil, import séparé de D. Jeu de fichiers : `1_A…`, `2_BD…`, `3_K…`, `4_CSV…`, `5_H…`, `opt_…` (générés par `gen-fixtures.js`, sauf `2_BD…` : B avec le profil de D, assemblé à la main).
 
 **Préparation.**
-- **Exporter d'abord** (Historique → Exporter .json) si l'appareil contient de vraies données, ou utiliser un autre profil Chrome. Partir d'une **app vide** (effacer les données du site).
+- **Exporter d'abord** (Historique → Sauvegarder → Exporter .json) si l'appareil contient de vraies données, ou utiliser un autre profil Chrome. Partir d'une **app vide** (effacer les données du site).
 - Console ouverte si possible (Windows : F12 ; Android : `chrome://inspect`) : chaque envoi GoatCounter écrit `[GoatCounter] ✅ Envoyé : <nom>`. La version dev envoie au même GoatCounter que la version publiée : ces tests ajoutent quelques hits `import-*`.
-- Boutons : **Exporter (.json)** et **Importer** en bas de l'Historique ; **Export partiel (.csv)** et second **Importer** dans les Réglages.
+- Boutons : **Sauvegarder** (ouvre le modal, avec **Exporter (.json)** dedans) et **Importer** en bas de l'Historique ; **Export partiel (.csv)** et second **Importer** dans les Réglages.
 - **À chaque modal** : libellés blancs, nom de fichier monospace beige, plages « a → b » grisées, messages orange **clairs**, ⚠️ seulement sur les boutons d'action, « irréversible » et « Plusieurs types… fusionnés » ; pas de défilement horizontal, boutons distincts.
 
 ### S1 🔴 — App neuve, puis A en Remplacer
@@ -136,6 +136,9 @@ Depuis un état connu (réimporter `1_A…` en Remplacer avant). Fichiers du jeu
 | **Opt 6** B seul, même profil | `opt_B_a_fusionner.json` (Fusionner) | Écran 1 « profils identiques », écran 2 sans tableau ; même résultat que S3 |
 
 ## 6. Rejouer le harnais
+
+> Depuis beta.6, un **test de bout en bout** complète le harnais (export, partage `.json.txt`, import dans une vraie page Chromium) : voir `docs/sauvegarde-export-import.md` (B.4). Il ne remplace pas les 70 scénarios ci-dessous.
+
 
 Dossier `harness/` (hors dépôt) : `lib.js` (chargeur), `gen-fixtures.js` (génère `fixtures/` et `manuel/`), `run-scenarios.js` (70 scénarios → `table.md`, `results.json`), `run-parcours.js` (enchaîne l'ancien parcours M1 à M8 et Opt 1 à 5 → `parcours.json`, 27 états ; le parcours court S1 à S7 en est un sous-ensemble, plus le fichier BD), `run-passe6.js` (25 vérifications : périodes futures, écrans, correspondance), `show-modal3.js` (texte des deux écrans en FR/EN/NL).
 

@@ -53,7 +53,7 @@ function exportCSV() {
 
         a.style.display = 'none';
         a.href = url;
-        a.download = `pacing_export_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `pacing_export_${getLocalISODate()}.csv`;
 
         document.body.appendChild(a);
         a.click();
@@ -111,6 +111,24 @@ function buildJSONExport() {
     };
 }
 
+// Nom du fichier de l'export JSON (téléchargement).
+function getJSONExportFileName() {
+    return `pacing_export_${getLocalISODate()}.json`;
+}
+
+// Date locale du jour au format AAAA-MM-JJ, sans « / » (valide comme nom de fichier). Sert aux noms des
+// fichiers d'export (JSON et CSV) et au titre du partage : tout est en date locale, jamais en UTC
+// (toISOString() donnerait la veille entre minuit et 1 h / 2 h du matin).
+function getLocalISODate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Nom du fichier partagé : « .json.txt », voir shareJSON().
+function getJSONShareFileName() {
+    return getJSONExportFileName() + '.txt';
+}
+
 function exportJSON() {
     console.log("[exportJSON] Début de l'export");
     try {
@@ -121,7 +139,7 @@ function exportJSON() {
 
         a.style.display = 'none';
         a.href = url;
-        a.download = `pacing_export_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = getJSONExportFileName();
 
         document.body.appendChild(a);
         a.click();
@@ -130,11 +148,314 @@ function exportJSON() {
             URL.revokeObjectURL(url);
         }, 100);
 
+        recordJSONExport();
         if (navigator.onLine) sendToGoatCounter('export-json');
         console.log("[exportJSON] Export terminé");
     } catch (err) {
         console.error("[exportJSON] Erreur :", err);
     }
+}
+
+// ============================================================
+// 19b. RAPPEL DE SAUVEGARDE ET PARTAGE DU FICHIER JSON (0.9.31-beta.2)
+// NOMS : malgré son nom historique (backupReminder*, #backupReminderModal, backup-reminder-*), le modal est le
+// modal « Sauvegarder » général : ouvert par le rappel (showBackupReminder) ou par le bouton « Sauvegarder »
+// de l'Historique (openBackupModal, mode manuel). BACKUP_LAST_EXPORT_KEY est écrit par un export ET par un
+// partage abouti (« dernier export ou partage »).
+// Le rappel PROPOSE d'exporter ; l'application ne sauvegarde jamais toute seule (legal.txt, point 3).
+//   - Réglages : settings.backupReminderEnabled (booléen, activé par défaut) et
+//     settings.backupReminderDays (entier >= 1, 7 par défaut). Non exportés (propres à l'appareil).
+//   - Deux repères en localStorage (hors export) : BACKUP_LAST_EXPORT_KEY (instant du dernier export
+//     JSON réussi, par Exporter OU Partager, quel que soit le bouton d'origine) et
+//     BACKUP_REMINDER_SHOWN_KEY (instant du dernier affichage du modal : au plus un par jour calendaire).
+//   - Le rappel est dû si : réglage actif, au moins une donnée, pas déjà montré aujourd'hui, et le
+//     délai (jours calendaires depuis le dernier export, sinon depuis la plus ancienne donnée) atteint
+//     X jours. Le jour n'est marqué que quand le modal est réellement affiché : s'il est empêché,
+//     il reste dû et revient au prochain retour au premier plan ; « Plus tard » veut dire demain.
+//   - Déclencheurs : fin de la séquence de démarrage (showStartupToasts) et chaque retour visible
+//     (scheduleBackupReminder() : une comparaison, au plus un minuteur de ~5 s). Au moment d'afficher,
+//     la garde isUiBusyForUpdatePrompt() (index.html) refuse tout affichage par-dessus une autre fenêtre.
+//   - Partage : feuille de partage du système (Web Share, fichier). Exige un clic de l'utilisateur et
+//     un appareil qui accepte le fichier : sinon le bouton Partager n'est pas proposé.
+// Test en console : localStorage.setItem('lastExportJSONAt', String(Date.now() - 8 * 86400000));
+//                   localStorage.removeItem('backupReminderShownAt'); scheduleBackupReminder();
+// ============================================================
+const BACKUP_REMINDER_DEFAULT_DAYS = 7;
+const BACKUP_REMINDER_DELAY_MS = 5000;               // décalage après le retour au premier plan
+const BACKUP_LAST_EXPORT_KEY = 'lastExportJSONAt';
+const BACKUP_REMINDER_SHOWN_KEY = 'backupReminderShownAt';
+let _backupReminderTimer = null;
+let _jsonShareBusy = false;
+
+function readStoredTimestamp(key) {
+    try {
+        const n = parseInt(localStorage.getItem(key), 10);
+        return Number.isFinite(n) && n > 0 ? n : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function writeStoredTimestamp(key) {
+    try {
+        localStorage.setItem(key, String(Date.now()));
+    } catch (e) {
+        console.log(`[Backup] ${key} non mémorisé :`, e && e.message); // sans gravité : le rappel reviendra
+    }
+}
+
+// Appelée après un export JSON réussi (téléchargement déclenché, ou partage abouti).
+function recordJSONExport() {
+    writeStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
+}
+
+// Compte ce que contiendrait un export JSON maintenant (mêmes règles que l'aperçu de l'import :
+// summarizeImportData ; période active comptée comme dans buildJSONExport).
+function getBackupSummary() {
+    const periods = state.history.slice();
+    if (state.activeType !== null && state.startTime !== null) {
+        periods.push({ typeId: state.activeType, start: state.startTime, end: Date.now() });
+    }
+    return summarizeImportData(periods, dailyData);
+}
+
+// Texte des comptes (« 957 période(s) · 12 note(s) · 22 événement(s) »), calculé à l'appel :
+// modal de sauvegarde et message du partage (compté au moment du partage, comme le fichier).
+function getBackupCountsText() {
+    const s = getBackupSummary();
+    return t('importJsonCounts', { p: s.periods, n: s.notes, e: s.events });
+}
+
+// Vrai si l'appareil sait partager un fichier (feuille de partage du système). Indicatif seulement :
+// canShare() ne voit pas tous les refus (ex. Chrome et application/json), d'où le message de shareJSON().
+function canShareJSONFile() {
+    try {
+        if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || typeof File !== 'function') return false;
+        return !!navigator.canShare({ files: [new File(['{}'], 'test.json.txt', { type: 'text/plain' })] });
+    } catch (e) {
+        return false;
+    }
+}
+
+// Partage le fichier JSON. À appeler directement depuis un clic (geste utilisateur exigé : rien
+// d'asynchrone avant navigator.share). Retourne 'done' (partage abouti), 'cancelled' (feuille fermée,
+// ou second clic ignoré) ou 'failed' (partage impossible : l'appelant affiche un message, JAMAIS de
+// repli silencieux vers un téléchargement). Le fichier est de type text/plain (« .json.txt ») :
+// Chrome (Android et Windows) refuse application/json avec NotAllowedError « Permission denied »,
+// sans que canShare() le signale. Le contenu reste du JSON ; l'import reconnaît le format par le contenu.
+async function shareJSON() {
+    if (_jsonShareBusy) return 'cancelled'; // un partage est déjà en cours : pas de second appel
+    _jsonShareBusy = true;
+    console.log('[shareJSON] Début du partage');
+    try {
+        const file = new File([JSON.stringify(buildJSONExport())], getJSONShareFileName(), { type: 'text/plain' });
+        if (typeof navigator.canShare !== 'function' || !navigator.canShare({ files: [file] })) {
+            console.log('[shareJSON] Partage de fichier indisponible');
+            if (navigator.onLine) sendToGoatCounter('share-json-failed');
+            return 'failed';
+        }
+        // Objet / corps préremplis (ce que l'application de destination en fait dépend d'elle :
+        // Outlook sous Windows ignore l'objet).
+        await navigator.share({
+            files: [file],
+            // Date ISO locale (AAAA-MM-JJ), sans « / » : certaines applis (Google Drive) reprennent le titre comme nom de fichier.
+            title: t('backupShareTitle', { date: getLocalISODate() }),
+            text: t('backupShareText', { file: file.name, counts: getBackupCountsText(), tab: t('timeline'), action: t('importAny') })
+        });
+        recordJSONExport();
+        if (navigator.onLine) sendToGoatCounter('share-json');
+        console.log('[shareJSON] Partage terminé');
+        return 'done';
+    } catch (err) {
+        if (err && err.name === 'AbortError') {
+            console.log('[shareJSON] Partage annulé');
+            return 'cancelled';
+        }
+        console.error('[shareJSON] Partage impossible :', err);
+        if (navigator.onLine) sendToGoatCounter('share-json-failed');
+        return 'failed';
+    } finally {
+        _jsonShareBusy = false;
+    }
+}
+
+// Jours calendaires entiers entre deux instants (heure locale). Math.round absorbe les jours de
+// 23 h / 25 h des changements d'heure ; aucun calcul du type « jour + 24 h ».
+function calendarDaysBetween(fromMs, toMs) {
+    const a = new Date(fromMs);
+    const b = new Date(toMs);
+    const da = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    const db = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((db - da) / 86400000);
+}
+
+function getBackupReminderDays() {
+    const n = parseInt(settings.backupReminderDays, 10);
+    return Number.isFinite(n) && n >= 1 ? n : BACKUP_REMINDER_DEFAULT_DAYS;
+}
+
+// Y a-t-il quelque chose à sauvegarder ? (période, période active, note ou événement journalier)
+function hasBackupData() {
+    return state.history.length > 0 || state.activeType !== null || Object.keys(dailyData).length > 0;
+}
+
+// Point de départ du délai : dernier export JSON, sinon début de la plus ancienne donnée.
+function getBackupReferenceTime() {
+    const last = readStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
+    if (last) return last;
+    let oldest = null;
+    state.history.forEach(p => { if (oldest === null || p.start < oldest) oldest = p.start; });
+    if (state.activeType !== null && state.startTime !== null && (oldest === null || state.startTime < oldest)) oldest = state.startTime;
+    if (oldest === null) {
+        Object.keys(dailyData).forEach(k => {
+            const ms = new Date(k + 'T00:00:00').getTime(); // clés AAAA-MM-JJ
+            if (Number.isFinite(ms) && (oldest === null || ms < oldest)) oldest = ms;
+        });
+    }
+    return oldest;
+}
+
+// Nombre de jours écoulés si le rappel est dû, sinon null.
+function getBackupReminderAge() {
+    if (!settings.backupReminderEnabled) return null;
+    const shown = readStoredTimestamp(BACKUP_REMINDER_SHOWN_KEY);
+    if (shown && new Date(shown).toDateString() === new Date().toDateString()) return null; // déjà montré aujourd'hui
+    if (!hasBackupData()) return null;
+    const ref = getBackupReferenceTime();
+    if (ref === null) return null;
+    const days = calendarDaysBetween(ref, Date.now());
+    return days >= getBackupReminderDays() ? days : null;
+}
+
+// Appelée au démarrage (fin de séquence) et à chaque retour visible : une comparaison, au plus un minuteur.
+function scheduleBackupReminder() {
+    if (_backupReminderTimer) return; // déjà armé
+    if (getBackupReminderAge() === null) return;
+    _backupReminderTimer = setTimeout(runBackupReminder, BACKUP_REMINDER_DELAY_MS);
+}
+
+// Appelée quand la page quitte le premier plan : le rappel reste dû, réarmé au retour visible.
+function cancelBackupReminder() {
+    if (_backupReminderTimer) { clearTimeout(_backupReminderTimer); _backupReminderTimer = null; }
+}
+
+function runBackupReminder() {
+    _backupReminderTimer = null;
+    if (document.visibilityState !== 'visible') return;
+    const days = getBackupReminderAge();
+    if (days === null) return; // plus dû (export entre-temps, réglage coupé)
+    if (isUiBusyForUpdatePrompt()) {
+        console.log('[Backup] Rappel dû, interface occupée — au prochain retour au premier plan');
+        return;
+    }
+    showBackupReminder(days);
+}
+
+// `days` : jours depuis le dernier export (rappel). `manual` : ouvert depuis l'Historique
+// (bouton « Sauvegarder ») : pas de « demain » ni de « Ne plus me rappeler », et le jour n'est
+// pas marqué (ce n'est pas un rappel ; c'est la date du dernier export qui le rend non dû).
+function showBackupReminder(days, manual) {
+    const modal = document.getElementById('backupReminderModal');
+    if (!modal) return;
+    const last = readStoredTimestamp(BACKUP_LAST_EXPORT_KEY);
+    const neverExported = !last; // date inconnue : aucun export ni partage enregistré (pas forcément « jamais sauvegardé »)
+    if (days === null || days === undefined) days = last ? calendarDaysBetween(last, Date.now()) : null;
+    const canShare = canShareJSONFile();
+    let ageText;
+    if (neverExported) ageText = t('backupReminderBodyUnknown');
+    else if (days <= 0) ageText = t('backupReminderBodyToday');
+    else if (days === 1) ageText = t('backupReminderBodyOne');
+    else ageText = t('backupReminderBodyMany', { n: days });
+
+    document.getElementById('backup-reminder-modal-title').innerText = t('backupReminderModalTitle');
+    document.getElementById('backup-reminder-modal-body').innerText = ageText;
+    document.getElementById('backup-reminder-modal-counts').innerText =
+        t('backupReminderContains', { counts: getBackupCountsText() });
+    const shareBlock = document.getElementById('backup-reminder-share-block');
+    shareBlock.style.display = canShare ? '' : 'none';
+    document.getElementById('backup-reminder-btn-share').innerText = t('backupReminderShare');
+    document.getElementById('backup-reminder-share-desc').innerText = t('backupReminderShareDesc');
+    document.getElementById('backup-reminder-share-error').style.display = 'none';
+    document.getElementById('backup-reminder-btn-export').innerText = t('exportJson');
+    document.getElementById('backup-reminder-export-desc').innerText =
+        t(canShare ? 'backupReminderExportDesc' : 'backupReminderExplainNoShare');
+    document.getElementById('backup-reminder-btn-later').innerText = t(manual ? 'btnClose' : 'backupReminderLater');
+    document.getElementById('backup-reminder-stop-wrap').style.display = manual ? 'none' : '';
+    document.getElementById('backup-reminder-btn-stop').innerText = t('backupReminderStop');
+    document.getElementById('backup-reminder-btn-ok').innerText = t('backupReminderOk');
+    document.getElementById('backup-reminder-modal-main').style.display = 'block';
+    document.getElementById('backup-reminder-modal-done').style.display = 'none';
+
+    modal.style.display = 'flex';
+    if (!manual) writeStoredTimestamp(BACKUP_REMINDER_SHOWN_KEY); // le jour n'est marqué que maintenant : le modal est affiché
+    console.log(`[Backup] ${manual ? 'Sauvegarde manuelle' : 'Rappel affiché'} — ${neverExported ? 'jamais exporté' : 'dernier export il y a ' + days + ' j'}, partage ${canShare ? 'proposé' : 'indisponible'}`);
+}
+
+// Bouton « Sauvegarder » de l'Historique : ouvre le modal de sauvegarde en mode manuel.
+function openBackupModal() {
+    showBackupReminder(null, true);
+}
+
+function closeBackupReminder() {
+    const modal = document.getElementById('backupReminderModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function backupReminderExport() {
+    exportJSON();
+    closeBackupReminder();
+}
+
+async function backupReminderShare() {
+    const errEl = document.getElementById('backup-reminder-share-error');
+    if (errEl) errEl.style.display = 'none';
+    const status = await shareJSON();
+    if (status === 'done') {
+        closeBackupReminder();
+    } else if (status === 'failed' && errEl) { // le modal reste ouvert, avec un message : pas de repli silencieux
+        errEl.innerText = t('backupReminderShareFailed', { btn: t('exportJson') });
+        errEl.style.display = 'block';
+    } // 'cancelled' : le modal reste ouvert, sans message
+}
+
+function backupReminderStop() {
+    settings.backupReminderEnabled = false;
+    safeSave('pacingSettings', JSON.stringify(settings));
+    renderBackupReminderSettings();
+    document.getElementById('backup-reminder-modal-done-text').innerText = t('backupReminderStopped');
+    document.getElementById('backup-reminder-modal-main').style.display = 'none';
+    document.getElementById('backup-reminder-modal-done').style.display = 'block';
+}
+
+// --- Réglages : ligne « Me rappeler de sauvegarder après X jours » + ON/OFF ---
+function renderBackupReminderSettings() {
+    const btn = document.getElementById('backup-reminder-toggle');
+    if (!btn) return;
+    const on = !!settings.backupReminderEnabled;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', String(on));
+    document.getElementById('backup-reminder-before').innerText = t('backupReminderBefore');
+    const nDays = getBackupReminderDays();
+    document.getElementById('backup-reminder-after').innerText = t(nDays === 1 ? 'backupReminderAfterOne' : 'backupReminderAfter');
+    const input = document.getElementById('backup-reminder-days');
+    input.value = nDays;
+    input.disabled = !on;
+    document.getElementById('backup-reminder-row').style.opacity = on ? '' : '0.5';
+}
+
+function toggleBackupReminder() {
+    settings.backupReminderEnabled = !settings.backupReminderEnabled;
+    safeSave('pacingSettings', JSON.stringify(settings));
+    renderBackupReminderSettings();
+}
+
+function onBackupReminderDaysChange() {
+    const n = parseInt(document.getElementById('backup-reminder-days').value, 10);
+    if (Number.isFinite(n) && n >= 1) {
+        settings.backupReminderDays = n;
+        safeSave('pacingSettings', JSON.stringify(settings));
+    }
+    renderBackupReminderSettings(); // valeur illisible ou < 1 : retour à la valeur précédente
 }
 
 // ============================================================
@@ -155,7 +476,7 @@ function exportJSON() {
 // ============================================================
 
 // ============================================================
-// 19b. REPLI EXPORT MANUEL (navigateurs intégrés — Facebook, Reddit, WhatsApp, etc.)
+// 19c. REPLI EXPORT MANUEL (navigateurs intégrés — Facebook, Reddit, WhatsApp, etc.)
 // Le presse-papier est lui-même documenté comme bloqué dans ce contexte (bug connu,
 // certains navigateurs intégrés Android) — donc bouton "Copier" en tentative best-effort seulement,
 // la vraie garantie reste le texte affiché en clair, sélectionnable manuellement,
@@ -163,7 +484,7 @@ function exportJSON() {
 // ============================================================
 
 function showManualExportModal(csv) {
-    const filename = `pacing_export_${new Date().toISOString().slice(0, 10)}.csv`;
+    const filename = `pacing_export_${getLocalISODate()}.csv`;
     document.getElementById('manual-export-instructions').innerHTML =
         t('manualExportInstructions', { filename });
     const textarea = document.getElementById('manual-export-textarea');
@@ -1305,7 +1626,8 @@ function renderImportJsonConfirm(mode) {
     }
     html += `<button class="export-btn" style="background:${replace ? 'var(--red)' : 'var(--blue)'}; margin:12px 0 0 0;" onclick="processImportJson('${mode}')">${t(replace ? 'importJsonReplaceBtn' : 'importMergeBtn')}</button>`;
     html += `<p style="${warnStyle} margin-top:8px;">${t('importJsonIrreversible')}</p>`;
-    html += `<button class="export-btn" style="background:var(--orange); margin:4px 0 0 0;" onclick="exportBackupFromImportModal(this)">${t('btnExportBeforeUpdate')}</button>`;
+    // Libellé partagé avec les modals de mise à jour : « Exporter mes données (.json) » (la clé dit « avant mise à jour »)
+    html += `<button class="export-btn btn-save" style="margin:4px 0 0 0;" onclick="exportBackupFromImportModal(this)">${t('btnExportBeforeUpdate')}</button>`;
     html += `<div style="display:flex; gap:8px; margin-top:12px;">
                     <button class="export-btn" style="background:#333; margin:0; flex:1;" onclick="renderImportJsonChoose()">${t('importJsonBack')}</button>
                     <button class="export-btn" style="background:#444; margin:0; flex:1;" onclick="closeImportJsonModal()">${t('btnCancel')}</button>
