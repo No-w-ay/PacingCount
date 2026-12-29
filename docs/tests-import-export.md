@@ -175,7 +175,7 @@ Mesuré sur beta.42 : scénarios ✔ 55 · 👁 15 · ⚠ 0 ; parcours : 27 éta
 ## 8. À retenir
 
 - Reportés (voir `TODO.md`) : R6 retour arrière CSV, R8 limite de longueur des notes, R9 caractères spéciaux dans les libellés, R10 export compact ou indenté.
-- Parcours court S1 à S7 passé sur appareil en beta.41 (Windows, Android). Reste : iOS ponctuel si possible ; relecture EN/NL des textes du modal.
+- Parcours court S1 à S7 passé sur appareil en beta.41 (Windows, Android). Reste : iOS (fiche `docs/tests-ios.md`, blocs A et B) ; relecture EN/NL des textes du modal. Beta.6 : parcours essentiels OK sur appareil, dont partage → Drive → import sur PC (`docs/sauvegarde-export-import.md` B.4). Firefox (PC et Android) n'a pas de bouton « Partager » (limite du navigateur, § A.4 de la même note) ; « Exporter » et « Importer » restent disponibles.
 - Ajouts beta.38 à 42 : voir `docs/notes-events.md` § 4.2.
 
 ## Annexe — les 70 scénarios du harnais (mesurés sur beta.37)

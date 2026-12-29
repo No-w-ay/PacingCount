@@ -2,6 +2,18 @@
 
 Cet historique présente une sélection des principales versions publiées sur `main`, de la plus récente à la plus ancienne. Chaque entrée résume ce qui a changé **depuis la version documentée précédente** : les versions intermédiaires ne sont pas détaillées. Les dates indiquées correspondent à la publication sur `main`.
 
+## 0.9.31
+
+### 0.9.31-beta.6 — 29 décembre 2026
+
+- Ajout du rappel de sauvegarde : au plus une fois par jour, quand la dernière sauvegarde (export ou partage) date de 7 jours ou plus. Le délai se règle, et le rappel se désactive, dans Réglages.
+- Le bouton « Exporter (.json) » de l'Historique devient « Sauvegarder » et ouvre une fenêtre qui résume le contenu du fichier (périodes, notes, événements) et propose « Exporter (.json) » (enregistrement sur l'appareil) ou « Partager (.json.txt) » (e-mail, cloud, messagerie…, une copie hors de l'appareil). Le message de partage est prérempli avec le nom du fichier, son contenu et la façon de le restaurer ; ce que l'application de destination en reprend (objet, corps) dépend d'elle.
+- Le fichier partagé a l'extension `.json.txt`, car Chrome refuse de partager un fichier `.json`. « Importer » (Historique et Réglages) accepte les fichiers JSON, CSV et `.json.txt`.
+- Les noms des fichiers d'export (JSON et CSV) utilisent maintenant la date locale (et non plus la date UTC).
+- Couleurs des boutons harmonisées : mauve pour sauvegarder et exporter, violet pour partager, bleu pour les actions principales (« Mettre à jour » est maintenant un bouton plein).
+- Nettoyages internes du code (commentaires, noms de clés), sans effet visible.
+- Source : [PR #32](https://github.com/No-w-ay/PacingCount/pull/32).
+
 ## 0.9.30
 
 ### 0.9.30-beta.28 — 13 décembre 2026

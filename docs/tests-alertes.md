@@ -64,7 +64,7 @@ simAlert({ st: 'unknown' })                                // ✔ notifications 
 | 3 | **Mixte, réseau coupé + rattrapage** | Mode Mixte. Mode avion, démarrer la période, app **au premier plan** : le 1er rappel sonne localement (Wake Lock). Puis mettre l'app en arrière-plan (écran éteint) jusqu'après le rappel suivant, rouvrir l'app. | 1er rappel local à l'heure. À la réouverture : **un seul rattrapage**, titre « Rattrapage 3/3 », corps « N min : nom » (plusieurs alertes : titre « Rattrapage (N alertes) », une ligne par alerte). Rétablir le réseau : statut repasse à ✔. |
 | 4 | **Permission retirée** | Réglages du système : retirer la permission de notifications de l'app, revenir sur Réglages → Alertes. | Le cadre suit sans recharger (✖ « à réactiver dans les paramètres… »), dans les deux modes. |
 
-Windows Chrome (rapide) : parcours 1 en mode Hors ligne, et parcours 2 en mixte (Chrome **fermé** : pas de notification, elle arrive à la réouverture — comportement connu). iOS : ponctuellement, parcours 2 (show-then-close, le plus strict) après installation sur l'écran d'accueil.
+Windows Chrome (rapide) : parcours 1 en mode Hors ligne, et parcours 2 en mixte (Chrome **fermé** : pas de notification, elle arrive à la réouverture — comportement connu). iOS : ponctuellement, parcours 2 (show-then-close, le plus strict) après installation sur l'écran d'accueil ; procédure complète dans `docs/tests-ios.md` (bloc C).
 
 ## À noter pendant les parcours (sans test dédié)
 - **Tolérance de 60 s** (`ALERT_LATE_TOLERANCE_MS`, `ALERT_EARLY_MARGIN_MS = 1000`) : noter l'écart entre l'heure prévue et la réception de chaque rappel, et tout rattrapage inattendu pour un retard < 60 s. Ajuster seulement si les logs montrent un problème.
@@ -87,11 +87,6 @@ Windows Chrome (rapide) : parcours 1 en mode Hors ligne, et parcours 2 en mixte 
 - Autorisation retirée avec une alerte programmée : la notification suivante n'arrive pas, le log du service worker dit `Affichage REFUSÉ … No notification permission has been granted` et la croix apparaît dans « Mode des alertes » (comportement voulu, limite documentée). Retards réels des minuteries locales : 4 et 13 ms.
 - Pseudo-veille pendant la saisie dans le journal (clavier virtuel) : corrigée en beta.28 (`input`, `keydown`, `scroll` en capture). **À refaire** : taper une note de plusieurs lignes avec une alerte en attente (Wake Lock tenu) → l'overlay noir ne doit pas apparaître pendant la saisie ; il revient ~20 s après la dernière activité.
 
-## Test iOS à envoyer à un testeur (≈ 10 min, iPhone sous iOS 16.4 ou plus)
-1. Dans Safari, ouvre l'adresse de l'application, touche « Partager », puis « Sur l'écran d'accueil ». Ouvre ensuite l'application **depuis l'icône** (pas depuis Safari).
-2. Réglages → « Mode des alertes » : choisis « Réveil serveur autorisé (recommandé) » et touche « Autoriser » quand l'application demande les notifications. Note le texte affiché (il devrait finir par « Fonctionnel »).
-3. Réglages → « Alertes de périodes » → « Ajouter une alerte » : seuil 1 min, intervalle 1 min, 3 rappels, un type de période au choix.
-4. Onglet « Mesure » : démarre la période correspondante, **ferme complètement l'application** (glisse vers le haut), verrouille l'écran et attends 4 min.
-5. Note : les notifications reçues (heure, titre, texte), si elles ont fait du bruit, et si une notification « PacingCount » sans texte est restée affichée.
-6. Rouvre l'application et note s'il y a une notification « Rattrapage… ».
-7. Envoie la version d'iOS, la version de l'application (Réglages → À propos) et tes notes.
+## Test iOS
+
+Déplacé dans **`docs/tests-ios.md`** (bloc C : alertes ; blocs A et B : installation, sauvegarde et partage), à envoyer tel quel à un testeur. Les points à noter y sont repris : heure et son des notifications, notification « PacingCount » sans texte restée affichée, « Rattrapage » à la réouverture, versions d'iOS et de l'app.
