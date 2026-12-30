@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.31-beta.8"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.31-beta.9"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -98,7 +98,7 @@
 
     <div id="page-measure" class="page active">
         <div class="measure-header">
-            <button id="btn-help" class="btn-help" type="button" onclick="openHelpModal()" aria-label="Aide" title="Aide">
+            <button id="btn-help" class="btn-help" type="button" onclick="openHelp()" aria-label="Aide" title="Aide">
                 <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor"
                     stroke-width="1.8" stroke-linecap="round">
                     <circle cx="12" cy="12" r="10" />
@@ -106,6 +106,31 @@
                     <path d="M12 7.5h.01" stroke-width="2.6" />
                 </svg>
             </button>
+            <!-- Décoration des vœux 2027, visible jusqu'au 31/01/2027 (updateSeasonDeco()) : superposée,
+                 sans effet sur la mise en page. À retirer ensuite. -->
+            <svg id="season-deco" width="150" height="40" viewBox="0 0 150 40" aria-hidden="true" hidden
+                font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle">
+                <line x1="22" y1="0" x2="22" y2="7" stroke="#aaa" stroke-width="0.8" />
+                <rect x="19.5" y="5" width="5" height="3" rx="1" fill="#bbb" />
+                <circle cx="22" cy="17" r="10" fill="hsl(265, 60%, 50%)" />
+                <ellipse cx="18" cy="12.5" rx="3" ry="1.8" fill="#fff" opacity="0.3" transform="rotate(-35 18 12.5)" />
+                <g fill="#fff"><text x="22" y="21.6">2</text></g>
+                <line x1="58" y1="0" x2="58" y2="18" stroke="#aaa" stroke-width="0.8" />
+                <rect x="55.5" y="16" width="5" height="3" rx="1" fill="#bbb" />
+                <circle cx="58" cy="28" r="10" fill="hsl(291, 64%, 42%)" />
+                <ellipse cx="54" cy="23.5" rx="3" ry="1.8" fill="#fff" opacity="0.3" transform="rotate(-35 54 23.5)" />
+                <path d="M58 32.5c-3-2.2-5.2-4.1-5.2-6.4a2.7 2.7 0 0 1 5.2-1.1a2.7 2.7 0 0 1 5.2 1.1c0 2.3-2.2 4.2-5.2 6.4z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" />
+                <line x1="94" y1="0" x2="94" y2="4" stroke="#aaa" stroke-width="0.8" />
+                <rect x="91.5" y="2" width="5" height="3" rx="1" fill="#bbb" />
+                <circle cx="94" cy="14" r="10" fill="hsl(265, 60%, 50%)" />
+                <ellipse cx="90" cy="9.5" rx="3" ry="1.8" fill="#fff" opacity="0.3" transform="rotate(-35 90 9.5)" />
+                <g fill="#fff"><text x="94" y="18.6">2</text></g>
+                <line x1="128" y1="0" x2="128" y2="15" stroke="#aaa" stroke-width="0.8" />
+                <rect x="125.5" y="13" width="5" height="3" rx="1" fill="#bbb" />
+                <circle cx="128" cy="25" r="10" fill="hsl(291, 64%, 42%)" />
+                <ellipse cx="124" cy="20.5" rx="3" ry="1.8" fill="#fff" opacity="0.3" transform="rotate(-35 124 20.5)" />
+                <g fill="#fff"><text x="128" y="29.6">7</text></g>
+            </svg>
             <h1 id="title-measure">PacingCount</h1>
             <button id="btn-daily-events" onclick="openDailyEventsOverlay()" title="Événements journaliers">📝</button>
         </div>
@@ -151,9 +176,49 @@
     </div>
 
 
+    <!-- Page d'aide — ouverte par le bouton (i) des pages Mesure et Réglages (openHelp()), absente de la barre
+         d'onglets. Textes dans js/translations.js -->
+    <div id="page-help" class="page">
+        <div class="help-top">
+            <div class="measure-header">
+                <h1 data-help="helpTitle"></h1>
+                <button type="button" id="help-x" onclick="closeHelp()">✕</button>
+            </div>
+        </div>
+        <div class="settings-group help-card">
+            <h4 data-help="helpQuickTitle"></h4>
+            <p data-help="helpQuickIntro"></p>
+            <p data-help="helpQuickAction"></p>
+        </div>
+        <div class="settings-group help-card">
+            <h4 data-help="helpFeaturesTitle"></h4>
+            <h5 data-help="measure"></h5>
+            <ul>
+                <li data-help="helpMeasurePeriods"></li>
+                <li><button type="button" class="help-link" onclick="openHelpTarget('notes')"><span data-help="helpMeasureNotes"></span><b aria-hidden="true">›</b></button></li>
+            </ul>
+            <h5 data-help="timeline"></h5>
+            <ul>
+                <li data-help="helpHistoryEdit"></li>
+                <li data-help="helpHistoryBackup"></li>
+            </ul>
+            <h5 data-help="results"></h5>
+            <ul>
+                <li data-help="helpResultsTotals"></li>
+                <li><button type="button" class="help-link" onclick="openHelpTarget('evolution')"><span data-help="helpResultsEvolution"></span><b aria-hidden="true">›</b></button></li>
+            </ul>
+            <h5 data-help="settings"></h5>
+            <ul>
+                <li data-help="helpSettingsButtons"></li>
+                <li><button type="button" class="help-link" onclick="openHelpTarget('alerts')"><span data-help="helpSettingsAlerts"></span><b aria-hidden="true">›</b></button></li>
+                <li><a class="help-link" href="https://www.facebook.com/groups/1478593046580774" target="_blank" rel="noopener"><span data-help="helpSettingsSocial"></span><b aria-hidden="true">↗</b></a></li>
+            </ul>
+        </div>
+    </div>
+
     <div id="page-settings" class="page">
         <div class="measure-header">
-            <button id="btn-help-settings" class="btn-help" type="button" onclick="openHelpModal()" aria-label="Aide" title="Aide">
+            <button id="btn-help-settings" class="btn-help" type="button" onclick="openHelp()" aria-label="Aide" title="Aide">
                 <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor"
                     stroke-width="1.8" stroke-linecap="round">
                     <circle cx="12" cy="12" r="10" />
@@ -473,48 +538,6 @@
             style="visibility: hidden; position: static; border-top: none; padding: 15px 0; min-height: var(--nav-height); box-sizing: border-box;">
             <button>_</button>
         </nav>
-    </div>
-
-    <!-- Aide — bouton (i) des pages Mesure et Réglages ; la barre d'onglets reste visible dessous. Textes dans js/translations.js, posés par openHelpModal()
-         -->
-    <div id="helpModal" class="modal">
-        <div class="modal-content">
-            <div class="help-top">
-                <h3 data-help="helpTitle"></h3>
-                <button type="button" id="help-x" onclick="closeHelpModal()">✕</button>
-            </div>
-            <div class="help-body">
-                <div class="help-card">
-                    <h4 data-help="helpQuickTitle"></h4>
-                    <p data-help="helpQuickIntro"></p>
-                    <p data-help="helpQuickAction"></p>
-                </div>
-                <div class="help-card">
-                    <h4 data-help="helpFeaturesTitle"></h4>
-                    <h5 data-help="measure"></h5>
-                    <ul>
-                        <li data-help="helpMeasurePeriods"></li>
-                        <li><button type="button" class="help-link" onclick="openHelpTarget('notes')"><span data-help="helpMeasureNotes"></span><b aria-hidden="true">›</b></button></li>
-                    </ul>
-                    <h5 data-help="timeline"></h5>
-                    <ul>
-                        <li data-help="helpHistoryEdit"></li>
-                        <li data-help="helpHistoryBackup"></li>
-                    </ul>
-                    <h5 data-help="results"></h5>
-                    <ul>
-                        <li data-help="helpResultsTotals"></li>
-                        <li><button type="button" class="help-link" onclick="openHelpTarget('evolution')"><span data-help="helpResultsEvolution"></span><b aria-hidden="true">›</b></button></li>
-                    </ul>
-                    <h5 data-help="settings"></h5>
-                    <ul>
-                        <li data-help="helpSettingsButtons"></li>
-                        <li><button type="button" class="help-link" onclick="openHelpTarget('alerts')"><span data-help="helpSettingsAlerts"></span><b aria-hidden="true">›</b></button></li>
-                        <li><a class="help-link" href="https://www.facebook.com/groups/1478593046580774" target="_blank" rel="noopener"><span data-help="helpSettingsSocial"></span><b aria-hidden="true">↗</b></a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- Modal d'édition des périodes -->
@@ -1807,7 +1830,7 @@
             if (sleep && !sleep.classList.contains('hidden')) return true;
             const ids = ['messageModal', 'updateModal', 'editModal', 'alertModal', 'importModal', 'importJsonModal',
                 'manualExportModal', 'profileModal', 'evolution-overlay', 'daily-events-overlay', 'legal-overlay',
-                'backupReminderModal', 'helpModal'];
+                'backupReminderModal'];
             return ids.some(id => {
                 const el = document.getElementById(id);
                 return !!(el && el.style.display && el.style.display !== 'none');
@@ -2717,26 +2740,36 @@
             container.appendChild(div);
         }
 
-        // Aide (bouton (i)) : textes posés à l'ouverture, donc toujours dans la langue courante.
-        function openHelpModal() {
-            const modal = document.getElementById('helpModal');
-            modal.querySelectorAll('[data-help]').forEach(el => el.textContent = t(el.dataset.help));
-            document.getElementById('help-x').setAttribute('aria-label', t('btnClose'));
-            // S'arrête au-dessus de la barre d'onglets, qui reste utilisable (showPage() ferme l'aide)
-            const navHeight = document.getElementById('nav-measure').parentElement.offsetHeight;
-            modal.style.height = `calc(100% - ${navHeight}px)`;
-            modal.style.display = 'flex';
-            modal.querySelector('.help-body').scrollTop = 0; // après l'affichage, sinon sans effet
+        // Décoration saisonnière de la page Mesure : disparaît d'elle-même à partir du 1er février 2027
+        function updateSeasonDeco() {
+            document.getElementById('season-deco').toggleAttribute('hidden', new Date() >= new Date(2027, 1, 1));
         }
 
-        function closeHelpModal() {
-            document.getElementById('helpModal').style.display = 'none';
+        // Aide (bouton (i)) : page sans onglet. La barre garde allumé l'onglet d'origine, où ramène la ✕.
+        let helpReturnPage = 'measure';
+
+        function openHelp() {
+            const page = document.getElementById('page-help');
+            // Textes posés à l'ouverture, donc toujours dans la langue courante
+            page.querySelectorAll('[data-help]').forEach(el => el.textContent = t(el.dataset.help));
+            document.getElementById('help-x').setAttribute('aria-label', t('btnClose'));
+            const current = document.querySelector('.page.active');
+            helpReturnPage = current.id.replace('page-', '');
+            current.classList.remove('active');
+            page.classList.add('active');
+            page.scrollTop = 0; // après l'affichage, sinon sans effet
+        }
+
+        function closeHelp() {
+            showPage(helpReturnPage);
         }
 
         // Lignes cliquables de l'aide : 'notes', 'evolution' ou 'alerts'
         function openHelpTarget(target) {
-            closeHelpModal();
-            if (target === 'notes') openDailyEventsOverlay();
+            if (target === 'notes') {
+                closeHelp();
+                openDailyEventsOverlay();
+            }
             if (target === 'evolution') {
                 showPage('results');
                 openEvolutionOverlay();
@@ -3054,6 +3087,7 @@
 
             // Page mesure
             document.getElementById('btn-stop').innerText = t('stop');
+            updateSeasonDeco();
             document.querySelectorAll('.btn-help').forEach(btn => {
                 btn.title = t('helpTitle');
                 btn.setAttribute('aria-label', t('helpTitle'));
@@ -4396,7 +4430,6 @@
             if (document.getElementById('importModal').style.display === 'flex') return;
             if (document.getElementById('importJsonModal').style.display === 'flex') return;
 
-            closeHelpModal(); // la barre d'onglets reste accessible sous l'aide
 
             //   document.querySelectorAll('.page, nav button').forEach(el => el.classList.remove('active'));
             // On cible uniquement les boutons de changement de page (bonne pratique)
@@ -4859,7 +4892,7 @@
             if (document.getElementById('editModal').style.display === 'flex') return;
             if (document.getElementById('importModal').style.display === 'flex') return;
             if (document.getElementById('importJsonModal').style.display === 'flex') return;
-            if (document.getElementById('helpModal').style.display === 'flex') return;
+            if (document.getElementById('page-help').classList.contains('active')) return;
 
             const swipeThreshold = 50; // Distance minimum en pixels pour valider le glissement
             let diffX = touchendX - touchstartX;
@@ -4950,6 +4983,7 @@
                 return;
             }
             console.log(`[visibilitychange] ⏱️ Début séquence retour visible`);
+            updateSeasonDeco();
 
             // Contrôle automatique de mise à jour (voir scheduleAutoUpdateCheck()) : comparaison en
             // mémoire + minuteur, ne retarde rien (pas d'await) ; isolé pour ne jamais gêner la suite.
