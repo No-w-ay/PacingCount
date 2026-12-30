@@ -11,7 +11,7 @@
     <!-- APP INFORMATION -->
     <title>PacingCount</title>
     <script>
-        const APP_VERSION = "0.9.31-beta.6"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
+        const APP_VERSION = "0.9.31-beta.7"; // MANUELLEMENT : synchroniser avec CACHE_NAME dans sw.js
         const APP_NAME = "PacingCount";
         const APP_AUTHOR = "No-w-ay";
         const APP_COPYRIGHT = `© 2026 ${APP_AUTHOR}`;
@@ -98,6 +98,14 @@
 
     <div id="page-measure" class="page active">
         <div class="measure-header">
+            <button id="btn-help" type="button" onclick="openHelpModal()" aria-label="Aide" title="Aide">
+                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 11v6" />
+                    <path d="M12 7.5h.01" stroke-width="2.6" />
+                </svg>
+            </button>
             <h1 id="title-measure">PacingCount</h1>
             <button id="btn-daily-events" onclick="openDailyEventsOverlay()" title="Événements journaliers">📝</button>
         </div>
@@ -455,6 +463,43 @@
             style="visibility: hidden; position: static; border-top: none; padding: 15px 0; min-height: var(--nav-height); box-sizing: border-box;">
             <button>_</button>
         </nav>
+    </div>
+
+    <!-- Aide — bouton (i) de la page Mesure. Textes dans js/translations.js, posés par openHelpModal()
+         (un élément par ligne, pour pouvoir en faire des liens plus tard) -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <h3 data-help="helpTitle"></h3>
+            <div class="help-body">
+                <h4 data-help="helpQuickTitle"></h4>
+                <p data-help="helpQuickIntro"></p>
+                <p data-help="helpQuickAction"></p>
+                <p data-help="helpQuickDone"></p>
+                <h4 data-help="helpFeaturesTitle"></h4>
+                <h5 data-help="measure"></h5>
+                <ul>
+                    <li data-help="helpMeasurePeriods"></li>
+                    <li data-help="helpMeasureNotes"></li>
+                </ul>
+                <h5 data-help="timeline"></h5>
+                <ul>
+                    <li data-help="helpHistoryEdit"></li>
+                    <li data-help="helpHistoryBackup"></li>
+                </ul>
+                <h5 data-help="results"></h5>
+                <ul>
+                    <li data-help="helpResultsTotals"></li>
+                    <li data-help="helpResultsEvolution"></li>
+                </ul>
+                <h5 data-help="settings"></h5>
+                <ul>
+                    <li data-help="helpSettingsButtons"></li>
+                    <li data-help="helpSettingsAlerts"></li>
+                    <li data-help="helpSettingsSocial"></li>
+                </ul>
+            </div>
+            <button type="button" class="export-btn help-close" data-help="btnClose" onclick="closeHelpModal()"></button>
+        </div>
     </div>
 
     <!-- Modal d'édition des périodes -->
@@ -1747,7 +1792,7 @@
             if (sleep && !sleep.classList.contains('hidden')) return true;
             const ids = ['messageModal', 'updateModal', 'editModal', 'alertModal', 'importModal', 'importJsonModal',
                 'manualExportModal', 'profileModal', 'evolution-overlay', 'daily-events-overlay', 'legal-overlay',
-                'backupReminderModal'];
+                'backupReminderModal', 'helpModal'];
             return ids.some(id => {
                 const el = document.getElementById(id);
                 return !!(el && el.style.display && el.style.display !== 'none');
@@ -2657,6 +2702,18 @@
             container.appendChild(div);
         }
 
+        // Aide (bouton (i) de la page Mesure) : textes posés à l'ouverture, donc toujours dans la langue courante.
+        function openHelpModal() {
+            const modal = document.getElementById('helpModal');
+            modal.querySelectorAll('[data-help]').forEach(el => el.textContent = t(el.dataset.help));
+            modal.style.display = 'flex';
+            modal.querySelector('.help-body').scrollTop = 0; // après l'affichage, sinon sans effet
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal').style.display = 'none';
+        }
+
         // Ouvre le modal de description d'un profil.
         // profileId : id d'un profil prédéfini (PROFILES) ou "custom".
         // Si le profil n'est pas actif : affiche séparateur + message + boutons Annuler/Appliquer.
@@ -2962,6 +3019,9 @@
 
             // Page mesure
             document.getElementById('btn-stop').innerText = t('stop');
+            const helpBtn = document.getElementById('btn-help');
+            helpBtn.title = t('helpTitle');
+            helpBtn.setAttribute('aria-label', t('helpTitle'));
             document.getElementById('test-notif').innerText = t('testNotifBtn');
             document.getElementById('toggle-fullscreen').innerText = t('fullscreenBtn');
 
@@ -4299,6 +4359,7 @@
             if (document.getElementById('editModal').style.display === 'flex') return;
             if (document.getElementById('importModal').style.display === 'flex') return;
             if (document.getElementById('importJsonModal').style.display === 'flex') return;
+            if (document.getElementById('helpModal').style.display === 'flex') return;
 
             //   document.querySelectorAll('.page, nav button').forEach(el => el.classList.remove('active'));
             // On cible uniquement les boutons de changement de page (bonne pratique)
@@ -4761,6 +4822,7 @@
             if (document.getElementById('editModal').style.display === 'flex') return;
             if (document.getElementById('importModal').style.display === 'flex') return;
             if (document.getElementById('importJsonModal').style.display === 'flex') return;
+            if (document.getElementById('helpModal').style.display === 'flex') return;
 
             const swipeThreshold = 50; // Distance minimum en pixels pour valider le glissement
             let diffX = touchendX - touchstartX;
