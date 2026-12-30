@@ -1,17 +1,17 @@
 # TODO — PacingCount
 
-> Liste unique et à jour. Mise à jour : 2026-12-30 (0.9.31-beta.7 sur `dev` ; 0.9.31-beta.6 publiée sur `main`). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`, `docs/demarrage.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
+> Liste unique et à jour. Mise à jour : 2026-12-30 (0.9.31-beta.8 sur `dev` ; 0.9.31-beta.6 publiée sur `main`). Les détails d'un chantier sont dans sa note (`docs/evolution.md`, `docs/notes-events.md`, `docs/installation.md`, `docs/optimisation-stockage-performance.md`, `docs/alertes-serveur.md`, `docs/legal.md`, `docs/demarrage.md`). Les conventions techniques sont dans `docs/CONVENTIONS.md`.
 > Le dépôt est public : n'y écrire rien de personnel.
 
 ## Release 0.9.31 (publiée sur `main` le 2026-12-29 en beta.6, PR #32 ; plan validé le 2026-12-16) et suite
 
-**Où on en est (2026-12-30)** : 0.9.31-beta.6 est publiée et rien ne bloque plus. **Passe 3 (aide) codée en 0.9.31-beta.7, à tester sur appareil.** **Court terme = les passes reportées 4 et 5** (périodes écrasées, légal et `welcome-v2`), le rappel « 24 h », plus l'invitation « Réveil serveur autorisé » si les statistiques d'usage la justifient. Sans code et sans urgence : test iOS (fiche prête), relecture EN/NL. **Pour reprendre** : lire `docs/ARCHITECTURE.md` et ce fichier, puis la note du chantier (passe 4 : « Ergonomie / look » plus bas ; passe 5 : `docs/legal.md` et `docs/messages-json.md` § 5) ; cadrer l'approche avec l'auteur avant de coder.
+**Où on en est (2026-12-30)** : 0.9.31-beta.6 est publiée et rien ne bloque plus. **Passe 3 (aide) codée en 0.9.31-beta.7 et .8, à tester sur appareil.** **Court terme = les passes reportées 4 et 5** (périodes écrasées, légal et `welcome-v2`), le rappel « 24 h », plus l'invitation « Réveil serveur autorisé » si les statistiques d'usage la justifient. Sans code et sans urgence : test iOS (fiche prête), relecture EN/NL. **Pour reprendre** : lire `docs/ARCHITECTURE.md` et ce fichier, puis la note du chantier (passe 4 : « Ergonomie / look » plus bas ; passe 5 : `docs/legal.md` et `docs/messages-json.md` § 5) ; cadrer l'approche avec l'auteur avant de coder.
 
 Numérotation `0.9.31-beta.N` conservée jusqu'à la publication : le merge sur `main` se fait quand l'auteur juge l'état assez mûr (décision du 2026-12-28). Petites passes testables, une version par passe de code livrée.
 1. **Passe 0 — documentation seule** (ce plan ; ni `APP_VERSION` ni `CACHE_NAME`).
 2. **Passe 1 — nettoyages cosmétiques** : **faite en 0.9.31-beta.1** (à tester ; voir « Fait récemment »).
 3. **Passe 2 — rappel de sauvegarde** : **faite en 0.9.31-beta.2** (à tester sur appareil ; corrigée en beta.3 ; modal refondu en beta.4 ; palette des boutons et bouton « Sauvegarder » en beta.5 ; texte « date inconnue », titre du partage et message de mise à jour en beta.6 ; voir `docs/sauvegarde-export-import.md`).
-4. **Passe 3 — aide** : **faite en 0.9.31-beta.7** (à tester sur appareil) : bouton (i) à gauche du titre de la page Mesure, fenêtre « Aide » (`#helpModal`, textes `help*` dans `js/translations.js`). Le rappel « couvrir les 24 h » est **reporté** (décision du 2026-12-30).
+4. **Passe 3 — aide** : **faite en 0.9.31-beta.7, revue en beta.8** (à tester sur appareil) : bouton (i) sur les pages Mesure et Réglages, fenêtre « Aide » (`#helpModal`, textes `help*`) avec barre d'onglets visible et lignes cliquables. Le rappel « couvrir les 24 h » est **reporté** (l'aide mentionne seulement « sur 24h »).
 5. **Passe 4 — écrasement de périodes** (**reportée**, idem) : mise en évidence à la création / modification manuelle (voir « Ergonomie / look »).
 6. **Passe 5 — légal et `welcome-v2`** (**reportée**, idem ; `welcome-v2` reste inactif) : mise en page de `legal.txt` et `LICENSE`, réécriture courte de `welcome-v2` (conditions et acceptation seulement), puis activation (procédure : `docs/messages-json.md` § 5), seulement après publication de l'app et de `legal.txt` sur `main`. Relecture finale par l'auteur avant publication.
 
@@ -165,9 +165,8 @@ Aucune décision, rien à coder. L'application reste **sans compte, anonyme et h
 
 ## Ergonomie / look
 
-- **Aide** (**faite en 0.9.31-beta.7**) : fenêtre simple, sans sections repliables, sans ouverture automatique ni lien. `welcome-v2` reste à réduire aux conditions, à la confidentialité et à l'acceptation (passe 5, `docs/messages-json.md` § 5).
-- **Aide : lignes cliquables** (idée du 2026-12-30, à réfléchir, pas codée) : vers une section de l'app, un écran (📝, 📈), le groupe Facebook (`↗`, connexion nécessaire) ou une aide détaillée (textes à rédiger, traduire et tenir à jour). Ligne entière touchable avec chevron ; limiter aux destinations difficiles à trouver. La fenêtre a déjà un élément par ligne.
-- **Swipe derrière les fenêtres** (lu dans le code, non testé) : `showPage()` et `handleSwipe()` ne bloquent le changement d'onglet que pour `editModal`, `importModal`, `importJsonModal` et `helpModal`. Les autres fenêtres (profil, alerte, messages…) sont à vérifier.
+- **Aide** (**faite en 0.9.31-beta.8**) : ✕, deux cadres comme dans les Réglages, titres d'onglets en turquoise ; la barre d'onglets reste visible (un onglet ferme l'aide). Liens : 📝, 📈, alertes (`openHelpTarget()`) et groupe Facebook (adresse répétée dans `#helpModal` et dans le cadre « Communauté » des Réglages). Pas d'ouverture automatique. `welcome-v2` reste à réduire aux conditions, à la confidentialité et à l'acceptation (passe 5, `docs/messages-json.md` § 5).
+- **Swipe derrière les fenêtres** (lu dans le code, non testé) : `showPage()` et `handleSwipe()` ne bloquent le changement d'onglet que pour `editModal`, `importModal` et `importJsonModal` (et `handleSwipe()` pour `helpModal`). Les autres fenêtres (profil, alerte, messages…) sont à vérifier.
 - **Écrasement de périodes à la création / modification manuelle** (**prochaine release, passe 4**) : mieux mettre en évidence lorsqu'un grand nombre de périodes sera écrasé (durée totale de la nouvelle période dans le modal ou le confirm, jours de la semaine dans le modal, sigle ⚠️ au-delà de 3 ou 4 périodes écrasées, etc.).
 - Couleurs des boutons export / import / ajout (thème ; éviter la couleur des types de périodes) ; couleurs des boutons d'import dans les modals.
 - Icône de l'app.

@@ -165,7 +165,7 @@
      }
 
      /* Aide : bouton (i) à gauche du titre, symétrique de 📝 ; le rond est dessiné par le SVG */
-     #btn-help {
+     .btn-help {
          position: absolute;
          top: 50%;
          left: 0;
@@ -182,13 +182,40 @@
          cursor: pointer;
      }
 
-     /* Seul le texte défile : le bouton « Fermer » reste visible */
+     /* Fenêtre d'aide : seul le contenu défile ; cadres comme ceux des Réglages */
      #helpModal .modal-content {
          display: flex;
          flex-direction: column;
          overflow: hidden;
+         max-height: calc(100% - 16px);
+         box-sizing: border-box;
+         padding: 10px 12px 12px;
+         background: var(--bg-color);
+         border: 1px solid var(--border);
          line-height: 1.5;
          font-size: 0.93rem;
+     }
+
+     #helpModal .help-top {
+         display: flex;
+         justify-content: space-between;
+         align-items: center;
+         margin-bottom: 8px;
+     }
+
+     #helpModal h3 {
+         margin: 0 4px;
+         font-size: 1.2rem;
+     }
+
+     #help-x {
+         width: 40px;
+         height: 40px;
+         background: none;
+         border: none;
+         color: var(--text-color);
+         font-size: 1.3rem;
+         cursor: pointer;
      }
 
      #helpModal .help-body {
@@ -196,35 +223,71 @@
          min-height: 0;
      }
 
-     #helpModal h3 {
-         margin: 0 0 16px;
-         font-size: 1.2rem;
+     #helpModal .help-card {
+         background: var(--card-bg);
+         border-radius: 8px;
+         padding: 12px 15px;
+     }
+
+     #helpModal .help-card + .help-card {
+         margin-top: 12px;
      }
 
      #helpModal h4 {
-         margin: 18px 0 8px;
-         font-size: 0.85rem;
-         text-transform: uppercase;
-         letter-spacing: 0.05em;
-     }
-
-     #helpModal h5 {
-         margin: 12px 0 2px;
-         font-size: 0.95rem;
+         margin: 0 0 6px;
+         font-size: 1rem;
      }
 
      #helpModal p {
          margin: 0;
      }
 
-     #helpModal ul {
-         margin: 0;
-         padding-left: 20px;
+     #helpModal p + p {
+         margin-top: 8px;
      }
 
-     #helpModal .help-close {
-         flex: none;
-         margin: 16px 0 0;
+     #helpModal h5 {
+         margin: 8px 0 2px;
+         font-size: 0.85rem;
+         color: var(--teal);
+     }
+
+     #helpModal ul {
+         list-style: none;
+         margin: 0;
+         padding: 0 0 4px;
+     }
+
+     #helpModal ul + h5 {
+         border-top: 1px solid #3d3d3d;
+         padding-top: 8px;
+     }
+
+     #helpModal li {
+         padding: 2px 0 2px 8px;
+     }
+
+     #helpModal .help-link {
+         display: flex;
+         align-items: center;
+         justify-content: space-between;
+         gap: 10px;
+         width: 100%;
+         min-height: 36px;
+         padding: 0;
+         background: none;
+         border: none;
+         color: inherit;
+         font: inherit;
+         text-align: left;
+         text-decoration: none;
+         cursor: pointer;
+     }
+
+     #helpModal .help-link b {
+         color: hsl(207, 85%, 59%);
+         font-size: 1.25rem;
+         font-weight: normal;
      }
 
      .measure-btn {
