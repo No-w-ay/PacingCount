@@ -164,6 +164,127 @@
          cursor: pointer;
      }
 
+     /* Aide : bouton (i) à gauche du titre, symétrique de 📝 ; le rond est dessiné par le SVG */
+     .btn-help {
+         position: absolute;
+         top: 50%;
+         left: 0;
+         transform: translateY(-50%);
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         width: 34px;
+         height: 34px;
+         padding: 0;
+         background: none;
+         border: none;
+         color: var(--text-color);
+         cursor: pointer;
+     }
+
+     /* Page d'aide : défile comme les autres pages, l'en-tête reste visible */
+     #page-help {
+         padding-top: 0;
+     }
+
+     #page-help .help-top {
+         position: sticky;
+         top: 0;
+         z-index: 2;
+         padding-top: 20px;
+         background: var(--bg-color);
+     }
+
+     /* Même croix que les overlays (conditions, saisie journalière, évolution) */
+     #help-x {
+         position: absolute;
+         top: 50%;
+         right: 0;
+         transform: translateY(-50%);
+         background: rgba(255, 255, 255, 0.1);
+         border: none;
+         color: var(--text-color);
+         width: 34px;
+         height: 34px;
+         border-radius: 50%;
+         font-size: 1rem;
+         line-height: 1;
+         cursor: pointer;
+     }
+
+     /* Cadres = .settings-group des Réglages */
+     #page-help .help-card {
+         flex: none;
+         line-height: 1.5;
+         font-size: 0.93rem;
+     }
+
+     #page-help h4 {
+         margin: 0 0 6px;
+         font-size: 1rem;
+     }
+
+     #page-help p {
+         margin: 0;
+     }
+
+     #page-help p + p {
+         margin-top: 8px;
+     }
+
+     #page-help h5 {
+         margin: 8px 0 2px;
+         font-size: 0.85rem;
+         color: var(--teal);
+     }
+
+     #page-help ul {
+         list-style: none;
+         margin: 0;
+         padding: 0 0 4px;
+     }
+
+     #page-help ul + h5 {
+         border-top: 1px solid #3d3d3d;
+         padding-top: 8px;
+     }
+
+     #page-help li {
+         padding: 2px 0 2px 8px;
+     }
+
+     #page-help .help-link {
+         display: flex;
+         align-items: center;
+         justify-content: space-between;
+         gap: 10px;
+         width: 100%;
+         min-height: 36px;
+         padding: 0;
+         background: none;
+         border: none;
+         color: inherit;
+         font: inherit;
+         text-align: left;
+         text-decoration: none;
+         cursor: pointer;
+     }
+
+     #page-help .help-link b {
+         color: hsl(207, 85%, 59%);
+         font-size: 1.25rem;
+         font-weight: normal;
+     }
+
+     /* Boules suspendues depuis le haut de la page Mesure, au-dessus du titre (ne prennent aucune place) */
+     #season-deco {
+         position: absolute;
+         top: -20px;
+         left: 50%;
+         transform: translateX(-50%);
+         pointer-events: none;
+     }
+
      .measure-btn {
          width: 100%;
          padding: 25px 15px;

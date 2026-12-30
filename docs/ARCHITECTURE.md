@@ -4,6 +4,9 @@
   - `index.html` : HTML + gros script inline (cœur : constantes, migration, état,
     alertes, messages/mises à jour, moteur des périodes, rendu, historique,
     timeline, navigation, init, swipe)
+  - Aide (bouton (i), pages Mesure et Réglages) : page `#page-help` dans `index.html`, sans onglet
+    (`openHelp()`, `closeHelp()`, liens : `openHelpTarget()`), textes `help*` dans `js/translations.js`,
+    reliés par `data-help`.
   - `style.css` ; `sw.js`, `manifest.json`, `messages.json`, `chart.js`, `inapp-spy.js`
   - `legal.txt` : conditions d'utilisation et politique de confidentialité (FR/EN/NL), lu par l'overlay
     `#legal-overlay` ; **hors `ASSETS_TO_CACHE`** (voir `docs/legal.md`). `LICENSE` (FR + EN) s'ouvre dans le même overlay.
