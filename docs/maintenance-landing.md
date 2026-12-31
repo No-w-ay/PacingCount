@@ -7,10 +7,11 @@ Note interne de travail (le dépôt est public : rien de personnel ici). La bran
 - Pas de numéro de version à incrémenter sur cette branche.
 
 ## Chantier en cours
-Blog et structure multilingue : voir `chantier-blog-et-langues.md` (décisions, passes, checklist de publication). La section « Structure » ci-dessous décrit l'état actuel ; elle sera mise à jour à la passe A.
+Site multilingue, blog et mode d'emploi : voir `chantier-blog-et-langues.md` (décisions, passes, checklist de publication). La section « Structure » ci-dessous décrit l'état actuel ; elle sera mise à jour à la passe 1.
 
 ## Structure
 - `index.html` autonome (HTML + CSS + JS en ligne). Images et captures dans le même dossier. `_headers`, `sitemap.xml`, fichiers de vérification des moteurs de recherche.
+- **Tout le dépôt est publié** (confirmé le 2026-12-15 : `docs/` est accessible en ligne) : ni brouillon ni donnée personnelle dans la branche.
 - **Trois langues** : chaque texte existe en `data-fr`, `data-en` et `data-nl` ; la visibilité dépend de l'attribut `lang` de `<html>` (choix mémorisé dans `localStorage`, sinon langue du navigateur). Toute nouvelle phrase doit exister dans les trois langues.
 - Mesure : GoatCounter (visites et clics, sans cookie), mentionné en pied de page. Tout nouveau service tiers impose de mettre à jour cette mention (et `legal.txt` côté application si nécessaire).
 
