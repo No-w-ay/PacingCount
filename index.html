@@ -100,12 +100,16 @@
 
 <body>
 
-    <!-- SITE:HEADER:BEGIN (même structure sur toutes les pages ; seuls la langue, le lien d'accueil et l'option choisie changent) -->
+    <!-- SITE:HEADER:BEGIN (même structure sur toutes les pages ; changent : langue, liens, onglet actif, option choisie) -->
     <header>
         <a class="brand" href="/">
             <img src="/icon-192.png" alt="PacingCount Logo" onerror="this.style.background='#3b82f6'">
             <span translate="no">PacingCount</span>
         </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a href="/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Accueil</span></a>
+            <a href="/guide/"><span>Mode d'emploi</span></a>
+        </nav>
         <div class="lang-switcher">
             <select id="langSelect" aria-label="Langue" autocomplete="off">
                 <option value="/" lang="fr" selected>FR</option>

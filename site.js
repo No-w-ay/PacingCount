@@ -6,6 +6,8 @@
 
     var KEY_CHOICE = 'pacingcount_lang_choice';
     var KEY_DISMISSED = 'pacingcount_lang_banner_dismissed';
+    var SUPPORTED = ['fr', 'en', 'nl'];
+    var DEFAULT_LANG = 'en'; // langue proposée si le navigateur n'en demande aucune de gérée (x-default du sitemap)
 
     // Textes de la bannière, dans la langue proposée
     var TEXTS = {
@@ -43,21 +45,34 @@
     var pageLang = document.documentElement.lang;
     if (read(KEY_CHOICE) || read(KEY_DISMISSED)) return;
 
+    // Première langue préférée du navigateur que le site propose ; à défaut, l'anglais
     var prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])
         .map(function (l) { return String(l).toLowerCase().split('-')[0]; });
-    if (prefs.indexOf(pageLang) !== -1) return; // le navigateur connaît déjà la langue de la page
-
-    var target = null;
+    var target = DEFAULT_LANG;
     for (var i = 0; i < prefs.length; i++) {
-        if (TEXTS[prefs[i]] && prefs[i] !== pageLang) { target = prefs[i]; break; }
+        if (SUPPORTED.indexOf(prefs[i]) !== -1) { target = prefs[i]; break; }
     }
-    if (!target) return;
+    if (target === pageLang) return;
 
     var targetUrl = null;
     for (var j = 0; j < select.options.length; j++) {
         if (select.options[j].lang === target) targetUrl = select.options[j].value;
     }
     if (!targetUrl) return;
+
+    function svgEl(tag, attrs) {
+        var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        return e;
+    }
+    function globe() {
+        var svg = svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9',
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+        svg.appendChild(svgEl('circle', { cx: '12', cy: '12', r: '9.5' }));
+        svg.appendChild(svgEl('path', { d: 'M2.5 12h19' }));
+        svg.appendChild(svgEl('path', { d: 'M12 2.5c2.6 2.6 4 5.8 4 9.5s-1.4 6.9-4 9.5c-2.6-2.6-4-5.8-4-9.5s1.4-6.9 4-9.5z' }));
+        return svg;
+    }
 
     var t = TEXTS[target];
     var bar = document.createElement('div');
@@ -74,7 +89,8 @@
 
     var link = document.createElement('a');
     link.href = targetUrl;
-    link.textContent = t.link;
+    link.appendChild(globe());
+    link.appendChild(document.createTextNode(t.link));
     link.addEventListener('click', function () { write(KEY_CHOICE, target); });
 
     var close = document.createElement('button');

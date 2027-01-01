@@ -6,7 +6,8 @@ Note de travail (le dépôt est public : rien de personnel ici). Elle fixe les d
 - 2026-12-15 : cadrage du blog. Une « passe A » (navigation et index du blog sur l'ancienne structure) a été préparée mais **jamais appliquée** : elle est abandonnée (voir « Pistes écartées »).
 - 2026-12-27 : cadrage élargi : landing traduite en trois pages dès maintenant, en-tête révisé, mode d'emploi, SEO propre à chaque langue. Décisions ci-dessous validées. Aucun code du site écrit.
 - 2026-12-31 : décisions complémentaires (titres, événements GoatCounter par langue, ancres du mode d'emploi, ordre des passes : mode d'emploi avant blog, onglet Blog seulement avec le premier article). Toujours aucun code du site écrit.
-- 2026-12-31 : passe 1 préparée (patch d'accueil en trois langues). Après application : test sur appareil et sur l'URL de prévisualisation, puis publication. Prochaine étape ensuite : passe 2 (mode d'emploi).
+- 2026-12-31 : passe 1 livrée (accueil en trois langues), testée en local, pas encore publiée.
+- 2027-01-01 : passe 2 préparée : barre d'onglets, mode d'emploi en français, pages d'attente EN et NL, règle de langue et habillage définitifs de la bannière. **Ne pas pousser sur `home` (branche publique) avant que les traductions EN et NL du mode d'emploi soient prêtes.** Prochaine étape : traductions, puis publication, puis passe 3 (blog).
 
 ## Objectif
 Faire de la landing un petit site : trois onglets (Accueil, Mode d'emploi, Blog) avant le choix de langue, en trois langues réelles (une URL par langue), sans changer l'URL actuelle `/`. Les onglets apparaissent au fur et à mesure : Mode d'emploi avec la passe 2, Blog avec le premier article.
@@ -31,7 +32,7 @@ Le chantier langues était d'abord reporté. Il est avancé :
 | Sélecteur de langue | Un `<select>` qui mène à la page équivalente (jamais de changement de contenu sur place). Liens de repli dans `<noscript>` |
 | Détection de la langue | Pas de redirection ni de changement automatique. **Bannière de suggestion** non bloquante, dans la passe 1 (voir Passe 1). Seul le choix explicite est mémorisé |
 | En-tête | Option A (voir « Navigation ») |
-| Onglets | Accueil, Mode d'emploi, Blog. L'onglet Mode d'emploi apparaît avec la passe 2 (et seulement dans les langues où la page existe). L'onglet Blog **n'apparaît qu'avec le premier article** (2026-12-31). La passe 1 n'a pas de barre d'onglets : un seul onglet n'aurait pas de sens |
+| Onglets | Accueil, Mode d'emploi, Blog. L'onglet Mode d'emploi apparaît avec la passe 2, dans les trois langues (pages d'attente temporaires en EN et NL tant que la traduction n'est pas prête). L'onglet Blog **n'apparaît qu'avec le premier article** (2026-12-31). La passe 1 n'a pas de barre d'onglets : un seul onglet n'aurait pas de sens |
 | Libellés | FR : Accueil, Mode d'emploi, Blog. EN : Home, User guide, Blog. NL : Home, Handleiding, Blog |
 | Mode d'emploi | Une seule page par langue, `/guide/` (même nom de dossier dans les trois langues), sections bien délimitées, contrat d'ancres (voir « Mode d'emploi ») |
 | Liste des articles | Écrite à la main dans l'index de chaque langue (pas d'`articles.json`) |
@@ -42,6 +43,8 @@ Le chantier langues était d'abord reporté. Il est avancé :
 | Titre de la page d'accueil | Le titre actuel (EN) reste identique ; les titres FR et NL en sont des traductions. « Official Website / Site officiel » est conservé (validé le 2026-12-31 : clarté et confiance dans les résultats de recherche) |
 | Statistiques (GoatCounter) | Événements du site suffixés par la langue **en majuscules** dans les trois langues (`-FR`, `-EN`, `-NL`) ; noms des clics renommés (voir « Pièges techniques », n° 2). Événements de l'application inchangés |
 | Associations | Une par ligne, sans tiret ; noms non traduits, dans les trois langues |
+| Règle de la bannière (2027-01-01) | On lit la liste des langues du navigateur dans l'ordre : la **première langue que le site propose** (FR, EN, NL) décide. Si c'est la langue de la page : pas de bannière. Sinon la bannière propose cette langue. Aucune langue gérée dans la liste : elle propose l'anglais (x-default), sauf sur une page anglaise. Habillage : fond noir, globe avant le lien, croix × |
+| Pages d'attente du mode d'emploi (2027-01-01) | `/en/guide/` et `/nl/guide/` existent dès la passe 2, avec un message dans leur langue et un lien « available in French ». Temporaires : **la traduction est faite avant toute mise en ligne**, donc pas de `noindex`, pas de script de transmission d'ancre, pas d'entrée dans le sitemap. Les liens de l'application (`/<langue>/guide/#<id>`) existent ainsi dès le premier jour |
 | Ordre des passes | 1 : accueil en trois langues ; 2 : mode d'emploi ; 3 : blog (validé le 2026-12-31) |
 | Interactions | Pas de commentaires ni de formulaires ; les échanges restent sur le groupe Facebook |
 | Index du blog | Pas de pagination, recherche ni tags avant 15 à 20 articles. `date` et `tags` prévus dans les métadonnées |
@@ -63,7 +66,7 @@ Le chantier langues était d'abord reporté. Il est avancé :
 ## Navigation (option A)
 - **À partir de 640 px** : une ligne. Logo et nom à gauche ; onglets puis sélecteur de langue à droite.
 - **En dessous de 640 px** : ligne 1 = logo, nom, sélecteur ; ligne 2 = barre d'onglets pleine largeur. Les libellés restent toujours visibles (plus d'icône seule, plus de texte masqué).
-- **Passe 1** : seulement logo, nom et sélecteur, sans barre d'onglets (un seul onglet n'aurait pas de sens). La barre apparaît avec le mode d'emploi (passe 2) ; l'onglet Blog s'y ajoute avec le premier article.
+- **Passe 1** : seulement logo, nom et sélecteur, sans barre d'onglets (un seul onglet n'aurait pas de sens). La barre (Accueil, Mode d'emploi) est en place depuis la passe 2 ; l'onglet Blog s'y ajoutera avec le premier article.
 - Le nom « PacingCount » est **toujours visible** : le logo seul ne suffit pas. Logo et nom forment un lien vers l'accueil ; l'onglet « Accueil » (icône de maison en SVG, pas d'emoji) reste.
 - Vrais liens dans un `<nav>`, `aria-current="page"` sur l'onglet actif (pas de rôle ARIA `tab`, réservé aux panneaux d'une même page). Onglet actif souligné (pas seulement coloré). Zone tactile d'au moins 44 px.
 - Sur un article, l'onglet Blog reste mis en évidence (`aria-current="true"`) et un lien « ← Blog » figure en haut et en bas. Pas d'onglet par article ni de menu déroulant.
@@ -113,7 +116,7 @@ Le chantier langues était d'abord reporté. Il est avancé :
 
 Le brouillon utilise des ancres françaises (`#sauvegarder-et-restaurer`) : elles sont remplacées par ces identifiants. Les liens vers le site y deviennent relatifs et propres à chaque langue. Les libellés de boutons cités en EN et NL reprennent ceux de l'application (`translations.js`).
 
-**Traductions** : un glossaire (`docs/glossaire.md`) fixe les termes (pacing, crash, MPE/PEM, EM/SFC ↔ ME/CFS ↔ ME/CVS, Covid long ↔ Long COVID…). Le contrôle de la passe 2 vérifie que les versions existantes ont les mêmes identifiants de sections. Le français peut sortir seul : l'onglet reste masqué dans les langues sans traduction.
+**Traductions** : un glossaire (`docs/glossaire.md`) fixe les termes (pacing, crash, MPE/PEM, EM/SFC ↔ ME/CFS ↔ ME/CVS, Covid long ↔ Long COVID…). Le contrôle vérifie que les trois versions ont les mêmes identifiants de sections (à faire à la livraison des traductions). En attendant, EN et NL sont des pages d'attente (voir le tableau des décisions).
 
 **Limites** : GoatCounter ne voit qu'une page (option : compter les clics du sommaire). Au-delà d'une dizaine de sections, on pourra scinder en gardant la page actuelle comme sommaire, sans casser les liens de l'application.
 
@@ -151,6 +154,9 @@ Titres des pages du mode d'emploi (proposition, à valider à la passe 2), même
 - **Mode d'emploi en plusieurs pages** : d'abord envisagé, écarté (voir « Mode d'emploi »).
 - **Libellés « Guide », « Manuel », « Aide »** : « Guide » évoque un guide du pacing lui-même (contenu de santé) ; « Manuel » sonne technique ; « Aide » évoque le dépannage (il peut rester le nom de l'entrée dans l'application).
 - **Mode d'emploi embarqué dans la PWA** : alourdit l'application.
+- **Masquer l'onglet Mode d'emploi dans les langues sans traduction** : écarté le 2027-01-01 au profit de pages d'attente temporaires (les liens de l'application doivent exister dès le premier jour).
+- **`noindex` et script de transmission d'ancre sur les pages d'attente** : écartés le 2027-01-01 (la traduction précède la mise en ligne).
+- **Bannière selon « une langue quelconque du navigateur correspond à la page »** : remplacée le 2027-01-01 par « première langue proposée par le site » (plus fidèle à la préférence principale).
 - **Réinventer les titres** : on traduit l'existant.
 - **Titre « Homepage / Page d'accueil »** à la place de « Official Website / Site officiel » : examiné le 2026-12-31 et écarté. Aucun effet de classement connu dans un sens ou dans l'autre ; « officiel » apporte un peu de clarté et de confiance dans les résultats de recherche.
 - **Bascule JS (onglets dans une même page)** : pas d'URL par article, pas d'aperçu de partage propre, pas indexable.
@@ -190,6 +196,8 @@ Titres des pages du mode d'emploi (proposition, à valider à la passe 2), même
 13. **Poids des images** : les captures EN et NL (environ 0,9 Mo) pèsent le double de la capture FR (environ 0,4 Mo) (mesuré le 2026-12-27). Compression à étudier séparément ; non décidé.
 14. **Sélecteur sans JavaScript** : un `<select>` ne navigue pas sans script ; d'où les liens de repli dans `<noscript>`.
 15. **Mémorisation de la langue** : l'ancien site écrivait la clé `pacingcount_lang` pour **tous** les visiteurs (langue détectée, pas un choix). Elle n'est donc pas réutilisable : le choix explicite est dans `pacingcount_lang_choice`, le refus de la bannière dans `pacingcount_lang_banner_dismissed`. `site.js` supprime l'ancienne clé. Le retour arrière du navigateur peut restaurer une mauvaise valeur dans le `<select>` : `site.js` la resynchronise (`pageshow`).
+16. **Publication** : `home.pacingcount.pages.dev` est l'alias public de cette branche. Un push sur `home` publie immédiatement. Les pages d'attente EN et NL ne doivent pas y aller sans leurs traductions : tester en local, ou pousser sur une autre branche de travail (adresse de prévisualisation séparée).
+17. **Version du mode d'emploi** : la ligne « version de l'application décrite » se met à jour à la main, avec la date, à chaque changement du guide (version lue sur `main`).
 
 ## Passes
 Chaque passe est livrée en un fichier patch vérifié par `git apply --check` sur une copie propre de `home`. Pas de numéro de version sur cette branche. Après chaque passe : captures de rendu (320, 360, 768 et 1280 px), vérification des trois langues, test sur appareil par le développeur (Windows, Android Chrome) sur l'URL de prévisualisation.
@@ -198,17 +206,17 @@ Chaque passe est livrée en un fichier patch vérifié par `git apply --check` s
 - Scission mécanique de `index.html` en `index.html` (FR), `en/index.html` et `nl/index.html`. Chaque version ne garde que les textes de sa langue. Vérifications : textes comparés à l'original par langue ; rendu comparé avant/après (hors en-tête).
 - `site.css` (variables, en-tête option A sans barre d'onglets, boutons, pied de page) et `landing.css`. Marqueurs communs pour l'en-tête et le pied de page.
 - Événements GoatCounter renommés et suffixés par langue (voir « Pièges techniques », n° 2). Associations : une par ligne, sans tiret, dans les trois langues.
-- `site.js` : le sélecteur mène à la page équivalente ; **bannière de suggestion** : affichée seulement si aucune des langues du navigateur ne correspond à la page et si aucun choix explicite n'a été fait, dans la langue proposée, avec un lien et une croix (refus mémorisé) ; aucune redirection. Liens de repli dans `<noscript>`.
+- `site.js` : le sélecteur mène à la page équivalente ; **bannière de suggestion** : affichée seulement si la première langue préférée du navigateur que le site propose n'est pas celle de la page (à défaut : anglais) et si aucun choix explicite ni refus n'a été fait, dans la langue proposée, avec un lien et une croix (refus mémorisé) ; règle corrigée à la passe 2 ; aucune redirection. Liens de repli dans `<noscript>`.
 - Balises SEO de chaque langue (voir « SEO »), sitemap à trois URL avec `hreflang`, `canonical`.
 - Mise à jour de `docs/maintenance-landing.md` (structure, événements, date de bascule).
 - **Ne touche pas à** : les textes légaux du pied de page (hors scission par langue), les témoignages (aucun texte modifié), `Temoignages.txt`, `_headers`, les fichiers de vérification des moteurs de recherche, les liens vers l'application.
 - Vérifications prévues : textes identiques à l'original, rendu avant/après, `hreflang` réciproques, 320 à 1280 px, console, poids des images par page mesuré, test sur appareil.
 
 ### Passe 2 : mode d'emploi
-- Pages `guide/` dans chaque langue disponible (le français d'abord est possible), à partir du brouillon : sections, « En bref », « ↑ Sommaire », version de l'application et date, contrat d'ancres (tableau ci-dessus), `:target`, glossaire `docs/glossaire.md`, titres et balises SEO, `GUIDE-load-<l>`.
-- Barre d'onglets de l'option A, avec l'onglet « Mode d'emploi » seulement dans les langues où la page existe.
-- Contrôle des identifiants de sections identiques entre les versions.
-- Décision sur le script de synchronisation de l'en-tête et du pied de page.
+- Pages `guide/` : français complet à partir du brouillon (sections, « En bref » rédigés à relire, « ↑ Sommaire », version de l'application décrite lue sur `main` et date, ancres du contrat, surlignage `:target`), pages d'attente EN et NL, titres et balises SEO, `GUIDE-load-<L>`. Feuille de style propre : `guide.css`.
+- Barre d'onglets de l'option A sur toutes les pages (Accueil, Mode d'emploi) ; les options du sélecteur et les liens de repli mènent à la page équivalente (accueil ↔ accueil, guide ↔ guide).
+- Bannière : règle de langue révisée et habillage définitif (voir le tableau des décisions).
+- À faire avant publication : traductions EN et NL (glossaire `docs/glossaire.md`), contrôle des identifiants identiques, entrées du mode d'emploi dans `sitemap.xml` avec `hreflang`.
 - Le lien depuis l'application se fait dans le dépôt de l'application (branche `dev`), hors de cette branche : à planifier séparément, une fois les identifiants publiés.
 
 ### Passe 3 : blog
@@ -232,10 +240,10 @@ Soumission du sitemap dans les outils pour webmasters (Google, Bing), inspection
 
 ## Questions ouvertes
 1. **Premier article** : pas encore prêt ; probablement une version FR et une version EN.
-2. **Titres du mode d'emploi** : proposition à valider (voir « SEO »).
+2. **Titres du mode d'emploi** : utilisés à la passe 2 ; à relire (voir « SEO »).
 3. **Blog et GoatCounter** : suffixe de langue pour `BLOG-liste` et `BLOG-<slug>`, à décider à la passe 3.
-4. **Bannière** : textes exacts, à fixer à la passe 1.
-5. **Synchronisation de l'en-tête et du pied de page** : script local ou remplacement manuel, à décider à la passe 2 (mode d'emploi).
+4. **Bannière** : textes dans `site.js` (proposés, à relire).
+5. **Synchronisation de l'en-tête et du pied de page** : les passes 1 et 2 ont été générées par un script local, non versionné. À décider : le verser dans le dépôt, ou remplacer à la main entre les marqueurs (décision reportée à la passe 3).
 6. **Compression des captures EN et NL** : à décider séparément.
 
 ## Idées non réalisées

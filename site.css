@@ -31,6 +31,7 @@ header {
     margin: 0 auto;
     padding: 20px;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
 }
@@ -114,9 +115,70 @@ a.brand {
     text-decoration: underline;
 }
 
+/* Onglets de navigation (en-tête) */
+.site-nav {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    margin-left: auto;
+    margin-right: 12px;
+}
+
+.site-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+}
+
+.site-nav a:hover {
+    color: var(--text);
+}
+
+.site-nav a[aria-current="page"] {
+    color: var(--text);
+    border-bottom-color: var(--primary);
+}
+
+.site-nav svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+/* Petit écran : ligne 1 = logo, nom, sélecteur ; ligne 2 = barre d'onglets pleine largeur */
+@media (max-width: 639px) {
+    header {
+        padding-bottom: 0;
+    }
+
+    .lang-switcher {
+        order: 2;
+    }
+
+    .site-nav {
+        order: 3;
+        flex: 1 0 100%;
+        margin: 12px 0 0;
+        gap: 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .site-nav a {
+        flex: 1;
+        padding: 0 8px;
+    }
+}
+
 /* Bannière de suggestion de langue (créée par site.js) */
 .lang-banner {
-    background: var(--card-bg);
+    background: #000;
     border-bottom: 1px solid var(--border-color);
     font-size: 0.95rem;
 }
@@ -144,13 +206,20 @@ a.brand {
     white-space: nowrap;
 }
 
+.lang-banner a svg {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+    margin-right: 6px;
+}
+
 .lang-banner button {
     min-width: 44px;
     min-height: 44px;
     background: none;
     border: 0;
     color: var(--text-muted);
-    font-size: 1.4rem;
+    font-size: 1.54rem;
     line-height: 1;
     cursor: pointer;
 }
