@@ -4,31 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PacingCount | ME/CFS App | Official Website</title>
+    <title>PacingCount | Application EM/SFC | Site officiel</title>
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <link rel="apple-touch-icon" href="/icon-192.png">
 
     <!-- ========================================== -->
     <!-- 1. SEO de base (Google, Bing, etc.)        -->
     <!-- ========================================== -->
-    <meta name="description"
-        content="Mesurer son pacing, en douceur. PacingCount est une application pour équilibrer vos temps d'activité et de repos (EM/SFC, Covid Long | ME/CFS, Long Covid).">
+    <meta name="description" content="Mesurer son pacing, en douceur. PacingCount est une application pour équilibrer vos temps d'activité et de repos (EM/SFC, Covid Long).">
     <meta name="author" content="No-w-ay">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://home.pacingcount.pages.dev/">
+    <!-- hreflang : dans sitemap.xml (un seul emplacement) -->
 
     <!-- ========================================== -->
     <!-- 2. Open Graph (Aperçus Facebook, WhatsApp) -->
     <!-- ========================================== -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://home.pacingcount.pages.dev/">
-    <!-- Titre hybride pour être compris par le plus grand nombre -->
-    <meta property="og:title" content="PacingCount - Mesurer son pacing, en douceur | Track your pacing gently">
-    <meta property="og:description"
-        content="Gérez votre pacing quotidien facilement. Une application légère pour mesurer vos activités et repos (EM/SFC, Covid Long | ME/CFS).">
+    <meta property="og:title" content="PacingCount - Mesurer son pacing, en douceur">
+    <meta property="og:description" content="Gérez votre pacing quotidien facilement. Une application légère pour mesurer vos activités et repos (EM/SFC, Covid Long).">
     <meta property="og:image" content="https://home.pacingcount.pages.dev/ScreenshotFR.png">
     <meta property="og:site_name" content="PacingCount">
-    <!-- Indique aux réseaux qu'il y a d'autres langues dispo -->
     <meta property="og:locale" content="fr_FR">
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:locale:alternate" content="nl_NL">
@@ -37,9 +34,8 @@
     <!-- 3. Twitter Cards (Aperçu X / Twitter)      -->
     <!-- ========================================== -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="PacingCount - Pacing EM/SFC | ME/CFS">
-    <meta name="twitter:description"
-        content="Mesurer son pacing, en douceur. Application pour suivre vos temps d'activité et de repos (EM/SFC, Covid Long).">
+    <meta name="twitter:title" content="PacingCount - Pacing EM/SFC">
+    <meta name="twitter:description" content="Mesurer son pacing, en douceur. Application pour suivre vos temps d'activité et de repos (EM/SFC, Covid Long).">
     <meta name="twitter:image" content="https://home.pacingcount.pages.dev/ScreenshotFR.png">
 
     <!-- ========================================== -->
@@ -50,7 +46,9 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "PacingCount",
-      "alternateName": ["Pacing Count"],
+      "alternateName": [
+        "Pacing Count"
+      ],
       "url": "https://home.pacingcount.pages.dev/"
     }
     </script>
@@ -60,8 +58,8 @@
       "@type": "WebPage",
       "name": "PacingCount",
       "url": "https://home.pacingcount.pages.dev/",
-      "description": "Mesurer son pacing, en douceur. PacingCount est une application pour équilibrer vos temps d'activité et de repos (EM/SFC, Covid Long | ME/CFS, Long Covid).",
-      "inLanguage": ["fr", "en", "nl"],
+      "description": "Mesurer son pacing, en douceur. PacingCount est une application pour équilibrer vos temps d'activité et de repos (EM/SFC, Covid Long).",
+      "inLanguage": "fr",
       "primaryImageOfPage": "https://home.pacingcount.pages.dev/ScreenshotFR.png",
       "author": {
         "@type": "Person",
@@ -88,425 +86,68 @@
     }
     </script>
 
-    <!-- GoatCounter Analytics (Homepage) -->
+    <!-- GoatCounter Analytics (Homepage) : un chemin par langue -->
     <script>
-        window.goatcounter = { path: 'HOMEPAGE-load', title: 'HOMEPAGE-load' };
+        window.goatcounter = { path: 'HOMEPAGE-load-FR', title: 'HOMEPAGE-load-FR' };
     </script>
     <script data-goatcounter="https://pacingcount.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
-    <style>
-        :root {
-            /* Variables synchronisées avec l'app PacingCount */
-            --primary: hsl(207, 90%, 45%);
-            --primary-hover: hsl(207, 90%, 55%);
-            --bg: #202020;
-            --card-bg: #1e1e1e;
-            --text: #e0e0e0;
-            --text-muted: #b0b0b0;
-            --border-color: #333333;
-            --radius: 12px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            padding-bottom: 60px;
-        }
-
-        /* Header & Navbar */
-        header {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 700;
-            font-size: 1.25rem;
-        }
-
-        .brand img {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-        }
-
-        .lang-switcher select {
-            padding: 6px 12px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            background: var(--card-bg);
-            color: var(--text);
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        /* Container global */
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* Hero Section */
-        .hero {
-            text-align: center;
-            padding: 40px 0;
-        }
-
-        .hero h1 {
-            font-size: 2.2rem;
-            margin-bottom: 16px;
-            color: var(--text);
-        }
-
-        /* Cible uniquement le paragraphe d'introduction direct */
-        .hero>p {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            max-width: 650px;
-            margin: 0 auto 28px;
-        }
-
-        /* Conteneur du bouton et de son indication */
-        /* 1. Règle de base pour les 2 conteneurs de boutons */
-        .cta-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            /* Espace entre le bouton et son petit texte */
-        }
-
-        /* 2. Ajustement spécifique au BOUTON 1 (Haut de page) */
-        .hero .cta-container {
-            margin-top: 60px;
-            /* 👈 Espace AVANT le 1er bouton */
-            margin-bottom: 30px;
-            /* 👈 Espace APRÈS le 1er bouton */
-        }
-
-        /* 3. Ajustement spécifique au BOUTON 2 (Milieu de page) */
-        .usage-section .cta-container {
-            margin-top: 100px;
-            /* 👈 Espace AVANT le 2ème bouton */
-            margin-bottom: 20px;
-            /* 👈 Espace APRÈS le 2ème bouton (la section suivante a déjà de la marge) */
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 24px;
-            border-radius: var(--radius);
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.2s ease;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-hover);
-        }
-
-        /* Texte discret sous le bouton CTA */
-        .cta-container .cta-hint {
-            color: rgba(224, 224, 224, 0.5);
-            font-size: 0.8rem;
-            text-align: center;
-            line-height: 1.3;
-            margin: 0;
-            font-style: italic;
-            /* 👈 Ajoutez cette ligne */
-        }
-
-        /* Style du lien Facebook en haut (Thème sombre) */
-        .cta-community-link a,
-        .cta-community-link a:visited {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: #93c5fd;
-            /* Bleu pastel très lisible */
-            background-color: rgba(24, 119, 242, 0.15);
-            /* Fond bleu très subtil */
-            border: 1px solid rgba(147, 197, 253, 0.3);
-            /* Bordure fine */
-            padding: 6px 14px;
-            border-radius: 20px;
-            text-decoration: none;
-            font-size: 0.88rem;
-            transition: all 0.2s ease-in-out;
-        }
-
-        .cta-community-link a:hover {
-            background-color: rgba(24, 119, 242, 0.3);
-            border-color: #93c5fd;
-            color: #ffffff;
-            transform: translateY(-1px);
-        }
-
-        /* Screenshot & Liste de caractéristiques */
-        .preview {
-            margin: 20px 0;
-        }
-
-        .preview-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 20px;
-        }
-
-        /* Passage côte à côte sur écran large */
-        @media (min-width: 768px) {
-            .preview-container {
-                flex-direction: row;
-                justify-content: center;
-                align-items: center;
-                gap: 40px;
-            }
-        }
-
-        .preview-image-wrapper img {
-            width: 100%;
-            max-width: 350px;
-            max-height: 550px;
-            object-fit: contain;
-            display: block;
-        }
-
-        .features-wrapper {
-            max-width: 450px;
-            text-align: left;
-        }
-
-        .features-title {
-            font-size: 1.3rem;
-            margin-bottom: 16px;
-            color: var(--text);
-        }
-
-        .features-list {
-            list-style: none;
-            color: var(--text-muted);
-            margin: 0;
-            padding: 0;
-        }
-
-        .features-list li {
-            margin-bottom: 14px;
-            position: relative;
-            padding-left: 24px;
-            font-size: 1.05rem;
-        }
-
-        .features-list li::before {
-            content: "•";
-            position: absolute;
-            left: 0;
-            color: var(--primary);
-            font-weight: bold;
-            font-size: 1.4rem;
-            line-height: 1.2;
-        }
-
-        /* Section Usage / Graphiques */
-        .usage-section {
-            margin: 80px 0 60px;
-            text-align: center;
-        }
-
-        .usage-section h2 {
-            margin-bottom: 24px;
-            font-size: 1.5rem;
-            color: var(--text);
-        }
-
-        .usage-section>p {
-            font-size: 1.05rem;
-            color: var(--text-muted);
-            max-width: 750px;
-            margin: 0 auto 40px;
-            text-align: justify;
-        }
-
-        .graphs-preview {
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            gap: 20px;
-            margin-bottom: 40px;
-            flex-wrap: wrap;
-        }
-
-        .graphs-preview img {
-            width: 300px;
-            height: auto;
-            border-radius: var(--radius);
-        }
-
-        /* Testimonials */
-        .testimonials {
-            margin: 80px 0 60px;
-        }
-
-        .testimonials h2 {
-            text-align: center;
-            margin-bottom: 32px;
-            font-size: 1.5rem;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            align-items: start;
-        }
-
-        .card {
-            background: rgba(185, 175, 155, 0.08);
-            border: 1px solid rgba(205, 195, 175, 0.2);
-            padding: 24px;
-            border-radius: var(--radius);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            height: 100%;
-        }
-
-        .card p {
-            font-style: italic;
-            color: var(--text-muted);
-            margin-bottom: 16px;
-            font-size: 0.95rem;
-        }
-
-        .card .author {
-            font-weight: 600;
-            font-style: normal;
-            color: var(--text);
-            font-size: 0.9rem;
-            margin-top: auto;
-        }
-
-        /* Community section */
-        .community {
-            background: rgba(59, 130, 246, 0.08);
-            border: 1px solid rgba(59, 130, 246, 0.25);
-            border-radius: var(--radius);
-            padding: 24px;
-            text-align: center;
-            margin-top: 40px;
-        }
-
-        .community h3 {
-            color: #93c5fd;
-            margin-bottom: 8px;
-        }
-
-        .community p {
-            color: #bfdbfe;
-            margin-bottom: 16px;
-        }
-
-        /* Footer discret */
-        footer {
-            text-align: center;
-            margin-top: 60px;
-            padding: 20px 0;
-            color: rgba(224, 224, 224, 0.4);
-            font-size: 0.85rem;
-        }
-
-        /* Système de visibilité multilingue */
-        html:not([lang="fr"]) [data-fr],
-        html:not([lang="en"]) [data-en],
-        html:not([lang="nl"]) [data-nl] {
-            display: none !important;
-        }
-    </style>
+    <link rel="stylesheet" href="/site.css">
+    <link rel="stylesheet" href="/landing.css">
+    <script src="/site.js" defer></script>
+    <noscript><style>.lang-switcher select { display: none; }</style></noscript>
 </head>
 
 <body>
 
+    <!-- SITE:HEADER:BEGIN (même structure sur toutes les pages ; seuls la langue, le lien d'accueil et l'option choisie changent) -->
     <header>
-        <div class="brand">
-            <img src="icon-192.png" alt="PacingCount Logo" onerror="this.style.background='#3b82f6'">
-            <span>PacingCount</span>
-        </div>
+        <a class="brand" href="/">
+            <img src="/icon-192.png" alt="PacingCount Logo" onerror="this.style.background='#3b82f6'">
+            <span translate="no">PacingCount</span>
+        </a>
         <div class="lang-switcher">
-            <select id="langSelect" onchange="changeLanguage(this.value)">
-                <option value="fr">FR</option>
-                <option value="en">EN</option>
-                <option value="nl">NL</option>
+            <select id="langSelect" aria-label="Langue" autocomplete="off">
+                <option value="/" lang="fr" selected>FR</option>
+                <option value="/en/" lang="en">EN</option>
+                <option value="/nl/" lang="nl">NL</option>
             </select>
+            <noscript><span class="lang-links"><a href="/" lang="fr" hreflang="fr" aria-current="true">FR</a> <a href="/en/" lang="en" hreflang="en">EN</a> <a href="/nl/" lang="nl" hreflang="nl">NL</a></span></noscript>
         </div>
     </header>
+    <!-- SITE:HEADER:END -->
 
     <main class="container">
         <!-- Hero section -->
         <section class="hero">
             <h1>
-                <span data-fr>Mesurer son pacing, en douceur</span>
-                <span data-en>Track your pacing, gently</span>
-                <span data-nl>Je pacing meten, op een zachte manier</span>
+                Mesurer son pacing, en douceur
             </h1>
             <p>
-                <span data-fr>PacingCount est une application légère conçue pour vous aider à enregistrer, visualiser et
+                PacingCount est une application légère conçue pour vous aider à enregistrer, visualiser et
                     équilibrer vos temps d'activité et de repos (EM/SFC, Covid Long et autres conditions requérant un
-                    pacing quotidien)</span>
-                <span data-en>PacingCount is a lightweight app designed to help you log, visualize, and balance your
-                    activity and rest times (ME/CFS, Long Covid, and other conditions requiring daily pacing)</span>
-                <span data-nl>PacingCount is een lichte app ontworpen om je te helpen je activiteit- en rusttijden te
-                    registreren, visualiseren en in balans te brengen (ME/CVS, Long Covid en andere aandoeningen die
-                    dagelijkse pacing vereisen)</span>
+                    pacing quotidien)
             </p>
 
             <div class="cta-container">
 
                 <!-- Bouton principal App -->
                 <a href="https://pacingcount.pages.dev" class="btn btn-primary"
-                    data-goatcounter-click="HOMEPAGE-top-app-click" data-goatcounter-title="HOMEPAGE-top-app-click">
-                    <span data-fr>🚀 Lancer l'application</span>
-                    <span data-en>🚀 Launch App</span>
-                    <span data-nl>🚀 Open de app</span>
+                    data-goatcounter-click="HOMEPAGE-app-btn1-FR" data-goatcounter-title="HOMEPAGE-app-btn1-FR">
+                    🚀 Lancer l'application
                 </a>
 
                 <!-- Consigne d'installation -->
                 <p class="cta-hint">
-                    <span data-fr>Cliquez et suivez les instructions d'installation</span>
-                    <span data-en>Click and follow the installation instructions</span>
-                    <span data-nl>Klik en volg de installatie-instructies</span>
+                    Cliquez et suivez les instructions d'installation
                 </p>
 
                 <!-- Lien FB secondaire sous forme de petit texte cliquable -->
                 <p class="cta-community-link" style="margin-top: 10px; font-size: 0.9em;">
                     <a href="https://www.facebook.com/groups/1478593046580774/" target="_blank"
-                        data-goatcounter-click="HOMEPAGE-top-facebook-click"
-                        data-goatcounter-title="HOMEPAGE-top-facebook-click">
-                        <span data-fr>👥 Groupe Facebook d'utilisateurs·trices</span>
-                        <span data-en>👥 Join the user Facebook group</span>
-                        <span data-nl>👥 Facebook-gebruikersgroep</span>
+                        data-goatcounter-click="HOMEPAGE-Facebook-btn1-FR"
+                        data-goatcounter-title="HOMEPAGE-Facebook-btn1-FR">
+                        👥 Groupe Facebook d'utilisateurs·trices
                     </a>
                 </p>
             </div>
@@ -516,37 +157,23 @@
         <section class="preview">
             <div class="preview-container">
                 <div class="preview-image-wrapper">
-                    <img data-fr src="ScreenshotFR.png" alt="Aperçu de PacingCount (FR)">
-                    <img data-en src="ScreenshotEN.png" alt="PacingCount Overview (EN)">
-                    <img data-nl src="ScreenshotNL.png" alt="Overzicht van PacingCount (NL)">
+                    <img src="/ScreenshotFR.png" alt="Aperçu de PacingCount (FR)">
                 </div>
 
                 <div class="features-wrapper">
                     <h2 class="features-title">
-                        <span data-fr>Simple. Personnalisable. Convivial.</span>
-                        <span data-en>Simple. Customizable. User-friendly.</span>
-                        <span data-nl>Eenvoudig. Aanpasbaar. Gebruiksvriendelijk.</span>
+                        Simple. Personnalisable. Convivial.
                     </h2>
                     <ul class="features-list">
-                        <li data-fr>Presser un seul bouton au changement d'activité</li>
-                        <li data-en>Press a single button when changing activity</li>
-                        <li data-nl>Druk op één knop bij verandering van activiteit</li>
+                        <li>Presser un seul bouton au changement d'activité</li>
 
-                        <li data-fr>Calculs et graphiques automatiques</li>
-                        <li data-en>Automatic calculations and graphs</li>
-                        <li data-nl>Automatische berekeningen en grafieken</li>
+                        <li>Calculs et graphiques automatiques</li>
 
-                        <li data-fr>Fonctionne sur Android et iOS</li>
-                        <li data-en>Works on Android and iOS</li>
-                        <li data-nl>Werkt op Android en iOS</li>
+                        <li>Fonctionne sur Android et iOS</li>
 
-                        <li data-fr>Respect de la vie privée — vos données saisies restent sur votre téléphone</li>
-                        <li data-en>Privacy respecting — your entered data stays on your phone</li>
-                        <li data-nl>Privacy respecteren — uw ingevoerde gegevens blijven op uw telefoon</li>
+                        <li>Respect de la vie privée — vos données saisies restent sur votre téléphone</li>
 
-                        <li data-fr>Gratuit et sans pub</li>
-                        <li data-en>Free and ad-free</li>
-                        <li data-nl>Gratis en reclamevrij</li>
+                        <li>Gratuit et sans pub</li>
                     </ul>
                 </div>
             </div>
@@ -555,54 +182,35 @@
         <!-- Section : Visualisez vos journées et votre évolution -->
         <section class="usage-section">
             <h2>
-                <span data-fr>Visualisez vos journées et votre évolution</span>
-                <span data-en>Visualize your days and your progress</span>
-                <span data-nl>Visualiseer uw dagen en uw evolutie</span>
+                Visualisez vos journées et votre évolution
             </h2>
             <p>
-                <span data-fr><strong>Le pacing</strong> — gérer son énergie pour éviter les surmenages et les crashes —
+                <strong>Le pacing</strong> — gérer son énergie pour éviter les surmenages et les crashes —
                     demande de garder un œil sur le temps passé en activité et en repos. <strong>PacingCount</strong>
                     permet de faire cela de manière légère et efficace, tout en vous donnant des <strong>informations
                         précises
-                        et personnalisables</strong>.</span>
-                <span data-en><strong>Pacing</strong> — managing your energy to avoid overexertion and crashes —
-                    requires keeping an eye on the time spent in activity and rest. <strong>PacingCount</strong> allows
-                    you to do this in a light and effective way, while providing you with <strong>precise and
-                        customizable
-                        information</strong>.</span>
-                <span data-nl><strong>Pacing</strong> — je energie beheren om overbelasting en crashes te voorkomen —
-                    vereist dat je de tijd besteed aan activiteit en rust in de gaten houdt. Met
-                    <strong>PacingCount</strong> doe je dit op een lichte en doeltreffende manier, terwijl het je
-                    <strong>nauwkeurige en aanpasbare informatie</strong> biedt.</span>
+                        et personnalisables</strong>.
             </p>
 
             <div class="graphs-preview">
                 <!-- Version Française -->
-                <img data-fr src="TimelineGraphFR.png" alt="Graphique chronologique">
-                <img data-fr src="DailyGraphFR.png" alt="Graphique quotidien">
+                <img src="/TimelineGraphFR.png" alt="Graphique chronologique">
+                <img src="/DailyGraphFR.png" alt="Graphique quotidien">
 
                 <!-- Version Anglaise -->
-                <img data-en src="TimelineGraphEN.png" alt="Timeline Graph">
-                <img data-en src="DailyGraphEN.png" alt="Daily Graph">
 
                 <!-- Version Néerlandaise -->
-                <img data-nl src="TimelineGraphNL.png" alt="Tijdlijn grafiek">
-                <img data-nl src="DailyGraphNL.png" alt="Dagelijkse grafiek">
             </div>
 
             <!-- Second bouton CTA -->
             <div class="cta-container">
                 <a href="https://pacingcount.pages.dev" class="btn btn-primary"
-                    data-goatcounter-click="HOMEPAGE-launch-app-click"
-                    data-goatcounter-title="HOMEPAGE-launch-app-click">
-                    <span data-fr>🚀 Lancer l'application</span>
-                    <span data-en>🚀 Launch App</span>
-                    <span data-nl>🚀 Open de app</span>
+                    data-goatcounter-click="HOMEPAGE-app-btn2-FR"
+                    data-goatcounter-title="HOMEPAGE-app-btn2-FR">
+                    🚀 Lancer l'application
                 </a>
                 <p class="cta-hint">
-                    <span data-fr>Cliquez et suivez les instructions d'installation</span>
-                    <span data-en>Click and follow the installation instructions</span>
-                    <span data-nl>Klik en volg de installatie-instructies</span>
+                    Cliquez et suivez les instructions d'installation
                 </p>
             </div>
         </section>
@@ -610,84 +218,53 @@
         <!-- Témoignages -->
         <section class="testimonials">
             <h2>
-                <span data-fr>Ce qu'en pensent les utilisateurs·trices</span>
-                <span data-en>What users are saying</span>
-                <span data-nl>Wat gebruikers zeggen</span>
+                Ce qu'en pensent les utilisateurs·trices
             </h2>
             <div class="grid">
 
                 <!-- Commentaire 1 -->
                 <div class="card">
-                    <p data-fr>« Merci pour cette merveilleuse app, je suis vraiment heureux de l'avoir découverte, ça
+                    <p>« Merci pour cette merveilleuse app, je suis vraiment heureux de l'avoir découverte, ça
                         m'aide déjà beaucoup après seulement quelques jours. »</p>
-                    <p data-en>“Thank you for this wonderful app, I'm really happy to have discovered it, it's already
-                        helping me a lot after just a few days.”</p>
-                    <p data-nl>“Bedankt voor deze geweldige app, ik ben echt blij dat ik het ontdekt heb, het helpt me
-                        al veel na slechts een paar dagen.”</p>
                     <div class="author">— Maki M.</div>
                 </div>
 
                 <!-- Commentaire 2 -->
                 <div class="card">
-                    <p data-fr>« Je vois mon médecin bientôt, je pense lui parler de votre appli qui m'aide beaucoup. »
+                    <p>« Je vois mon médecin bientôt, je pense lui parler de votre appli qui m'aide beaucoup. »
                     </p>
-                    <p data-en>“I'm seeing my doctor soon, I think I'll tell them about your app which is helping me a
-                        lot.”</p>
-                    <p data-nl>“Ik zie mijn dokter binnenkort, ik denk dat ik hem over je app ga vertellen die me erg
-                        helpt.”</p>
                     <div class="author">— Fabienne N.</div>
                 </div>
 
                 <!-- Commentaire 3 -->
                 <div class="card">
-                    <p data-fr>« Top, l'appli👍👍👍. Je l'utilise que depuis 3 jours, mais me donne des informations
+                    <p>« Top, l'appli👍👍👍. Je l'utilise que depuis 3 jours, mais me donne des informations
                         précieuses. Grand merci. A mettre entre toutes les mains des malades d'EM. »</p>
-                    <p data-en>“Great app👍👍👍. I've only been using it for 3 days, but it gives me valuable
-                        information. Huge thanks. Should be in the hands of all ME patients.”</p>
-                    <p data-nl>“Top app👍👍👍. Ik gebruik het pas 3 dagen, maar het geeft me waardevolle informatie.
-                        Enorm bedankt. Zou in de handen van alle ME-patiënten moeten zijn.”</p>
                     <div class="author">— Cathie L.</div>
                 </div>
 
                 <!-- Commentaire 4 -->
                 <div class="card">
-                    <p data-fr>« J'utilise l'application maintenant depuis 2 semaines et j'adore la facilité de
+                    <p>« J'utilise l'application maintenant depuis 2 semaines et j'adore la facilité de
                         manipulation, enfin j'arrive à voir mes moments de pacing, repos disons, et peut-être arriverai
                         je à diminuer les MPE grâce à cela. Un énorme Merci pour la création de cette appli, vraiment
                         🙏💙 »</p>
-                    <p data-en>“I've been using the app for 2 weeks now and I love how easy it is to use. I can finally
-                        see my pacing moments, let's say rest, and maybe I'll manage to reduce PEM thanks to this. A
-                        huge Thank You for creating this app, truly 🙏💙”</p>
-                    <p data-nl>“Ik gebruik de app nu 2 weken en ik hou van het gebruiksgemak. Ik kan eindelijk mijn
-                        pacing-momenten zien, rust zeg maar, en misschien lukt het me hierdoor om PEM te verminderen.
-                        Een enorme Dankjewel voor het maken van deze app, echt 🙏💙”</p>
                     <div class="author">— Dorinne D.</div>
                 </div>
 
                 <!-- Commentaire 5 -->
                 <div class="card">
-                    <p data-fr>« Un très grand merci pour la création de cette application...les mises à jour et
+                    <p>« Un très grand merci pour la création de cette application...les mises à jour et
                         améliorations 🙏🙏🙏🙏💝 »</p>
-                    <p data-en>“A huge thank you for creating this app... the updates and improvements 🙏🙏🙏🙏💝”</p>
-                    <p data-nl>“Heel erg bedankt voor het maken van deze app... de updates en verbeteringen 🙏🙏🙏🙏💝”
-                    </p>
                     <div class="author">— K. W.</div>
                 </div>
 
                 <!-- Commentaire 6 -->
                 <div class="card">
-                    <p data-fr>« J’adore ton application, je la trouve vraiment utile. C’est facilitant aussi pour faire
+                    <p>« J’adore ton application, je la trouve vraiment utile. C’est facilitant aussi pour faire
                         le suivi et les graphiques permettent d’avoir un bel aperçu de l’évolution du temps couché.
                         Merci d’avoir développé cette application et de me l’avoir proposée. Je suis certaine que si tu
                         en parles plus largement, d’autres l’apprécieront aussi. »</p>
-                    <p data-en>“I love your app, I find it really useful. It makes tracking easier and the graphs give a
-                        great overview of the evolution of time spent lying down. Thank you for developing this app and
-                        sharing it with me. I'm sure if you talk about it more widely, others will appreciate it too.”
-                    </p>
-                    <p data-nl>“Ik hou van je app, ik vind hem echt nuttig. Het maakt het bijhouden makkelijker en de
-                        grafieken geven een mooi overzicht van de evolutie van de tijd liggend doorgebracht. Bedankt
-                        voor het ontwikkelen van deze app en om het me voor te stellen. Ik ben er zeker van dat als je
-                        er breder over praat, anderen het ook zullen waarderen.”</p>
                     <div class="author">— Martine VS Encephalomyélite myalgique</div>
                 </div>
 
@@ -697,88 +274,43 @@
         <!-- Groupe Facebook / Communauté -->
         <section class="community">
             <h3>
-                <span data-fr>Rejoignez la communauté PacingCount !</span>
-                <span data-en>Join the PacingCount community!</span>
-                <span data-nl>Word lid van de PacingCount-community!</span>
+                Rejoignez la communauté PacingCount !
             </h3>
             <p>
-                <span data-fr>Partage entre utilisateurs·trices, feedback, nouveautés, astuces et modes d'emploi
-                    détaillé sur le groupe Facebook</span>
-                <span data-en>User sharing, feedback, updates, tips, and detailed user guides on the Facebook
-                    group</span>
-                <span data-nl>Gebruikersuitwisseling, feedback, updates, tips en gedetailleerde handleidingen op de
-                    Facebook-groep</span>
+                Partage entre utilisateurs·trices, feedback, nouveautés, astuces et modes d'emploi
+                    détaillé sur le groupe Facebook
             </p>
             <a href="https://www.facebook.com/groups/1478593046580774/" target="_blank" class="btn btn-primary"
-                style="background:#1877f2; color: white;" data-goatcounter-click="HOMEPAGE-facebook-group-click"
-                data-goatcounter-title="HOMEPAGE-facebook-group-click">
-                <span data-fr>👥 Groupe Facebook d'utilisateurs·trices</span>
-                <span data-en>👥 Users Facebook Group</span>
-                <span data-nl>👥 Facebook-gebruikersgroep</span>
+                style="background:#1877f2; color: white;" data-goatcounter-click="HOMEPAGE-Facebook-btn2-FR"
+                data-goatcounter-title="HOMEPAGE-Facebook-btn2-FR">
+                👥 Groupe Facebook d'utilisateurs·trices
             </a>
         </section>
 
                 <!-- Associations partenaires / soutien -->
         <div style="text-align: center; margin: 40px 0 20px; font-size: 1.05rem; color: var(--text-muted);">
-            <p data-fr>PacingCount est recommandé par les associations de patients :<br>
+            <p>PacingCount est recommandé par les associations de patients :<br>
                 <a href="https://millionsmissing.fr/" target="_blank"
-                    style="color: var(--primary); text-decoration: none;">Millions Missing France</a> —
+                style="color: var(--primary); text-decoration: none;">Millions Missing France</a><br>
                 <a href="https://millionsmissingbelgique.com" target="_blank"
-                    style="color: var(--primary); text-decoration: none;">Millions Missing Belgique</a>
-            </p>
-            <p data-en>PacingCount is recommended by patient associations:<br>
-                <a href="https://millionsmissing.fr/" target="_blank"
-                    style="color: var(--primary); text-decoration: none;">Millions Missing France</a> —
-                <a href="https://millionsmissingbelgique.com" target="_blank"
-                    style="color: var(--primary); text-decoration: none;">Millions Missing Belgique</a>
-            </p>
-            <p data-nl>PacingCount wordt aanbevolen door patiëntenverenigingen:<br>
-                <a href="https://millionsmissing.fr/" target="_blank"
-                    style="color: var(--primary); text-decoration: none;">Millions Missing France</a> —
-                <a href="https://millionsmissingbelgique.com" target="_blank"
-                    style="color: var(--primary); text-decoration: none;">Millions Missing Belgique</a>
+                style="color: var(--primary); text-decoration: none;">Millions Missing Belgique</a>
             </p>
         </div>
     </main>
 
-    <!-- Footer discret -->
+    <!-- SITE:FOOTER:BEGIN (texte dans la langue de la page) -->
     <footer>
         <p style="color: var(--text-muted);">
-            <span data-fr>PacingCount est un outil informatif, pas un dispositif médical : il ne remplace pas un avis médical.<br>
-                <a href="https://raw.githubusercontent.com/No-w-ay/PacingCount/main/legal.txt" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Conditions d'utilisation, politique de confidentialité</a> et <a href="https://raw.githubusercontent.com/No-w-ay/PacingCount/main/LICENSE" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">licence</a> de l'application.</span>
-            <span data-en>PacingCount is an informational tool, not a medical device: it does not replace medical advice.<br>
-                <a href="https://raw.githubusercontent.com/No-w-ay/PacingCount/main/legal.txt" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Terms of use, privacy policy</a> and <a href="https://raw.githubusercontent.com/No-w-ay/PacingCount/main/LICENSE" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">license</a> of the application.</span>
-            <span data-nl>PacingCount is een informatief hulpmiddel, geen medisch hulpmiddel: het vervangt geen medisch advies.<br>
-                <a href="https://raw.githubusercontent.com/No-w-ay/PacingCount/main/legal.txt" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Gebruiksvoorwaarden, privacybeleid</a> en <a href="https://raw.githubusercontent.com/No-w-ay/PacingCount/main/LICENSE" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">licentie</a> van de applicatie.</span>
+            PacingCount est un outil informatif, pas un dispositif médical : il ne remplace pas un avis médical.<br>
+                <a href="https://raw.githubusercontent.com/No-w-ay/PacingCount/main/legal.txt" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Conditions d'utilisation, politique de confidentialité</a> et <a href="https://raw.githubusercontent.com/No-w-ay/PacingCount/main/LICENSE" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">licence</a> de l'application.
         </p>
         <p style="margin-top: 16px;">
-            <span data-fr>Ce site utilise GoatCounter (statistiques de visites et de clics, sans cookie).</span>
-            <span data-en>This site uses GoatCounter (visit and click statistics, no cookies).</span>
-            <span data-nl>Deze site gebruikt GoatCounter (statistieken over bezoeken en klikken, zonder cookies).</span><br>
+            Ce site utilise GoatCounter (statistiques de visites et de clics, sans cookie).
+<br>
             PacingCount &copy; No-w-ay 2026
         </p>
     </footer>
-
-    <script>
-        function getInitialLanguage() {
-            const savedLang = localStorage.getItem('pacingcount_lang');
-            if (savedLang) return savedLang;
-
-            const userLang = navigator.language || navigator.userLanguage;
-            if (userLang.startsWith('nl')) return 'nl';
-            if (userLang.startsWith('en')) return 'en';
-            return 'fr';
-        }
-
-        function changeLanguage(lang) {
-            document.documentElement.setAttribute('lang', lang);
-            document.getElementById('langSelect').value = lang;
-            localStorage.setItem('pacingcount_lang', lang);
-        }
-
-        const currentLang = getInitialLanguage();
-        changeLanguage(currentLang);
-    </script>
+    <!-- SITE:FOOTER:END -->
 </body>
 
 </html>

@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://home.pacingcount.pages.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://home.pacingcount.pages.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://home.pacingcount.pages.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://home.pacingcount.pages.dev/nl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://home.pacingcount.pages.dev/en/"/>
+  </url>
+  <url>
+    <loc>https://home.pacingcount.pages.dev/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://home.pacingcount.pages.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://home.pacingcount.pages.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://home.pacingcount.pages.dev/nl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://home.pacingcount.pages.dev/en/"/>
+  </url>
+  <url>
+    <loc>https://home.pacingcount.pages.dev/nl/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://home.pacingcount.pages.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://home.pacingcount.pages.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://home.pacingcount.pages.dev/nl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://home.pacingcount.pages.dev/en/"/>
   </url>
 </urlset>

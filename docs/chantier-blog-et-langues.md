@@ -6,7 +6,7 @@ Note de travail (le dépôt est public : rien de personnel ici). Elle fixe les d
 - 2026-12-15 : cadrage du blog. Une « passe A » (navigation et index du blog sur l'ancienne structure) a été préparée mais **jamais appliquée** : elle est abandonnée (voir « Pistes écartées »).
 - 2026-12-27 : cadrage élargi : landing traduite en trois pages dès maintenant, en-tête révisé, mode d'emploi, SEO propre à chaque langue. Décisions ci-dessous validées. Aucun code du site écrit.
 - 2026-12-31 : décisions complémentaires (titres, événements GoatCounter par langue, ancres du mode d'emploi, ordre des passes : mode d'emploi avant blog, onglet Blog seulement avec le premier article). Toujours aucun code du site écrit.
-- Prochaine étape : passe 1.
+- 2026-12-31 : passe 1 préparée (patch d'accueil en trois langues). Après application : test sur appareil et sur l'URL de prévisualisation, puis publication. Prochaine étape ensuite : passe 2 (mode d'emploi).
 
 ## Objectif
 Faire de la landing un petit site : trois onglets (Accueil, Mode d'emploi, Blog) avant le choix de langue, en trois langues réelles (une URL par langue), sans changer l'URL actuelle `/`. Les onglets apparaissent au fur et à mesure : Mode d'emploi avec la passe 2, Blog avec le premier article.
@@ -40,7 +40,7 @@ Le chantier langues était d'abord reporté. Il est avancé :
 | Habillage d'un article | Navigation, dates (en toutes lettres, avec `<time datetime>`), « ← Blog » et pied de page sont écrits dans la langue de l'article, directement dans son HTML. Une traduction est une copie avec ces textes dans l'autre langue |
 | Sélecteur sur un article | Masqué quand il n'y a pas de traduction ; sinon une ligne « Cet article existe aussi en : EN ». Il mène à la traduction, il ne change jamais la langue sur place |
 | Titre de la page d'accueil | Le titre actuel (EN) reste identique ; les titres FR et NL en sont des traductions. « Official Website / Site officiel » est conservé (validé le 2026-12-31 : clarté et confiance dans les résultats de recherche) |
-| Statistiques (GoatCounter) | Événements du site suffixés par la langue dans les trois langues (`-fr`, `-en`, `-nl`) ; noms des clics renommés (voir « Pièges techniques », n° 2). Événements de l'application inchangés |
+| Statistiques (GoatCounter) | Événements du site suffixés par la langue **en majuscules** dans les trois langues (`-FR`, `-EN`, `-NL`) ; noms des clics renommés (voir « Pièges techniques », n° 2). Événements de l'application inchangés |
 | Associations | Une par ligne, sans tiret ; noms non traduits, dans les trois langues |
 | Ordre des passes | 1 : accueil en trois langues ; 2 : mode d'emploi ; 3 : blog (validé le 2026-12-31) |
 | Interactions | Pas de commentaires ni de formulaires ; les échanges restent sur le groupe Facebook |
@@ -167,14 +167,14 @@ Titres des pages du mode d'emploi (proposition, à valider à la passe 2), même
 1. **Chemins absolus** (`/icon-192.png`, `/site.css`) dès qu'une page est dans un sous-dossier. Pour tester en local, servir la racine du dépôt avec un petit serveur (par exemple `python -m http.server`) : l'ouverture directe du fichier ne trouve plus les ressources.
 2. **GoatCounter** : `window.goatcounter` est défini en ligne dans chaque page : un chemin par page. **Décision du 2026-12-31 : les trois langues sont suffixées** (aucune ne garde l'ancien nom : il agrège toutes les langues, le garder pour le français ferait croire à une baisse). Pas de nouveau script ni hôte tiers ; tout nouveau service impose de mettre à jour la mention du pied de page.
 
-   | Ancien nom (toutes langues, historique) | Nouveau nom (`<l>` = `fr`, `en`, `nl`) | Emplacement |
+   | Ancien nom (toutes langues, historique) | Nouveau nom (`<L>` = `FR`, `EN`, `NL`) | Emplacement |
    |---|---|---|
-   | `HOMEPAGE-load` | `HOMEPAGE-load-<l>` | chargement de l'accueil |
-   | `HOMEPAGE-top-app-click` | `HOMEPAGE-app-click-1-<l>` | 1er bouton « Lancer l'application » |
-   | `HOMEPAGE-top-facebook-click` | `HOMEPAGE-facebook-click-1-<l>` | lien Facebook sous ce bouton |
-   | `HOMEPAGE-launch-app-click` | `HOMEPAGE-app-click-2-<l>` | 2ᵉ bouton, milieu de page |
-   | `HOMEPAGE-facebook-group-click` | `HOMEPAGE-facebook-click-2-<l>` | bouton de la section communauté |
-   | (nouveau, passe 2) | `GUIDE-load-<l>` | chargement du mode d'emploi |
+   | `HOMEPAGE-load` | `HOMEPAGE-load-<L>` | chargement de l'accueil |
+   | `HOMEPAGE-top-app-click` | `HOMEPAGE-app-btn1-<L>` | 1er bouton « Lancer l'application » |
+   | `HOMEPAGE-top-facebook-click` | `HOMEPAGE-Facebook-btn1-<L>` | lien Facebook sous ce bouton |
+   | `HOMEPAGE-launch-app-click` | `HOMEPAGE-app-btn2-<L>` | 2ᵉ bouton, milieu de page |
+   | `HOMEPAGE-facebook-group-click` | `HOMEPAGE-Facebook-btn2-<L>` | bouton de la section communauté |
+   | (nouveau, passe 2) | `GUIDE-load-<L>` | chargement du mode d'emploi |
 
    Le titre GoatCounter (`data-goatcounter-title`) reprend le nom de l'événement. Pas d'autre événement nouveau (pas de comptage de la bannière ni du changement de langue). **Les événements de l'application ne changent pas.** Noter dans `maintenance-landing.md` la date de bascule : les anciens noms s'arrêtent à ce jour.
 3. **En-tête et pied de page dupliqués** dans chaque page : délimités par des commentaires-marqueurs identiques partout, pour pouvoir les remplacer en masse. Un petit script local de synchronisation est possible ; à décider à la passe 2.
@@ -189,6 +189,7 @@ Titres des pages du mode d'emploi (proposition, à valider à la passe 2), même
 12. **Fins de ligne** : `index.html` est en CRLF, les fichiers de `docs/` en LF. Les patchs conservent le CRLF d'`index.html` ; les nouveaux fichiers sont en LF. Les commandes d'application utilisent `--ignore-whitespace`.
 13. **Poids des images** : les captures EN et NL (environ 0,9 Mo) pèsent le double de la capture FR (environ 0,4 Mo) (mesuré le 2026-12-27). Compression à étudier séparément ; non décidé.
 14. **Sélecteur sans JavaScript** : un `<select>` ne navigue pas sans script ; d'où les liens de repli dans `<noscript>`.
+15. **Mémorisation de la langue** : l'ancien site écrivait la clé `pacingcount_lang` pour **tous** les visiteurs (langue détectée, pas un choix). Elle n'est donc pas réutilisable : le choix explicite est dans `pacingcount_lang_choice`, le refus de la bannière dans `pacingcount_lang_banner_dismissed`. `site.js` supprime l'ancienne clé. Le retour arrière du navigateur peut restaurer une mauvaise valeur dans le `<select>` : `site.js` la resynchronise (`pageshow`).
 
 ## Passes
 Chaque passe est livrée en un fichier patch vérifié par `git apply --check` sur une copie propre de `home`. Pas de numéro de version sur cette branche. Après chaque passe : captures de rendu (320, 360, 768 et 1280 px), vérification des trois langues, test sur appareil par le développeur (Windows, Android Chrome) sur l'URL de prévisualisation.
