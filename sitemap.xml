@@ -21,4 +21,16 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://home.pacingcount.pages.dev/nl/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://home.pacingcount.pages.dev/en/"/>
   </url>
+  <url>
+    <loc>https://home.pacingcount.pages.dev/guide/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://home.pacingcount.pages.dev/en/guide/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://home.pacingcount.pages.dev/nl/guide/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
 </urlset>
