@@ -85,7 +85,7 @@ Le chantier langues était d'abord reporté. Il est avancé :
 - Un lien vers une ancre disparue ouvre quand même la page ; une page supprimée donnerait une 404.
 
 **Règles de rédaction**
-- Chaque section : un à deux écrans au plus, une phrase « En bref », compréhensible seule (pas de « voir plus haut »), « ↑ Sommaire » à la fin. Sommaire en haut de page.
+- Chaque section : courte (mesuré le 2027-01-01 sur un téléphone de 390 × 800 px : de 0,7 à 2,4 écrans), compréhensible seule (pas de « voir plus haut »), « ↑ Sommaire » à la fin. Sommaire en haut de page, qui porte le titre de la page. Pas de phrase « En bref » (supprimée le 2027-01-01 : les sections sont déjà courtes).
 - La section visée par un lien (`#id`) est mise en évidence (CSS `:target`) et s'arrête sous l'en-tête (décalage de défilement). Les sections restent visibles : pas d'accordéon fermé par défaut (contenu absent de la recherche dans la page et peu accessible).
 - Chaque page indique la version de l'application concernée et sa date de mise à jour (l'application évolue vite en bêta). Peu de captures : elles existent en trois langues et vieillissent vite.
 
@@ -100,21 +100,22 @@ Le chantier langues était d'abord reporté. Il est avancé :
 
 | Identifiant | Section (FR) | Statut |
 |---|---|---|
-| `install` | Démarrer et installer | validé |
+| `about` | But de l'application (ajouté le 2027-01-01 en scindant la 1re section) | validé |
+| `install` | Installation | validé |
 | `track` | Mesurer au quotidien | validé |
 | `fix-mistakes` | En cas d'oubli ou d'erreur (sous-section de `track`) | validé |
 | `period-types` | Choisir ses types de périodes | validé |
 | `profiles` | Profils prédéfinis (sous-section de `period-types`) | validé |
-| `results` | Lire ses résultats et leur évolution | validé |
+| `results` | Visualiser ses résultats et leur évolution | validé |
 | `custom-details` | Personnaliser les détails chiffrés (sous-section de `results`) | validé |
 | `long-term-graph` | Graphique d'évolution à long terme (sous-section de `results`) | validé |
 | `daily-notes` | Notes et événements de la journée | validé |
 | `alerts` | Alertes de périodes | validé |
 | `backup-restore` | Sauvegarder et restaurer | validé |
-| `faq` | Questions fréquentes | validé |
+| `faq` | Questions fréquentes (FAQ) | validé |
 | `community` | Groupe des utilisateurs·trices | validé |
 
-Le brouillon utilise des ancres françaises (`#sauvegarder-et-restaurer`) : elles sont remplacées par ces identifiants. Les liens vers le site y deviennent relatifs et propres à chaque langue. Les libellés de boutons cités en EN et NL reprennent ceux de l'application (`translations.js`).
+**Depuis le 2027-01-01, les pages HTML du guide sont la référence** (le brouillon tenu hors dépôt n'est plus mis à jour ; les traductions partent du HTML). Le brouillon utilisait des ancres françaises (`#sauvegarder-et-restaurer`) : elles sont remplacées par ces identifiants. Les liens vers le site y deviennent relatifs et propres à chaque langue. Les libellés de boutons cités en EN et NL reprennent ceux de l'application (`translations.js`).
 
 **Traductions** : un glossaire (`docs/glossaire.md`) fixe les termes (pacing, crash, MPE/PEM, EM/SFC ↔ ME/CFS ↔ ME/CVS, Covid long ↔ Long COVID…). Le contrôle vérifie que les trois versions ont les mêmes identifiants de sections (à faire à la livraison des traductions). En attendant, EN et NL sont des pages d'attente (voir le tableau des décisions).
 
@@ -197,7 +198,8 @@ Titres des pages du mode d'emploi (proposition, à valider à la passe 2), même
 14. **Sélecteur sans JavaScript** : un `<select>` ne navigue pas sans script ; d'où les liens de repli dans `<noscript>`.
 15. **Mémorisation de la langue** : l'ancien site écrivait la clé `pacingcount_lang` pour **tous** les visiteurs (langue détectée, pas un choix). Elle n'est donc pas réutilisable : le choix explicite est dans `pacingcount_lang_choice`, le refus de la bannière dans `pacingcount_lang_banner_dismissed`. `site.js` supprime l'ancienne clé. Le retour arrière du navigateur peut restaurer une mauvaise valeur dans le `<select>` : `site.js` la resynchronise (`pageshow`).
 16. **Publication** : `home.pacingcount.pages.dev` est l'alias public de cette branche. Un push sur `home` publie immédiatement. Les pages d'attente EN et NL ne doivent pas y aller sans leurs traductions : tester en local, ou pousser sur une autre branche de travail (adresse de prévisualisation séparée).
-17. **Version du mode d'emploi** : la ligne « version de l'application décrite » se met à jour à la main, avec la date, à chaque changement du guide (version lue sur `main`).
+17. **Version du mode d'emploi** : la ligne « version de l'application décrite » (en bas du guide) se met à jour à la main, avec la date, à chaque changement du guide (version lue sur `main`).
+18. **Pied de page** : marges latérales de 20 px (le texte touchait les bords sur mobile) ; l'année du droit d'auteur (« 2026–2027 ») est dans les six pages : à mettre à jour chaque année.
 
 ## Passes
 Chaque passe est livrée en un fichier patch vérifié par `git apply --check` sur une copie propre de `home`. Pas de numéro de version sur cette branche. Après chaque passe : captures de rendu (320, 360, 768 et 1280 px), vérification des trois langues, test sur appareil par le développeur (Windows, Android Chrome) sur l'URL de prévisualisation.
@@ -213,7 +215,7 @@ Chaque passe est livrée en un fichier patch vérifié par `git apply --check` s
 - Vérifications prévues : textes identiques à l'original, rendu avant/après, `hreflang` réciproques, 320 à 1280 px, console, poids des images par page mesuré, test sur appareil.
 
 ### Passe 2 : mode d'emploi
-- Pages `guide/` : français complet à partir du brouillon (sections, « En bref » rédigés à relire, « ↑ Sommaire », version de l'application décrite lue sur `main` et date, ancres du contrat, surlignage `:target`), pages d'attente EN et NL, titres et balises SEO, `GUIDE-load-<L>`. Feuille de style propre : `guide.css`.
+- Pages `guide/` : français complet à partir du brouillon (10 sections, « ↑ Sommaire », ancres du contrat, surlignage `:target`, version de l'application décrite lue sur `main` et date **en bas de page**, avant le pied de page ; la phrase « outil informatif, pas un dispositif médical » n'est pas répétée : elle est dans le pied de page ; l'Installation propose un vrai bouton « Lancer l'application » et une procédure manuelle Android et iOS, libellés à vérifier sur appareil), pages d'attente EN et NL, titres et balises SEO, `GUIDE-load-<L>`. Feuille de style propre : `guide.css`.
 - Barre d'onglets de l'option A sur toutes les pages (Accueil, Mode d'emploi) ; les options du sélecteur et les liens de repli mènent à la page équivalente (accueil ↔ accueil, guide ↔ guide).
 - Bannière : règle de langue révisée et habillage définitif (voir le tableau des décisions).
 - À faire avant publication : traductions EN et NL (glossaire `docs/glossaire.md`), contrôle des identifiants identiques, entrées du mode d'emploi dans `sitemap.xml` avec `hreflang`.

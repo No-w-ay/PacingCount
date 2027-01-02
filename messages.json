@@ -1,0 +1,136 @@
+{
+  "_comment": "messages.json — PacingCount. Ordre = priorité d'affichage (premier éligible affiché). Un seul message par lancement. Pour désactiver un message sans l'effacer, mettre validUntil dans le passé.",
+  "messages": [
+    {
+      "type": "update",
+      "id": "update-0.9.31-beta.9",
+      "_comment": "Kill switch — à activer si version critique à bloquer. blockAfter dans le passé = bloquant immédiatement. Correction de bugs et petites améliorations\n\n",
+      "maxVersion": "",
+      "validFrom": "2026-05-13",
+      "validUntil": "",
+      "blockAfter": "",
+      "title": {
+        "fr": "Mise à jour disponible",
+        "en": "Update available",
+        "nl": "Update beschikbaar"
+      },
+      "body": {
+        "fr": "NOUVEAUTÉS :\n\n0.9.31-beta.9\n- Page d'aide : bouton (i) en haut à gauche des onglets Mesure et Réglages\n- Sauvegardes améliorées :\n\u00a0\u00a0\u00a0◦ Rappel de sauvegarde (proposé par défaut tous les 7 jours, réglable dans l'onglet Réglages)\n\u00a0\u00a0\u00a0◦ Bouton « Partager » : envoie le fichier de sauvegarde par e-mail, cloud, messagerie… (une copie hors de l'appareil, utile en cas de perte ou de panne)\n\n0.9.30-beta.28\n- Amélioration des alertes de périodes :\n\u00a0\u00a0\u00a0◦ une alerte peut maintenant porter sur un cumul de périodes\n\u00a0\u00a0\u00a0◦ Alertes plus fiables grâce au nouveau mode \"Réveil serveur autorisé\", à choisir dans le cadre \"Mode des alertes\" (onglet Réglages), qui indique aussi si la configuration des alertes est fonctionnelle.\n- Cadre légal de l'application complété (voir \"À propos\" dans l'onglet Réglages).",
+        "en": "WHAT'S NEW:\n\n0.9.31-beta.9\n- Help page: (i) button at the top left of the Measure and Settings tabs\n- Improved backups:\n\u00a0\u00a0\u00a0◦ Backup reminder (offered every 7 days by default, adjustable in the Settings tab)\n\u00a0\u00a0\u00a0◦ \"Share\" button: sends the backup file by e-mail, cloud, messaging… (a copy outside the device, useful in case of loss or breakdown)\n\n0.9.30-beta.28\n- Improved period alerts:\n\u00a0\u00a0\u00a0◦ an alert can now cover the total of several periods\n\u00a0\u00a0\u00a0◦ More reliable alerts thanks to the new \"Server wake-up allowed\" mode, to be chosen in the \"Alert mode\" box (Settings tab), which also shows whether the alert setup is working.\n- Legal framework of the app completed (see \"About\" in the Settings tab).",
+        "nl": "NIEUW:\n\n0.9.31-beta.9\n- Helppagina: knop (i) linksboven in de tabbladen Meting en Instellingen\n- Verbeterde back-ups:\n\u00a0\u00a0\u00a0◦ Back-uprappel (standaard om de 7 dagen voorgesteld, aanpasbaar in het tabblad Instellingen)\n\u00a0\u00a0\u00a0◦ Knop \"Delen\": stuurt het back-upbestand via e-mail, cloud, berichten… (een kopie buiten het toestel, nuttig bij verlies of defect)\n\n0.9.30-beta.28\n- Verbeterde periodealerts:\n\u00a0\u00a0\u00a0◦ een alert kan nu over het totaal van meerdere periodes gaan\n\u00a0\u00a0\u00a0◦ Betrouwbaardere alerts dankzij de nieuwe modus \"Wekken via server toegestaan\", te kiezen in het kader \"Alertmodus\" (tabblad Instellingen), dat ook aangeeft of de alertconfiguratie werkt.\n- Juridisch kader van de app aangevuld (zie \"Over\" in het tabblad Instellingen)."
+      }
+    },
+    {
+      "type": "info",
+      "id": "info-update-nudge-1",
+      "_comment": "Étape 1/3 pour les anciennes versions (<= beta.41) : Réglages > Vérifier mise à jour. Étape 2 : fermer l'app. Étape 3 : redémarrer le téléphone. Ne jamais réutiliser cet id.",
+      "maxVersion": "0.9.29-beta.41",
+      "validFrom": "2026-11-19",
+      "validUntil": "2026-12-31",
+      "title": {
+        "fr": "Mise à jour conseillée 🔄",
+        "en": "Update recommended 🔄",
+        "nl": "Update aanbevolen 🔄"
+      },
+      "body": {
+        "fr": "Vous utilisez une version un peu ancienne de PacingCount.\n\nUne version plus récente est disponible, avec des correctifs et des fonctionnalités plus complètes. Pour l’obtenir :\n\n- Ouvrez l’onglet Réglages\n- Dans la section « À propos », appuyez sur « Vérifier mise à jour »\n\nL’application continue de fonctionner normalement, mais nous vous conseillons d’effectuer cette mise à jour maintenant.\n\nBelle journée !",
+        "en": "You are using a slightly older version of PacingCount.\n\nA newer version is available, with fixes and more complete features. To get it:\n\n- Open the Settings tab\n- In the “About” section, tap “Check for updates”\n\nThe app keeps working normally, but we recommend updating now.\n\nHave a lovely day!",
+        "nl": "Je gebruikt een wat oudere versie van PacingCount.\n\nEr is een nieuwere versie beschikbaar, met bugfixes en uitgebreidere functies. Om die te krijgen:\n\n- Open het tabblad Instellingen\n- Tik in de sectie “Over” op “Controleren op updates”\n\nDe app blijft gewoon werken, maar we raden je aan om nu te updaten.\n\nFijne dag nog!"
+      },
+      "button": {
+        "fr": "J’ai compris",
+        "en": "Got it",
+        "nl": "Begrepen"
+      }
+    },
+    {
+      "type": "info",
+      "id": "info-update-nudge-2",
+      "_comment": "Étape 1/3 pour les anciennes versions (<= beta.41) : Réglages > Vérifier mise à jour. Étape 2 : fermer l'app. Étape 3 : redémarrer le téléphone. Ne jamais réutiliser cet id.",
+      "maxVersion": "0.9.29-beta.41",
+      "validFrom": "2026-11-19",
+      "validUntil": "2027-01-31",
+      "title": {
+        "fr": "Mise à jour conseillée 🔄",
+        "en": "Update recommended 🔄",
+        "nl": "Update aanbevolen 🔄"
+      },
+      "body": {
+        "fr": "SI LA PROCÉDURE DE MISE À JOUR EST BLOQUÉE, IL PEUT ÊTRE UTILE DE REDÉMARRER L’APPAREIL APRÈS S’ÊTRE ASSURÉ QU’IL A ACCÈS À INTERNET\n\nVous utilisez une version un peu ancienne de PacingCount.\n\nUne version plus récente est disponible, avec des correctifs et des fonctionnalités plus complètes. Pour l’obtenir :\n\n- Ouvrez l’onglet Réglages\n- Dans la section « À propos », appuyez sur « Vérifier mise à jour »\n\nL’application continue de fonctionner normalement, mais nous vous conseillons d’effectuer cette mise à jour maintenant.\n\nBelle journée !",
+        "en": "IF THE UPDATE PROCESS IS STUCK, IT MAY HELP TO RESTART YOUR DEVICE AFTER MAKING SURE IT HAS INTERNET ACCESS\n\nYou are using a slightly older version of PacingCount.\n\nA newer version is available, with fixes and more complete features. To get it:\n\n- Open the Settings tab\n- In the “About” section, tap “Check for updates”\n\nThe app keeps working normally, but we recommend updating now.\n\nHave a lovely day!",
+        "nl": "ALS DE UPDATE VASTLOOPT, KAN HET HELPEN OM JE TOESTEL OPNIEUW OP TE STARTEN, NADAT JE HEBT GECONTROLEERD DAT HET TOEGANG TOT INTERNET HEEFT\n\nJe gebruikt een wat oudere versie van PacingCount.\n\nEr is een nieuwere versie beschikbaar, met bugfixes en uitgebreidere functies. Om die te krijgen:\n\n- Open het tabblad Instellingen\n- Tik in de sectie “Over” op “Controleren op updates”\n\nDe app blijft gewoon werken, maar we raden je aan om nu te updaten.\n\nFijne dag nog!"
+      },
+      "button": {
+        "fr": "J’ai compris",
+        "en": "Got it",
+        "nl": "Begrepen"
+      }
+    },
+    {
+      "type": "welcome",
+      "id": "welcome-v1",
+      "_comment": "Message de bienvenue — affiché une seule fois au premier lancement. Ne jamais réutiliser cet id.",
+      "validFrom": "2026-05-13",
+      "validUntil": "",
+      "title": {
+        "fr": "Bienvenue dans PacingCount 👋",
+        "en": "Welcome to PacingCount 👋",
+        "nl": "Welkom bij PacingCount 👋"
+      },
+      "body": {
+        "fr": "PacingCount t'aide à suivre tes périodes d'activité et de repos.\n\nA chaque changement d'activité, appuie sur le bouton correspondant. Le reste se fait tout seul !\n\nPlus d'info dans la section \"A propos\" de l'app. En continuant, tu acceptes cette utilisation.",
+        "en": "PacingCount helps you track your activity and rest periods.\n\nEvery time you switch activity, press the corresponding button. The rest happens automatically!\n\nMore info in the \"About\" section of the app. By continuing, you accept this use.",
+        "nl": "PacingCount helpt je om je activiteits- en rustperiodes bij te houden.\n\nDruk bij elke verandering van activiteit op de bijbehorende knop. de rest gaat vanzelf!\n\nMeer info in de \"Over\"-sectie van de app. Door verder te gaan, ga je akkoord met dit gebruik."
+      },
+      "button": {
+        "fr": "C'est parti !",
+        "en": "Let's go!",
+        "nl": "Aan de slag!"
+      }
+    },
+    {
+      "type": "welcome",
+      "id": "welcome-v2",
+      "_comment": "Bienvenue + acceptation des conditions d'utilisation (legal.txt). INACTIF : validUntil est dans le passé. Pour l'ACTIVER : vider validUntil (\"\") ET mettre validUntil de welcome-v1 à une date passée (sinon les nouveaux utilisateurs verraient les deux messages, un par lancement). À publier seulement après la version de l'app qui contient le lien dans À propos. Affiché une seule fois à tous (anciens et nouveaux). Ne jamais réutiliser cet id.",
+      "validFrom": "2026-12-02",
+      "validUntil": "2026-12-01",
+      "title": {
+        "fr": "Bienvenue dans PacingCount 👋",
+        "en": "Welcome to PacingCount 👋",
+        "nl": "Welkom bij PacingCount 👋"
+      },
+      "body": {
+        "fr": "DÉMARRAGE RAPIDE :\nPacingCount vous aide à suivre vos périodes d'activité et de repos.\nÀ chaque changement d'activité, appuyez sur le bouton correspondant. Le reste se fait tout seul !\n\nFONCTIONNALITÉS INCONTOURNABLES :\n== Onglet Mesure ==\n- Enregistrement des périodes\n- Saisie de notes et événements journaliers (via 📝)\n== Onglet Historique ==\n- Visualisation et modification des périodes enregistrées\n- Sauvegarde des données (Export)\n== Onglet Résultats ==\n- Visualisation des totaux journaliers et hebdomadaires\n- Graphique d'évolution à long terme (via 📈)\n== Onglet Réglages ==\n- Personnalisation des boutons de périodes\n- Configuration des alertes de périodes\n\nCONDITIONS D'UTILISATION ET CONFIDENTIALITÉ :\nVos données saisies restent sur votre appareil ; seules des informations techniques et de fonctionnement (statistiques d'utilisation anonymisées, alertes avec serveur si vous les choisissez, etc.) sont échangées. Voir la section « À propos » (onglet Réglages) pour les textes complets.\n\nEn continuant, vous acceptez les conditions d'utilisation.",
+        "en": "QUICK START:\nPacingCount helps you track your activity and rest periods.\nEvery time you switch activity, press the corresponding button. The rest happens automatically!\n\nKEY FEATURES:\n== Measure tab ==\n- Recording of periods\n- Daily notes and events (via 📝)\n== History tab ==\n- View and edit recorded periods\n- Data backup (Export)\n== Results tab ==\n- Daily and weekly totals\n- Long-term evolution graph (via 📈)\n== Settings tab ==\n- Customization of period buttons\n- Period alert settings\n\nTERMS OF USE AND PRIVACY:\nThe data you enter stays on your device; only technical and operational information (anonymized usage statistics, server alerts if you choose them, etc.) is exchanged. See the “About” section (Settings tab) for the full texts.\n\nBy continuing, you accept the terms of use.",
+        "nl": "SNEL STARTEN:\nPacingCount helpt je om je activiteits- en rustperiodes bij te houden.\nDruk bij elke verandering van activiteit op de bijbehorende knop. De rest gaat vanzelf!\n\nBELANGRIJKSTE FUNCTIES:\n== Tabblad Meting ==\n- Perioden registreren\n- Dagelijkse notities en gebeurtenissen invoeren (via 📝)\n== Tabblad Historiek ==\n- Geregistreerde perioden bekijken en wijzigen\n- Gegevens back-uppen (Export)\n== Tabblad Resultaten ==\n- Dagelijkse en wekelijkse totalen bekijken\n- Evolutiegrafiek op lange termijn (via 📈)\n== Tabblad Instellingen ==\n- Periodeknoppen aanpassen\n- Periode-alerts instellen\n\nGEBRUIKSVOORWAARDEN EN PRIVACY:\nDe gegevens die je invoert blijven op je toestel; alleen technische en operationele informatie (geanonimiseerde gebruiksstatistieken, serveralerts als je die kiest, enz.) wordt uitgewisseld. Zie de sectie “Over” (tabblad Instellingen) voor de volledige teksten.\n\nDoor verder te gaan, ga je akkoord met de gebruiksvoorwaarden."
+      },
+      "button": {
+        "fr": "J'ai compris",
+        "en": "I understand",
+        "nl": "Ik begrijp het"
+      }
+    },
+    {
+      "type": "info",
+      "id": "info-export-tip-v1",
+      "_comment": "Astuce export — affiché une seule fois, pendant la période de validité.",
+      "validFrom": "2026-05-01",
+      "validUntil": "2026-05-01",
+      "title": {
+        "fr": "💡 Le saviez-vous ?",
+        "en": "💡 Did you know?",
+        "nl": "💡 Wist u dat?"
+      },
+      "body": {
+        "fr": "Vous pouvez exporter vos données en format .csv (compatible tableur) depuis l'onglet Historique, pour les sauvegarder, les importer ultérieurement dans l'app, ou les partager avec des tiers.",
+        "en": "You can export your data in .csv format (spreadsheet-compatible) from the History tab, to save it, re-import it into the app later, or share it with others.",
+        "nl": "U kunt uw gegevens exporteren in .csv-formaat (compatibel met spreadsheets) via het tabblad Historiek, om ze op te slaan, later opnieuw in de app te importeren, of te delen met anderen."
+      },
+      "button": {
+        "fr": "J'ai compris",
+        "en": "Got it",
+        "nl": "Begrepen"
+      }
+    }
+  ]
+}

@@ -81,27 +81,24 @@
     <!-- SITE:HEADER:END -->
 
     <main class="container guide">
-        <h1>PacingCount : mode d’emploi</h1>
-        <p class="guide-meta">Version de l’application décrite : <span class="nowrap">0.9.31-beta.9</span> · Mis à jour le <time datetime="2027-01-01">1er janvier 2027</time></p>
-
-        <nav class="toc" id="toc" aria-labelledby="toc-title">
-            <h2 id="toc-title">Sommaire</h2>
+        <nav class="toc" id="toc" aria-label="Sommaire">
+            <h1>PacingCount&nbsp;: Mode&nbsp;d’emploi</h1>
             <ol>
-            <li><a href="#install">Démarrer et installer</a></li>
+            <li><a href="#about">But de l’application</a></li>
+            <li><a href="#install">Installation</a></li>
             <li><a href="#track">Mesurer au quotidien</a></li>
             <li><a href="#period-types">Choisir ses types de périodes</a></li>
-            <li><a href="#results">Lire ses résultats et leur évolution</a></li>
+            <li><a href="#results">Visualiser ses résultats et leur évolution</a></li>
             <li><a href="#daily-notes">Notes et événements de la journée</a></li>
             <li><a href="#alerts">Alertes de périodes</a></li>
             <li><a href="#backup-restore">Sauvegarder et restaurer</a></li>
-            <li><a href="#faq">Questions fréquentes</a></li>
+            <li><a href="#faq">Questions fréquentes (FAQ)</a></li>
             <li><a href="#community">Groupe des utilisateurs·trices</a></li>
             </ol>
         </nav>
 
-        <section id="install" class="guide-section">
-            <h2>Démarrer et installer</h2>
-            <p class="en-bref"><strong>En bref :</strong> Installez l’application depuis la page d’accueil du site, puis suivez les instructions à l’écran.</p>
+        <section id="about" class="guide-section">
+            <h2>But de l’application</h2>
             <p>PacingCount est une application légère conçue pour vous aider à enregistrer, visualiser et équilibrer vos temps d’activité et de repos (EM/SFC, Covid Long et autres conditions requérant un pacing quotidien).</p>
             <p>Son objectif principal est d’offrir un outil simple pour :</p>
             <ul>
@@ -109,17 +106,31 @@
                 <li>visualiser la répartition de son temps, pour mieux respecter son enveloppe d’énergie et aider à prévenir les malaises post-effort ;</li>
                 <li>objectiver et visualiser ses évolutions à long terme.</li>
             </ul>
-            <h3>Installer l’application</h3>
+            <p class="to-top"><a href="#toc">↑ Sommaire</a></p>
+        </section>
+        <section id="install" class="guide-section">
+            <h2>Installation</h2>
+            <h3>Procédure (semi-)automatique</h3>
+            <p>Avec l’appareil où vous souhaitez installer l’application, appuyez sur le bouton ci-dessous et suivez les instructions d’installation qui s’affichent.</p>
+            <p class="guide-cta"><a href="https://pacingcount.pages.dev" class="btn btn-primary">🚀 Lancer l’application</a></p>
+            <h3>Procédure manuelle</h3>
+            <p><strong>Sur Android</strong></p>
             <ol>
-                <li>Sur l’appareil où vous souhaitez l’installer (smartphone, tablette, etc.), allez sur <a href="/">home.pacingcount.pages.dev</a>.</li>
-                <li>Appuyez sur « Lancer l’application », puis suivez les instructions qui apparaissent à l’écran.</li>
+                <li>Ouvrez le lien <a href="https://pacingcount.pages.dev">pacingcount.pages.dev</a> avec Chrome.</li>
+                <li>Ouvrez le menu de Chrome (⋮, en haut à droite), puis choisissez « Installer l’application » (ou « Ajouter à l’écran d’accueil », selon la version).</li>
+                <li>Confirmez : l’icône de PacingCount apparaît sur l’écran d’accueil.</li>
+            </ol>
+            <p><strong>Sur iPhone et iPad</strong></p>
+            <ol>
+                <li>Ouvrez le lien <a href="https://pacingcount.pages.dev">pacingcount.pages.dev</a> avec Safari.</li>
+                <li>Touchez le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil ».</li>
+                <li>Touchez « Ajouter » : l’icône de PacingCount apparaît sur l’écran d’accueil.</li>
             </ol>
             <p>Dans l’application, le bouton (i) des pages Mesure et Réglages ouvre une aide courte.</p>
             <p class="to-top"><a href="#toc">↑ Sommaire</a></p>
         </section>
         <section id="track" class="guide-section">
             <h2>Mesurer au quotidien</h2>
-            <p class="en-bref"><strong>En bref :</strong> Un bouton à toucher à chaque changement d’activité : le reste se fait tout seul.</p>
             <p>Dans l’onglet <strong>Mesure</strong>, trois boutons sont proposés par défaut (personnalisables) :</p>
             <ul>
                 <li><strong>Couché sans stimulation</strong> (yeux fermés)</li>
@@ -140,7 +151,6 @@
         </section>
         <section id="period-types" class="guide-section">
             <h2>Choisir ses types de périodes</h2>
-            <p class="en-bref"><strong>En bref :</strong> Jusqu’à 6 types de périodes personnalisables ; toute modification s’applique à tout l’historique.</p>
             <p>L’onglet <strong>Réglages</strong>, partie « Noms des boutons », permet de personnaliser les boutons (jusqu’à 6 types de périodes). Certaines personnes mesurent par exemple les périodes debout, d’autres les périodes d’activité mentale.</p>
             <ul>
                 <li>Il est conseillé de <strong>rester le plus simple possible</strong> dans ce qui est mesuré, tout en étant suffisamment adapté à votre réalité.</li>
@@ -156,8 +166,7 @@
             <p class="to-top"><a href="#toc">↑ Sommaire</a></p>
         </section>
         <section id="results" class="guide-section">
-            <h2>Lire ses résultats et leur évolution</h2>
-            <p class="en-bref"><strong>En bref :</strong> Deux onglets : Historique (graphique et liste) et Résultats (totaux, détails chiffrés, moyennes).</p>
+            <h2>Visualiser ses résultats et leur évolution</h2>
             <h3>Onglets Historique et Résultats</h3>
             <p>L’onglet <strong>Historique</strong> présente l’historique des périodes enregistrées, sous forme de graphique et sous forme de liste (avec option d’édition - voir <a href="#fix-mistakes">En cas d’oubli ou d’erreur</a>). Les événements notés (MPE, Jour OK) apparaissent en pastilles sous le graphique.</p>
             <p>L’onglet <strong>Résultats</strong> présente, de haut en bas :</p>
@@ -184,7 +193,6 @@
         </section>
         <section id="daily-notes" class="guide-section">
             <h2>Notes et événements de la journée</h2>
-            <p class="en-bref"><strong>En bref :</strong> Le bouton 📝 permet d’ajouter une note, un malaise post-effort (MPE) ou un jour OK.</p>
             <p>Le bouton 📝 de l’onglet <strong>Mesure</strong> permet de :</p>
             <ul>
                 <li><strong>enregistrer une petite note</strong> pour commenter sa journée (80 caractères au plus) ;</li>
@@ -195,7 +203,6 @@
         </section>
         <section id="alerts" class="guide-section">
             <h2>Alertes de périodes</h2>
-            <p class="en-bref"><strong>En bref :</strong> Une alerte prévient quand un type de période dure depuis un certain temps ; le mode « Réveil serveur autorisé » est conseillé.</p>
             <p>Une alerte peut être configurée pour vous prévenir quand un type de période dure depuis un certain temps.</p>
             <ol>
                 <li>Dans l’onglet <strong>Réglages</strong>, partie « Alertes de périodes », appuyez sur « + Ajouter une alerte ».</li>
@@ -216,7 +223,6 @@
         </section>
         <section id="backup-restore" class="guide-section">
             <h2>Sauvegarder et restaurer</h2>
-            <p class="en-bref"><strong>En bref :</strong> Les données sont uniquement sur l’appareil : sauvegardez-les régulièrement dans un fichier.</p>
             <p>Au fil des semaines, les données s’accumulent dans l’application. Elles ne sont pas enregistrées en ligne : elles se trouvent <strong>uniquement sur l’appareil</strong>. Les sauvegarder régulièrement dans un fichier évite de les perdre si l’appareil a un problème un jour.</p>
             <p>L’application vous le rappelle (par défaut après 7 jours ; réglable dans <strong>Réglages</strong>, « Rappel de sauvegarde »). C’est aussi recommandé avant une mise à jour, ou avant de changer les types de périodes (le fichier contient les périodes avec leurs types correspondants).</p>
             <h3>Faire la sauvegarde</h3>
@@ -236,8 +242,7 @@
             <p class="to-top"><a href="#toc">↑ Sommaire</a></p>
         </section>
         <section id="faq" class="guide-section">
-            <h2>Questions fréquentes</h2>
-            <p class="en-bref"><strong>En bref :</strong> Des réponses rapides aux questions les plus courantes.</p>
+            <h2>Questions fréquentes (FAQ)</h2>
             <h3>Qu’est-ce qui compte comme « couché actif » ?</h3>
             <p>Ce que l’on fait couché et qui stimule : lecture, podcast, appel téléphonique, smartphone, etc.</p>
             <h3>De quelle moyenne s’agit-il avec « moy.3j » ?</h3>
@@ -254,14 +259,14 @@
         </section>
         <section id="community" class="guide-section">
             <h2>Groupe des utilisateurs·trices</h2>
-            <p class="en-bref"><strong>En bref :</strong> Le groupe Facebook permet de donner un retour, d’échanger et d’être informé des nouveautés.</p>
             <p>PacingCount est un projet bénévole. Le <a href="https://www.facebook.com/groups/1478593046580774" target="_blank" rel="noopener">groupe Facebook des utilisateurs·trices</a> est l’endroit pour donner un feedback, échanger sur l’utilisation de l’application et être informé des nouveautés.</p>
             <blockquote>
                 <p>💬 <strong>Faire connaître PacingCount</strong> autour de vous (autres personnes touchées par l’EM/SFC ou le Covid Long, soignants, groupes d’entraide) est vraiment utile et très apprécié. À votre manière, et sans aucune obligation. Le <a href="/">site de présentation</a> peut servir à partager.</p>
             </blockquote>
-            <p>PacingCount est un outil informatif, pas un dispositif médical : il ne remplace pas un avis médical.</p>
             <p class="to-top"><a href="#toc">↑ Sommaire</a></p>
         </section>
+
+        <p class="guide-meta">Version de l’application décrite : <span class="nowrap">0.9.31-beta.9</span> · Mis à jour le <time datetime="2027-01-01">1er janvier 2027</time></p>
     </main>
 
     <!-- SITE:FOOTER:BEGIN (texte dans la langue de la page) -->
@@ -273,7 +278,7 @@
         <p style="margin-top: 16px;">
             Ce site utilise GoatCounter (statistiques de visites et de clics, sans cookie).
 <br>
-            PacingCount &copy; No-w-ay 2026
+            PacingCount &copy; No-w-ay 2026&ndash;2027
         </p>
     </footer>
     <!-- SITE:FOOTER:END -->
